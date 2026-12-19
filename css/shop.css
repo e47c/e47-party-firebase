@@ -425,3 +425,141 @@ body.fx-lite .wd-item:hover { transform: none; }
 .sh-focus small { flex-basis: 100%; font: 700 10px/1 var(--f-mono); letter-spacing: .2em; color: #2ee8c5; }
 .sh-focus b { font: 700 18px/1.1 var(--f-ui); color: #fff; }
 .sh-focus span { flex: 1 1 220px; font: 500 13px/1.35 var(--f-ui); color: var(--muted); }
+
+/* The desktop Store keeps the existing grid, pass dimensions and product artwork. */
+@media (min-width: 980px) {
+    #shop, #shop:not(.hidden) ~ #confirm {
+        --ice: #8beaff;
+        --ice-white: #effbff;
+        --ice-soft: #b5cee6;
+        --ice-edge: #306da2;
+        --ice-button: linear-gradient(#d0faff, #83e5ff 42%, #47baff);
+        --ice-panel: linear-gradient(155deg, #112f56, #081b34 54%, #061429);
+        --ice-rim: inset 0 1px #b8ecff35, inset 0 0 0 1px var(--ice-edge);
+        --ice-selected: inset 0 0 0 2px var(--ice), 0 0 16px #289efe36;
+        --gold-bright: var(--ice);
+        --muted: var(--ice-soft);
+        color: var(--ice-white);
+    }
+    #shop {
+        --flake: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath id='a' d='M32 3V61M23 10L32 19L41 10M23 54L32 45L41 54'/%3E%3Cuse href='%23a' transform='rotate(60 32 32)'/%3E%3Cuse href='%23a' transform='rotate(-60 32 32)'/%3E%3C/svg%3E");
+        background: #020a16;
+        scrollbar-color: #407eac #051329;
+    }
+    #shop .shop-bg {
+        background:
+            radial-gradient(ellipse 57% 36% at 44% -2%, #1466af94, transparent 85%),
+            linear-gradient(118deg, #0e91d619 6%, transparent 6.1% 7%, #2cc5ff0d 7.1% 7.35%, transparent 7.45% 90%, #1b94e212 90.1% 94%, transparent 94.1%),
+            linear-gradient(#061b34, #030e1e 40%, #020915);
+    }
+    #shop .shop-bg i {
+        background:
+            linear-gradient(#61b9ff0f 1px, transparent 1px) 0 0 / 44px 44px,
+            linear-gradient(90deg,#61b9ff0f 1px, transparent 1px) 0 0 / 44px 44px;
+        mask-image: linear-gradient(#000, transparent 90%);
+    }
+    #shop .shop-bg::after {
+        content: ""; position: absolute; inset: 0 0 auto; height: 210px;
+        background: radial-gradient(#89dfff35 1px, transparent 1.5px) 0 0 / 6px 6px;
+        mask-image: radial-gradient(ellipse 47% 85% at 43% 0%, #000, transparent);
+    }
+
+    /* The bevel and the flake are shared visual details with the Store banner. */
+    #shop .shop-sign small, #shop .sh-pvh small, #shop .sh-shead small,
+    #shop .sh-focus small, #shop .sh-bk { color: var(--ice); }
+    #shop .shop-sign h1 em {
+        position: relative; display: inline-block; transform: skewX(-7deg);
+        background: linear-gradient(#fff 25%, #e2faff 54%, #9beaff 55%, #70cfff 93%);
+        background-clip: text; color: transparent; text-shadow: none;
+        filter: drop-shadow(0 3px #055398) drop-shadow(0 2px #020d25);
+    }
+    #shop .shop-sign em::before, #shop .shop-sign em::after, #shop .sh-pvh::after {
+        content: ""; position: absolute; width: .48em; height: .48em; top: 32%;
+        background: var(--ice); mask: var(--flake) center / contain no-repeat;
+        transform: skewX(7deg); pointer-events: none;
+    }
+    #shop .shop-sign em::before { right: calc(100% + .35em); }
+    #shop .shop-sign em::after { left: calc(100% + .35em); }
+    #shop .shop-tabs { scrollbar-color: var(--ice-edge) transparent; }
+    #shop .shop-credits { background: #021329; box-shadow: var(--ice-rim), inset 0 3px 10px #001027; }
+    #shop .shop-credits small { color: #a4d9ff; }
+    #shop .shop-credits b { color: var(--ice-white); text-shadow: 0 0 9px #35c2ff90; }
+    #shop .coin-ico {
+        background: radial-gradient(circle at 33% 27%, #fff 0 8%, transparent 10%),
+            radial-gradient(circle, #9aebff 0 50%, #1686cc 52% 59%, #b1f5ff 61% 69%, #2277b6 70%);
+        box-shadow: 0 1px #001d46, inset 0 -2px 2px #006aba8f;
+    }
+    #shop .coin-ico::after { background: linear-gradient(135deg,#fff,#28acfa); box-shadow: inset 0 0 0 1px #0369a7ab; }
+    #shop .sh-tab, #shop .btn.ghost, #shop:not(.hidden) ~ #confirm .btn.ghost {
+        --b1: #153d67; --b2: #0a2241; --bd: #417caa; --t: #edfaff; --gl: #068dff35;
+    }
+    #shop .sh-tab {
+        background: linear-gradient(var(--b1),var(--b2)); color: var(--t); box-shadow: var(--ice-rim);
+        transition: box-shadow .18s, filter .18s;
+    }
+    #shop .sh-tab i { color: var(--ice); }
+    #shop .sh-tab.on, #shop .av-rw, #shop .btn.alt, #shop:not(.hidden) ~ #confirm #confirmYes {
+        background: var(--ice-button); color: #031c3e; text-shadow: 0 1px #ffffff60;
+        box-shadow: inset 0 0 0 1px #d0fbff, inset 0 -3px #1873c6, 0 3px 9px #00132980;
+    }
+    #shop .sh-tab.on i { color: inherit; }
+    #shop .sh-tab:hover, #shop .av-rw:hover { filter: brightness(1.15); }
+    #shop .sh-tab:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+    #shop .sh-tab.on:focus-visible { outline-color: #00315e; }
+    #shop .btn:disabled { --b1: #102943; --b2: #0b1e35; --bd: #274b6c; --t: #8fadc6; }
+    #shop .btn.alt:disabled { background: #102c4b; color: #94b6d6; box-shadow: var(--ice-rim); }
+    #shop .btn small { opacity: 1; }
+    #shop .sh-buy .btn:not(:disabled):hover { color: white; --b1: #1d649e; --b2: #0e396a; }
+    #shop .sh-buy .credit-price { color: #bcefff; }
+
+    #shop .sh-shead h2, #shop .sh-pvh b, #shop .sh-tm b { color: var(--ice-white); }
+    #shop .sh-shead p, #shop .sh-pvnote, #shop .sh-bnote,
+    #shop .sh-st.try, #shop .sh-sn, #shop .sh-pvt small { color: var(--ice-soft); }
+    #shop .sh-item { background: var(--ice-panel); box-shadow: inset 0 1px #88d4ff40, inset 0 0 0 1px #254c73; }
+    #shop .sh-ih::after {
+        content: ""; flex: 1; height: 10px; transform: skewX(-28deg);
+        background: repeating-linear-gradient(90deg, #75cfff70 0 4px, transparent 4px 7px) right center / 21px 100% no-repeat,
+            linear-gradient(90deg, transparent, #559fd46b) left center / calc(100% - 29px) 1px no-repeat;
+    }
+    #shop .sh-tile, #shop .sh-pvrow {
+        background: #031125c9; box-shadow: inset 0 0 0 1px #8cc7ff26, inset 0 2px 8px #010a1c63;
+    }
+    #shop .sh-tile:hover, #shop .sh-focus { background: #0b3159; box-shadow: inset 0 0 0 1px #64ccff; }
+    #shop .sh-tile.on { background: #0f3d6a; box-shadow: inset 0 0 0 2px var(--ice); }
+    #shop .sh-st.own, #shop .sh-tile.on .sh-st.try { color: var(--ice); }
+    #shop .sh-st.eq { color: #061c37; background: var(--ice-button); }
+    #shop .sh-pv {
+        background: linear-gradient(120deg, transparent 59%, #53baff1c 59.2% 66%, transparent 66.2% 68%, #69e7ff1a 68.2% 69%, transparent 69.2%) top / 100% 88px no-repeat,
+            var(--ice-panel);
+        box-shadow: var(--ice-rim), 0 14px 35px #01061380;
+    }
+    #shop .sh-pvh { position: relative; }
+    #shop .sh-pvh::after { top: 0; right: 2px; width: 34px; height: 34px; opacity: .65; transform: none; }
+    #shop .sh-item.on, #shop .sh-pv.trying { box-shadow: var(--ice-selected); }
+
+    /* Keep the actual frame and background colors when previewing an item. */
+    #shop .pass:not(.sbg) {
+        background: radial-gradient(ellipse at 95% 6%, #4fd5ff52, transparent 64%),
+            repeating-linear-gradient(135deg, #ffffff08 0 2px, transparent 2px 9px),
+            linear-gradient(135deg, #154c87, #091d41 55%, #0e3861);
+        box-shadow: inset 0 0 0 1px #74d7ffba, inset 0 2px #d7f9ff61, 0 10px 20px #02091480;
+    }
+    #shop .pass-brand { color: #e6faff; }
+    #shop .pass-lv { background: var(--ice-button); color: #001b3d; }
+    #shop .pass-chip {
+        background: linear-gradient(135deg, #e9ffff, #56b6e7 40%, #c4f5ff 62%, #3586bf);
+        box-shadow: inset 0 0 0 .3cqw #175380a8, 0 .5cqw 1.2cqw #0007;
+    }
+    #shop .pass-chip i { background: #18517d96; }
+    #shop .pass-chip::after { box-shadow: inset 0 0 0 .32cqw #18517d96; }
+    #shop .pass-xp { box-shadow: inset 0 0 0 .25cqw #81daff70; }
+    #shop .pass-xp i { background: linear-gradient(90deg,#0872da,#9ef4ff); box-shadow: 0 0 1.6cqw #5fcfff70; }
+
+    #shop .sh-bought { background: #000d24cc; }
+    #shop .sh-bbox, #shop:not(.hidden) ~ #confirm .confirm-sheet {
+        background: var(--ice-panel); box-shadow: var(--ice-rim), 0 30px 60px #0009;
+    }
+    #shop:not(.hidden) ~ #confirm .sheet::before { background: linear-gradient(90deg,#2473ca,var(--ice),#2473ca); }
+    #shop:not(.hidden) ~ #confirm h2 { text-shadow: 3px 3px #0c509d; }
+    #shop:not(.hidden) ~ #confirm p { color: var(--ice-soft); }
+}
