@@ -4,6 +4,10 @@
 <linearGradient id="f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a80a0a"/><stop offset=".4" stop-color="#ff2d17"/><stop offset=".75" stop-color="#ff8a24"/><stop offset="1" stop-color="#ffd76e"/></linearGradient>
 </defs>
 <path d="M60 5 L115 113 H84 L75.5 94 H44.5 L36 113 H5 Z" fill="url(#g)" stroke="#140606" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
-<path d="M60 27 C64 40 73.5 49 72.5 62.5 C72 70.5 66.5 77 60 77 C53 77 47.5 71.5 47.5 64.5 C47.5 56.5 52.5 52.5 54.5 44.5 C57.5 49 58.8 53 58.5 57.5 C62 50.5 62.5 40 60 27 Z" fill="url(#f)" stroke="#140606" stroke-width="2.6" paint-order="stroke"/>
-<path d="M60 63 C63 63.5 64.8 66 64.8 68.8 C64.8 71.8 62.6 73.6 60 73.6 C57.4 73.6 55.2 71.8 55.2 68.8 C55.2 66.4 57.4 63.8 60 63 Z" fill="#fff1c2"/>
+<path d="M47 40 L15 106" stroke="#fffbe8" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+<path fill="#fffbe8" d="M60 5 80 44 74 39 72 46 70 36 60 28 54 33 52 38 50 36 46 40 44 50 42 44 39 46Z"/>
+<path fill="#f0c869" opacity=".56" d="M60 5 80 44 74 39 72 46 70 36 60 28 54 33Z"/>
+<path d="M60 37 79 50V70L60 82 41 70V50Z" fill="url(#f)" stroke="#140606" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M60 37 60 45 41 50Z M79 50 70 60 79 70Z M60 82 41 70 60 75Z" fill="#fff1c2" opacity=".35"/>
+<path d="M60 44V76 M46 52 74 68 M46 68 74 52 M55 48 60 53 65 48 M55 72 60 67 65 72 M46.5 58.5 54 56.5 52 49 M68 71 66 63.5 73.5 61.5 M46.5 61.5 54 63.5 52 71 M68 49 66 56.5 73.5 58.5" fill="none" stroke="#fffbe8" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -4790,7 +4790,7 @@ window.copyRoomCode = function () {
 window.copyInviteLink = async function () {
     const url = location.origin + location.pathname + "?room=" + room;
     if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
-        try { await navigator.share({ title: "e47 Party", text: "Join my room!", url }); return; } catch (e) {}
+        try { await navigator.share({ title: "Anime Arcade Party 2", text: "Join my room!", url }); return; } catch (e) {}
     }
     try { await navigator.clipboard.writeText(url); toast("Invite link copied"); }
     catch (e) { toast("Invite link: " + url); }

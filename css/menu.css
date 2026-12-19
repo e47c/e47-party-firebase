@@ -2,7 +2,7 @@
    ANIME ARCADE PARTY · the main menu
    ---------------------------------------------------------
    Intro (black, white type) → the logo → the menu.
-   Brand: the flame "A" emblem (one SVG symbol, #aa-mark in index.html) + a two-line wordmark. Gold, red, near-black;
+   Brand: the frozen "A" emblem (one SVG symbol, #aa-mark in index.html) + a two-line wordmark. Gold, red, near-black;
    fire is used as light (the floor glow, the emblem's core), not painted on everything.
    Menu: hero (logo, host / join) beside the Arcade Pass; below, "Pick your game": one card per mode and a How to Play
    panel. Every mode has its own skin, defined once per [data-mode] and shared by its card and its panel.
@@ -13,10 +13,10 @@
 .aa-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .aa-logo { position: relative; display: inline-flex; align-items: center; gap: .2em; margin: 0; font-size: clamp(46px, 7.2vw, 100px); line-height: .86; user-select: none; cursor: default; }
 .aa-mark { flex: none; width: 1.22em; height: 1.22em; overflow: visible; filter: drop-shadow(0 .035em 0 #050202) drop-shadow(0 0 .2em rgba(255,70,25,.28)); }
-.aa-word { display: flex; flex-direction: column; gap: .09em; white-space: nowrap; }
-.aa-anime { display: block; font: 400 .75em/1.12 var(--f-title); letter-spacing: -.012em; color: #fff; text-shadow: .03em .035em 0 #7d0a0d, 0 0 .4em rgba(225,27,27,.18); }
+.aa-word { display: flex; flex-direction: column; gap: .07em; white-space: nowrap; }
+.aa-anime { display: block; font: 400 1em/.86 var(--f-title); letter-spacing: -.012em; color: #fff; text-shadow: .03em .035em 0 #7d0a0d, 0 0 .4em rgba(225,27,27,.18); }
 .aa-row { display: flex; align-items: center; gap: .16em; min-height: .49em; }
-.aa-arcade { display: block; font: 400 .25em/1.35 var(--f-title); letter-spacing: .045em; margin-right: -.045em; background: linear-gradient(180deg, #fff6d8, #f0c869 48%, #b07418); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .03em 0 #140606); }
+.aa-arcade { display: block; font: 400 .49em/1 var(--f-title); letter-spacing: .14em; margin-right: -.14em; background: linear-gradient(180deg, #fff6d8, #f0c869 48%, #b07418); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .03em 0 #140606); }
 .aa-party { display: block; padding: .36em .5em .3em .62em; font: 700 .18em/1 var(--f-ui); font-style: normal; letter-spacing: .3em; color: #fff; border-radius: .2em;
     background: linear-gradient(180deg, #e8262b, #9a0c11); box-shadow: inset 0 0 0 1px rgba(240,200,105,.75), 0 .06em .2em rgba(225,27,27,.35); }
 /* home: it assembles once, the core breathes slowly; tap it 5 times for the secret */
@@ -404,6 +404,9 @@ body[data-scene="home"] .arc-floor { display: none; }
 .guide[data-mode="sketch"] .g-foot small { color: #4b4f5c; }
 
 /* ---------- smaller screens ---------- */
+@media (min-width: 1101px) {
+    .logo-mini { font-size: min(1.56vw, 18.45px); height: min(2.86vw, 33.8px); }
+}
 @media (max-width: 1100px) {
     .mode-rail { gap: 10px; }
 }
@@ -418,6 +421,7 @@ body[data-scene="home"] .arc-floor { display: none; }
 @media (max-width: 620px) {
     .home-top { margin-bottom: -10px; }
     .aa-logo { font-size: clamp(40px, 14.5vw, 64px); }
+    .lobby-title { max-width: calc(100vw - 24px); }
     .home-hero { text-align: left; }
     .home-facts { gap: 8px 16px; } .home-facts li + li::before { margin-right: 6px; }
     .mode-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
