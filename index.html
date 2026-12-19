@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&family=Dela+Gothic+One&family=Pirata+One&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Monoton&family=Press+Start+2P&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="images/aa-mark.svg?v=2">
 <link rel="stylesheet" href="css/base.css?v=13">
-<link rel="stylesheet" href="css/menu.css?v=6">
+<link rel="stylesheet" href="css/menu.css?v=7">
 <link rel="stylesheet" href="css/lobby.css?v=3">
 <link rel="stylesheet" href="css/modes.css?v=12">
 <link rel="stylesheet" href="css/uno.css?v=12">
@@ -35,16 +35,16 @@
 <canvas id="ambient" aria-hidden="true"></canvas>
 <svg class="aa-sprite" width="0" height="0" aria-hidden="true" focusable="false">
 <defs>
-<linearGradient id="aaGold" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset=".42" stop-color="#f0c869"/><stop offset=".78" stop-color="#c58a24"/><stop offset="1" stop-color="#8a5a10"/></linearGradient>
+<linearGradient id="aaGold" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="var(--aa-top, #fff6d8)"/><stop offset=".42" stop-color="var(--aa-mid, #f0c869)"/><stop offset=".78" stop-color="var(--aa-low, #c58a24)"/><stop offset="1" stop-color="var(--aa-base, #8a5a10)"/></linearGradient>
 <linearGradient id="aaIce" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a80a0a"/><stop offset=".4" stop-color="#ff2d17"/><stop offset=".75" stop-color="#ff8a24"/><stop offset="1" stop-color="#ffd76e"/></linearGradient>
 <symbol id="aa-mark" viewBox="0 0 120 120">
 <path d="M60 5 L115 113 H84 L75.5 94 H44.5 L36 113 H5 Z" fill="url(#aaGold)" stroke="#140606" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
-<path d="M47 40 L15 106" stroke="#fffbe8" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
-<path fill="#fffbe8" d="M60 5 80 44 74 39 72 46 70 36 60 28 54 33 52 38 50 36 46 40 44 50 42 44 39 46Z"/>
-<path fill="#f0c869" opacity=".56" d="M60 5 80 44 74 39 72 46 70 36 60 28 54 33Z"/>
+<path d="M47 40 L15 106" stroke="var(--aa-snow, #fffbe8)" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+<path fill="var(--aa-snow, #fffbe8)" d="M60 5 80 44 74 39 72 46 70 36 60 28 54 33 52 38 50 36 46 40 44 50 42 44 39 46Z"/>
+<path fill="var(--aa-mid, #f0c869)" opacity=".56" d="M60 5 80 44 74 39 72 46 70 36 60 28 54 33Z"/>
 <path d="M60 37 79 50V70L60 82 41 70V50Z" fill="url(#aaIce)" stroke="#140606" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/>
 <path d="M60 37 60 45 41 50Z M79 50 70 60 79 70Z M60 82 41 70 60 75Z" fill="#fff1c2" opacity=".35"/>
-<path d="M60 44V76 M46 52 74 68 M46 68 74 52 M55 48 60 53 65 48 M55 72 60 67 65 72 M46.5 58.5 54 56.5 52 49 M68 71 66 63.5 73.5 61.5 M46.5 61.5 54 63.5 52 71 M68 49 66 56.5 73.5 58.5" fill="none" stroke="#fffbe8" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 44V76 M46 52 74 68 M46 68 74 52 M55 48 60 53 65 48 M55 72 60 67 65 72 M46.5 58.5 54 56.5 52 49 M68 71 66 63.5 73.5 61.5 M46.5 61.5 54 63.5 52 71 M68 49 66 56.5 73.5 58.5" fill="none" stroke="var(--aa-snow, #fffbe8)" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 </defs>
 </svg>

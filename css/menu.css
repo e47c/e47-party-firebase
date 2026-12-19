@@ -36,6 +36,12 @@
 .logo-mini .lm-ap { display: inline-flex; align-items: center; gap: .32em; font-size: .56em; }
 .logo-mini .lm-ap em { font-style: normal; letter-spacing: .2em; background: linear-gradient(180deg, #fff6d8, #f0c869 48%, #b07418); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .logo-mini .lm-ap i { font: 700 .62em/1 var(--f-ui); font-style: normal; letter-spacing: .26em; padding: .34em .45em .3em .55em; border-radius: .2em; color: #fff; background: linear-gradient(180deg, #e8262b, #9a0c11); box-shadow: inset 0 0 0 1px rgba(240,200,105,.75); }
+@media (hover: hover) and (pointer: fine) {
+    .aa-sprite, .aa-mark, .aa-arcade, .logo-mini .lm-ap em {
+        --aa-top: #f2ffff; --aa-mid: #8beaff; --aa-low: #33b5fc; --aa-base: #1363c7; --aa-snow: #f8ffff;
+    }
+    .aa-arcade, .logo-mini .lm-ap em { background-image: linear-gradient(180deg, var(--aa-top), var(--aa-mid) 48%, #238fed); }
+}
 
 /* ---------- the intro: black with drifting smoke; "WELCOME, <name>!" alone, then the introduction (10 s), then the menu ---------- */
 .boot { position: fixed; inset: 0; z-index: 300; overflow: hidden; cursor: pointer; color: #fff; background: #000; -webkit-tap-highlight-color: transparent;
