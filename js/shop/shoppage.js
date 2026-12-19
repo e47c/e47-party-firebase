@@ -1,6 +1,7 @@
 /* Preview, purchase and equip individual items on the player's Arcade Pass. */
 import { SKIN_TIERS, tierInfo, itemById, owns, buySkin, equip, publicLook } from "./shop.js";
 import { bank } from "./credits.js";
+import { addFrame } from "../collection.js?v=2";
 import { motionOK } from "../fx.js";
 
 const $ = id => document.getElementById(id);
@@ -24,6 +25,10 @@ const pass = (over, cls) => X.passCard(lookWith(over), { xp: X.level(), cls: "pa
 const finePointer = () => !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
 export function initShop(ctx) {
     X = Object.assign(X, ctx);
+    // The menu display uses the same vector artwork as the items in the Store.
+    document.querySelectorAll(".st-display [data-frame]").forEach(el => {
+        if (!el.querySelector(".collection-ring")) addFrame(el, el.dataset.frame, el.dataset.scene);
+    });
     window.openShop = openShop; window.shopBack = closeShop;
     bank.onChange(() => { if (isOpen()) render(); });
     const o = $("shop"); if (o) o.addEventListener("click", e => { if (e.target === o) closeShop(); });

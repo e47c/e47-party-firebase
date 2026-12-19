@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="css/suspect.css?v=2">
 <link rel="stylesheet" href="css/sketch.css?v=5">
 <link rel="stylesheet" href="css/credits.css?v=1">
-<link rel="stylesheet" href="css/shop.css?v=6">
+<link rel="stylesheet" href="css/shop.css?v=7">
 <link rel="stylesheet" href="css/collection.css?v=1">
 </head>
 <body class="anime-theme" data-scene="home">
@@ -153,12 +153,41 @@
 <svg class="aa-two" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-two"/></svg>
 </h1>
 <p class="tagline"><span id="homeCount">Eight</span> anime party games. One room. <b>Insert coin.</b></p>
-<button class="shop-tile" type="button" onclick="openShop()" aria-label="Shop frames and backgrounds">
-<span class="st-art" aria-hidden="true"><img src="images/special/onepiece_ultimate.jpg" alt="" decoding="async"><img src="images/special/jojo_ultimate.jpg" alt="" decoding="async"></span>
-<span class="st-awning" aria-hidden="true"></span>
-<span class="st-tag">NOT A GAME · SHOP</span><span class="st-kanji" aria-hidden="true">店</span>
-<span class="st-txt"><b class="st-name">THE SHOP</b><small>8 animated frames · 8 backgrounds</small></span>
-<span class="st-coins"><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal">0</b><small>OPEN ›</small></span>
+<button class="shop-tile" type="button" onclick="openShop()" aria-label="Open Store for frames and backgrounds" aria-haspopup="dialog" aria-controls="shop">
+<svg class="st-bag" viewBox="0 0 108 106" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="bagIce" x1=".25" y1="0" x2=".65" y2="1">
+      <stop stop-color="#fff"/><stop offset=".32" stop-color="#9af2ff"/><stop offset=".65" stop-color="#39bfff"/><stop offset="1" stop-color="#0470de"/>
+    </linearGradient>
+    <linearGradient id="bagEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#42ccff"/><stop offset="1" stop-color="#00469f"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-10 53 56)" stroke-linejoin="round">
+    <path d="M43 36V24a15 15 0 0 1 30 0v15" stroke="#3bb5fb" stroke-width="6"/>
+    <path d="M19 30 80 27l13 8 4 52-18 9-67-5Z" fill="url(#bagEdge)" stroke="#021738" stroke-width="6"/>
+    <path d="M19 30 80 27l13 8 4 52-18 9-67-5Z" fill="url(#bagEdge)" stroke="#a9f5ff" stroke-width="2"/>
+    <path d="M80 27 79 96 12 91 19 30Z" fill="url(#bagIce)" stroke="#fff" stroke-width="2"/>
+    <path d="M80 27 93 35 86 40ZM87 41 97 87 79 96Z" fill="#0358b3"/>
+    <path d="M79 96 88 78 97 87Z" fill="#44beff"/>
+    <path d="m19 31 31-1-34 29Zm-4 37 44-39h7L15 75Z" fill="#fff" opacity=".43"/>
+    <path d="m13 90 35-12 30 16Z" fill="#0584eb"/>
+    <path d="M31 38V24a16 16 0 0 1 32 0v14" stroke="#064f9d" stroke-width="8" stroke-linecap="round"/>
+    <path d="M31 37V24a16 16 0 0 1 32 0v13" stroke="#e3fdff" stroke-width="5" stroke-linecap="round"/>
+    <path d="m48 42 19 11v22L48 86 29 75V53Z" fill="#045bb9" stroke="#befaff" stroke-width="2"/>
+    <path id="storeFlake" d="M48 48v32m-5-28 5 5 5-5M43 76l5-5 5 5" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
+    <use href="#storeFlake" transform="rotate(60 48 64)"/><use href="#storeFlake" transform="rotate(-60 48 64)"/>
+  </g>
+  <path d="m89 6 2.7 10L100 19l-8.3 2.6L89 32l-3-10.4-8-2.6 8-3ZM9 39l2 6 5 2-5 2-2 6-2-6-5-2 5-2Z" fill="#fff"/>
+</svg>
+<span class="st-txt"><b class="st-name">STORE</b><small><span>8 animated frames</span> <i>◆</i> <span>8 backgrounds</span></small></span>
+<span class="st-display" aria-hidden="true">
+  <span data-frame="fxgold" data-scene="fxgold"></span>
+  <span data-frame="fxdiamond" data-scene="fxwater"><svg class="aa-mark" viewBox="0 0 120 120"><use href="#aa-mark"/></svg></span>
+  <span data-frame="fxprismatic" data-scene="fxprismatic"></span>
+</span>
+<span class="st-end"><span class="st-coins"><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal">0</b></span>
+<span class="st-open">OPEN <svg viewBox="0 0 24 16" fill="none" aria-hidden="true"><path d="M1 8h20m-7-7 7 7-7 7" stroke="currentColor" stroke-width="2.8"/></svg></span></span>
 </button>
 <div class="home-cta">
 <button class="btn xl coin-btn" onclick="insertCoin()"><span class="coin-slot" aria-hidden="true"><i></i></span><span class="cb-txt">Host a party<small>insert coin · create a room</small></span></button>
@@ -209,7 +238,7 @@
 <button class="chip-btn" onclick="copyInviteLink()" aria-label="Copy invite link">Invite link</button></span></div>
 <div class="lobby-title"><span class="logo-mini" role="img" aria-label="Anime Arcade Party 2"><svg class="aa-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-mark"/></svg><b>ANIME</b> <span class="lm-ap"><em>ARCADE</em> <i>PARTY<span> 2</span></i></span><svg class="aa-two" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-two"/></svg></span><small aria-hidden="true">PLAYER SELECT</small></div>
 <div class="lobby-top-actions">
-<button class="btn alt sm shop-btn" type="button" onclick="openShop()" aria-label="Shop"><span aria-hidden="true">店</span> Shop</button>
+<button class="btn alt sm shop-btn" type="button" onclick="openShop()" aria-label="Store"><span aria-hidden="true">店</span> Store</button>
 <button class="credit-chip" type="button" onclick="openCredits()" aria-label="Your credits (opens Daily rewards)" aria-haspopup="dialog"><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal">0</b></button>
 <button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button>
 <button class="btn ghost sm" onclick="leaveRoom()">Leave</button>
@@ -527,11 +556,11 @@
 <div class="shop-bg" aria-hidden="true"><i></i></div>
 <header class="shop-top">
 <button class="btn ghost sm" id="shopBack" type="button" onclick="shopBack()">‹ Menu</button>
-<div class="shop-sign"><small>ARCADE PASS</small><h1 id="shopTitle">THE <em>SHOP</em></h1></div>
+<div class="shop-sign"><small>ARCADE PASS</small><h1 id="shopTitle"><em>STORE</em></h1></div>
 <div class="av-credits shop-credits" aria-label="Your credits"><small>CREDITS</small><span><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal" id="shopBal">0</b></span></div>
 <button class="av-rw" type="button" onclick="openRewards()" aria-label="Daily rewards and missions"><span aria-hidden="true">★</span>Daily</button>
 </header>
-<nav class="shop-tabs" id="shopTabs" role="tablist" aria-label="Shop sections"></nav>
+<nav class="shop-tabs" id="shopTabs" role="tablist" aria-label="Store sections"></nav>
 <main id="shopBody" class="shop-body av-body"></main>
 </div>
 </div>
@@ -540,7 +569,7 @@
 <button class="sheet-x" onclick="closeOverlay('rewards')" aria-label="Close">✕</button>
 <div class="sheet-kicker">CREDITS</div>
 <h2 id="rewardsTitle">Daily rewards</h2>
-<div class="rw-bal" aria-live="polite"><small>YOUR BALANCE</small><span><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal" id="rwBal">0</b></span><em>credits · available in the Shop</em></div>
+<div class="rw-bal" aria-live="polite"><small>YOUR BALANCE</small><span><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal" id="rwBal">0</b></span><em>credits · available in the Store</em></div>
 <div id="rewardsBody" class="credit-body"></div>
 </div>
 </div>
@@ -571,7 +600,10 @@
 <button id="muteBtn" class="dock-btn" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
 </div>
 <div id="toast" role="status"></div>
-<script type="importmap">{"imports":{"./js/fx.js":"./js/fx.js?v=2","./js/profile.js?v=20":"./js/profile.js?v=22","./js/audio.js?v=4":"./js/audio.js?v=14"}}</script>
+<script type="importmap">{"imports":{"./js/fx.js":"./js/fx.js?v=2","./js/profile.js?v=20":"./js/profile.js?v=22","./js/audio.js?v=4":"./js/audio.js?v=14",
+    "./js/shop/credits.js":"./js/shop/credits.js?v=2",
+    "./js/shop/shoppage.js":"./js/shop/shoppage.js?v=2",
+    "./js/wardrobe.js?v=18":"./js/wardrobe.js?v=19"}}</script>
 <script type="module" src="js/game.js?v=77"></script>
 <script>
 /* Inject logos into series tiles (lobby + rematch poll). Missing files keep the text name. */

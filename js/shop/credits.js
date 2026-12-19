@@ -61,7 +61,7 @@ function fillRewards() {
     if (b.closest(".sheet")) b.closest(".sheet").scrollTop = y;
     const bal = $("rwBal"); if (bal) bal.textContent = fmt(bank.coins());
 }
-/* the Daily rewards popup (the coin counters on the menu and in the lobby, and the Shop's Daily button):
+/* the Daily rewards popup (the coin counters on the menu and in the lobby, and the Store's Daily button):
    login streak + Claim, today's missions, the balance. A modal over the current screen: it never navigates. */
 export function openRewards() { rollToday(); fillRewards(); X.openOverlay("rewards"); }
 function streakTrack(st, big) {
@@ -105,7 +105,7 @@ function rewardsTab() {
     wrap.appendChild(ec);
     // history
     const hc = mk("details", "credit-card credit-hist"); hc.appendChild(mk("summary", null, "Credit history"));
-    const LBL = { game: "Game", daily: "Daily login", mission: "Mission", skin: "Shop" };
+    const LBL = { game: "Game", daily: "Daily login", mission: "Mission", skin: "Store" };
     const lines = bank.ledger().filter(l => l.d || l.kind === "missions").slice(-25).reverse();
     if (!lines.length) hc.appendChild(mk("p", "credit-rule", "Nothing yet. Finish a game or claim your daily bonus."));
     lines.forEach(l => {
@@ -149,7 +149,7 @@ export function initCredits(ctx) {
     X = Object.assign(X, ctx);
     if (X.setLook) { const look = publicLook(bank.get()); X.setLook(look); }
     window.openRewards = openRewards;
-    /* the coin counters (menu CREDIT, lobby chip) show the balance and open the Daily rewards popup; the Shop has its own buttons */
+    /* the coin counters (menu CREDIT, lobby chip) show the balance and open the Daily rewards popup; the Store has its own buttons */
     window.openCredits = () => { X.sfx("click"); openRewards(); };
     window.claimDailyCredits = async () => { const r = await doClaim(); if (r.ok) setTimeout(() => X.closeOverlay("daily"), motionOK() ? 900 : 200); };
     ["rewards", "daily"].forEach(id => { const o = $(id); if (o) o.addEventListener("click", e => { if (e.target === o) X.closeOverlay(id); }); });

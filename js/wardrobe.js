@@ -5,13 +5,13 @@
    Every category is a grid of item cards with its own preview art, an "Equipped" badge on the current one and an
    "owned / total" count on its tab.
    OWNED item: a tap equips it (in the draft). LOCKED item: greyed out with a lock, but a tap still selects it and
-   shows it on the pass ("Preview only") with its name, rarity, how to get it and its price if the Shop sells it.
-   The only way to the Shop is the separate "Get in Shop" button: the Shop opens ON that item, on top of the
+   shows it on the pass ("Preview only") with its name, rarity, how to get it and its price if the Store sells it.
+   The only way to the Store is the separate "Get in Store" button: the Store opens ON that item, on top of the
    Wardrobe, and its back button ("‹ Wardrobe", Esc, ✕) brings you back here with your unsaved changes intact.
    Nothing is applied until Save profile; closing the Wardrobe (✕, Esc, the backdrop) throws the changes away.
-   Equipping happens ONLY here (and through the Shop's "Equip now" shortcut, js/shop/shoppage.js, which the
+   Equipping happens ONLY here (and through the Store's "Equip now" shortcut, js/shop/shoppage.js, which the
    draft picks up if the Wardrobe is open underneath).
-   Profile side (name, picture, colour, arcade frame, level title) -> profile.js; Shop side (frame /
+   Profile side (name, picture, colour, arcade frame, level title) -> profile.js; Store side (frame /
    background) -> the credit bank's equip slots (shop.js equip).
    ===================================================================== */
 import { profile, TITLES, FRAMES, ACH, COLORS, isUnlocked, titleName, levelOf, cleanAvatar, avatarEl, passCard, galleryTabs, galleryFor, shrinkImage, commitProfile } from "./profile.js?v=22";
@@ -35,11 +35,11 @@ const isOpen = () => !!$("profile") && !$("profile").classList.contains("hidden"
 
 export function initWardrobe(ctx) {
     X = Object.assign(X, ctx);
-    // the Shop (opened from here, on top) can buy or "Equip now": pick that up without losing the draft
+    // the Store (opened from here, on top) can buy or "Equip now": pick that up without losing the draft
     bank.onChange(() => { if (!D || !isOpen()) return; syncEquip(); render(); });
 }
 
-/* the draft: profile fields + Shop equip slots, from what is saved now */
+/* the draft: profile fields + Store equip slots, from what is saved now */
 export function openWardrobe() {
     const P = profile.get(), w = bank.get(), e = w.equip || {}, ok = id => id && owns(w, id) ? id : "";
     lastSig = "";
@@ -49,7 +49,7 @@ export function openWardrobe() {
     sel = null;
     render();
 }
-/* an equip slot changed outside the Wardrobe (the Shop's Equip now): the draft follows it */
+/* an equip slot changed outside the Wardrobe (the Store's Equip now): the draft follows it */
 function syncEquip() {
     const e = bank.get().equip || {};
     VSLOTS.forEach(k => { const v = e[k] || ""; if (v !== D.e0[k]) { D.e0[k] = v; D[k] = v; } });
@@ -65,7 +65,7 @@ function lookOf(over) {
 
 /* ---------------- the catalogue, per tab ----------------
    item = { key, name, grade (rarity / tier label), owned, on (equipped in the draft), def (a default, not counted),
-            how (how to get it), price (Shop price), shop (where the Shop opens), pick (equip in the draft),
+            how (how to get it), price (Store price), shop (where the Store opens), pick (equip in the draft),
             over (look override for the preview), art () -> element, big () -> larger art for the panel } */
 function plate(name, title, look) {      // a mini name plate: the name and title as the pass shows them
     const p = mk("span", "wd-plate"), n = mk("b", "wd-pn", name), t = mk("small", "wd-pt", title);
@@ -79,8 +79,8 @@ function itemsFor(id) {
     const plateOf = over => () => { const l = lookOf(over); return plate(l.name, l.ttl, l); };
     if (id === "frames") {
         const out = [{ key: "none", name: "No frame", grade: "Default", owned: true, def: true, on: !D.sf && D.fr === "none", how: "Always yours", over: { sf: "", fr: "none" }, pick: () => { D.sf = ""; D.fr = "none"; } }];
-        SKIN_ITEMS.filter(i => i.kind === "frame").forEach(i => out.push({ key: i.id, name: tierName(i.tier) + " Frame", grade: tierName(i.tier), group: "Shop", owned: owns(w, i.id), on: D.sf === i.id,
-            how: "Sold in the Shop", price: i.price, shop: { tab: "skins", tier: i.tier, slot: "sf" },
+        SKIN_ITEMS.filter(i => i.kind === "frame").forEach(i => out.push({ key: i.id, name: tierName(i.tier) + " Frame", grade: tierName(i.tier), group: "Store", owned: owns(w, i.id), on: D.sf === i.id,
+            how: "Sold in the Store", price: i.price, shop: { tab: "skins", tier: i.tier, slot: "sf" },
             over: { sf: i.tier }, pick: () => { D.sf = i.id; } }));
         FRAMES.filter(f => f.id !== "none").forEach(f => {
             const ok = isUnlocked(f); if (f.hidden && !ok) return;
@@ -92,8 +92,8 @@ function itemsFor(id) {
     }
     if (id === "bgs") {
         const out = [{ key: "none", name: "Arcade default", grade: "Default", owned: true, def: true, on: !D.bg, how: "Always yours", over: { bg: "" }, pick: () => { D.bg = ""; } }];
-        SKIN_ITEMS.filter(i => i.kind === "bg").forEach(i => out.push({ key: i.id, name: tierName(i.tier) + " Background", grade: tierName(i.tier), group: "Shop", owned: owns(w, i.id), on: D.bg === i.id,
-            how: "Sold in the Shop", price: i.price, shop: { tab: "skins", tier: i.tier, slot: "bg" },
+        SKIN_ITEMS.filter(i => i.kind === "bg").forEach(i => out.push({ key: i.id, name: tierName(i.tier) + " Background", grade: tierName(i.tier), group: "Store", owned: owns(w, i.id), on: D.bg === i.id,
+            how: "Sold in the Store", price: i.price, shop: { tab: "skins", tier: i.tier, slot: "bg" },
             over: { bg: i.tier }, pick: () => { D.bg = i.id; } }));
         out.forEach(o => { o.art = mini(Object.assign({ sf: "" }, o.over)); });
         return out;
@@ -157,13 +157,13 @@ function renderBody() {
     body.scrollTop = y;
 }
 const SUBS = {
-    frames: "The decoration around your picture. Animated frames come from the Shop, arcade frames from levels and achievements.",
+    frames: "The decoration around your picture. Animated frames come from the Store, arcade frames from levels and achievements.",
     bgs: "Covers your whole Arcade Pass and your lobby card.",
     titles: "Shown under your name. Level titles unlock as you play.",
     tskins: "The colour and effect of your title.",
     ustyles: "The colour and effect of your name.",
 };
-const GROUP_NOTE = { Shop: "Animated collection", "Arcade frames": "From levels and achievements" };
+const GROUP_NOTE = { Store: "Animated collection", "Arcade frames": "From levels and achievements" };
 function gridTab(id) {
     const wrap = mk("div", "wd-cat"), list = itemsFor(id);
     wrap.appendChild(mk("p", "wd-sub", SUBS[id] || ""));
@@ -225,13 +225,13 @@ function renderSide() {
     panel.appendChild(facts);
     if (it) {
         const row = mk("div", "wd-sbtns");
-        if (it.shop) { const g = mk("button", "btn alt sm wd-getshop", "Get in Shop"); g.type = "button"; g.onclick = () => goShop(it); row.appendChild(g); }
+        if (it.shop) { const g = mk("button", "btn alt sm wd-getshop", "Get in Store"); g.type = "button"; g.onclick = () => goShop(it); row.appendChild(g); }
         const back = mk("button", "btn ghost sm", "Back to equipped"); back.type = "button"; back.onclick = () => { sel = null; X.sfx("click"); renderBody(); renderSide(); };
         row.appendChild(back); panel.appendChild(row);
     }
 }
-/* the ONLY way from the Wardrobe to the Shop: it opens on that item, above the Wardrobe (which keeps its draft);
-   the Shop's "‹ Wardrobe" button, ✕ or Esc comes back here */
+/* the ONLY way from the Wardrobe to the Store: it opens on that item, above the Wardrobe (which keeps its draft);
+   the Store's "‹ Wardrobe" button, ✕ or Esc comes back here */
 function goShop(it) {
     X.sfx("click");
     X.openShop(Object.assign({ from: "wardrobe", name: it.name }, it.shop));
@@ -297,7 +297,7 @@ function achTab() {
     return wrap;
 }
 
-/* Save profile: the profile side, then every Shop slot that changed (owned items only), then the public look */
+/* Save profile: the profile side, then every Store slot that changed (owned items only), then the public look */
 export async function saveWardrobe() {
     if (!D) return false;
     const r = commitProfile(D);
