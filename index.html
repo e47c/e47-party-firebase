@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0606">
+<meta name="description" content="Anime Arcade Party: four anime party games with friends (Guess Who, Headbanz, Imposter and Anime UNO) in one room.">
+<title>Anime Arcade Party</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&family=Dela+Gothic+One&family=Pirata+One&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Monoton&family=Press+Start+2P&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="images/aa-mark.svg">
+<link rel="stylesheet" href="css/base.css?v=13">
+<link rel="stylesheet" href="css/menu.css?v=4">
+<link rel="stylesheet" href="css/lobby.css?v=3">
+<link rel="stylesheet" href="css/modes.css?v=12">
+<link rel="stylesheet" href="css/uno.css?v=12">
+<link rel="stylesheet" href="css/draft.css?v=5">
+<link rel="stylesheet" href="css/feud.css?v=4">
+<link rel="stylesheet" href="css/case.css?v=1">
+<link rel="stylesheet" href="css/suspect.css?v=2">
+<link rel="stylesheet" href="css/sketch.css?v=5">
+<link rel="stylesheet" href="css/vault.css?v=7">
+<link rel="stylesheet" href="css/skins2.css?v=1">
+<link rel="stylesheet" href="css/skins3.css?v=3">
+<link rel="stylesheet" href="css/cards.css?v=7">
+<link rel="stylesheet" href="css/packs.css?v=5">
+<link rel="stylesheet" href="css/cardvault.css?v=13">
+<link rel="stylesheet" href="css/party.css?v=2">
+<link rel="stylesheet" href="css/shop.css?v=5">
+<link rel="stylesheet" href="css/tcg.css?v=9">
+</head>
+<body class="anime-theme" data-scene="home">
+
+<canvas id="ambient" aria-hidden="true"></canvas>
+<svg class="aa-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="aaGold" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset=".42" stop-color="#f0c869"/><stop offset=".78" stop-color="#c58a24"/><stop offset="1" stop-color="#8a5a10"/></linearGradient>
+<linearGradient id="aaFire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a80a0a"/><stop offset=".4" stop-color="#ff2d17"/><stop offset=".75" stop-color="#ff8a24"/><stop offset="1" stop-color="#ffd76e"/></linearGradient>
+<symbol id="aa-mark" viewBox="0 0 120 120">
+<path d="M60 5 L115 113 H84 L75.5 94 H44.5 L36 113 H5 Z" fill="url(#aaGold)" stroke="#140606" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M60 14 L15 106" stroke="#fffbe8" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+<path d="M60 27 C64 40 73.5 49 72.5 62.5 C72 70.5 66.5 77 60 77 C53 77 47.5 71.5 47.5 64.5 C47.5 56.5 52.5 52.5 54.5 44.5 C57.5 49 58.8 53 58.5 57.5 C62 50.5 62.5 40 60 27 Z" fill="url(#aaFire)" stroke="#140606" stroke-width="2.6" paint-order="stroke"/>
+<path d="M60 63 C63 63.5 64.8 66 64.8 68.8 C64.8 71.8 62.6 73.6 60 73.6 C57.4 73.6 55.2 71.8 55.2 68.8 C55.2 66.4 57.4 63.8 60 63 Z" fill="#fff1c2" opacity=".92"/>
+</symbol>
+</defs>
+</svg>
+<div id="boot" class="boot" role="dialog" aria-modal="true" aria-label="Welcome to Anime Arcade Party">
+<div class="boot-smoke" aria-hidden="true"><i></i><i></i><i></i></div>
+<p class="in-hi" id="spHi" aria-label="WELCOME, Player!"></p>
+<div class="in-intro" id="spIntro">
+<div class="in-copy" id="spCopy">
+<p class="in-lead"><b class="in-brand">Anime Arcade Party</b>, made for anime fans to come together, have fun, and enjoy some friendly competition.</p>
+<p>Bring your fellow weebs, challenge your friends, put your anime knowledge to the test, and make some unforgettable memories along the way. Whether you're here to guess characters, compete in mini-games, or just mess around with your friends, there's always something to enjoy.</p>
+<div class="in-warn">
+<p class="in-warn-h"><strong>Beware of spoilers!</strong></p>
+<p>Some games may contain spoilers from different anime series. If you haven't finished a particular anime, make sure to select only the series you've watched. We wouldn't want to ruin a big moment for you!</p>
+</div>
+<p class="in-soft">This project was made purely out of love for anime and gaming. No big company, no business behind it, and no intention of turning it into a profit. Just an anime fan putting his ideas together to create something fun for the community.</p>
+<p class="in-motto"><strong>Made by an anime fan, for anime fans.</strong></p>
+<p class="in-bye">Have fun, enjoy your stay, and may the best weeb win!</p>
+<p class="in-sign"><em>Built with love by <span>@e47</span>.</em></p>
+</div>
+</div>
+<div class="in-load" id="spLoad" aria-live="polite"><span class="in-load-t" id="spLoadT">Loading<i>.</i><i>.</i><i>.</i></span><span class="in-bar" aria-hidden="true"><i></i></span><small class="in-skip" id="spSkipHint">Click anywhere to skip</small></div>
+</div>
+<script>
+/* the intro, on black with drifting smoke:
+   1. "WELCOME, <name>!" alone (first visit) or "WELCOME BACK, <name>!" (any visit after), letter by letter;
+   2. the introduction, with "Loading..." bottom-right, for 10 s; a click (or Enter / Space) anywhere skips to the menu;
+   3. the menu. The boot screen leaves when this is done AND the app is ready (game.js), and says so if the server is slow.
+   A click during the welcome jumps to the introduction; Esc skips everything. The name is read fresh from the saved profile. */
+(function () {
+    var b = document.getElementById("boot"), seen = false, name = "", INTRO_MS = 10000;
+    try { seen = localStorage.getItem("aap_splash") === "1"; localStorage.setItem("aap_splash", "1"); } catch (e) {}
+    try { var pr = JSON.parse(localStorage.getItem("gw_profile_v1") || "null"); name = (pr && typeof pr.name === "string" && pr.name) || localStorage.getItem("gw_name") || ""; } catch (e) {}
+    name = String(name).replace(/\s+/g, " ").trim().slice(0, 20) || "Player";
+    var l1 = seen ? "WELCOME BACK," : "WELCOME,", l2 = name + "!", hi = document.getElementById("spHi"), k = 0;
+    hi.setAttribute("aria-label", l1 + " " + l2);
+    function line(cls, text) {
+        var el = document.createElement("span"); el.className = cls; el.setAttribute("aria-hidden", "true");
+        text.split(" ").forEach(function (w, wi) {
+            if (wi) el.appendChild(document.createTextNode(" "));
+            var ws = document.createElement("span"); ws.className = "in-w";
+            Array.from(w).forEach(function (ch) { var c = document.createElement("span"); c.className = "in-c"; c.textContent = ch; c.style.setProperty("--i", k++); ws.appendChild(c); });
+            el.appendChild(ws);
+        });
+        // each line is sized to fit on its own: by its length, or (portrait) by its longest word, letting it wrap
+        el.style.setProperty("--n", Array.from(text).length);
+        el.style.setProperty("--nw", Math.max.apply(null, text.split(" ").map(function (w) { return Array.from(w).length; })));
+        return el;
+    }
+    hi.append(line("in-l1", l1), line("in-l2", l2));
+    if (window.matchMedia && matchMedia("(hover: none)").matches) document.getElementById("spSkipHint").textContent = "Tap anywhere to skip";
+    b.style.setProperty("--intro", INTRO_MS + "ms");
+
+    // the introduction always fits: shrink its type until it does (it scrolls only below 11 px)
+    var intro = document.getElementById("spIntro"), copy = document.getElementById("spCopy");
+    // (on a short, wide screen such as a phone on its side it goes to two columns rather than tiny type)
+    function shrink(min) {
+        copy.style.fontSize = "";
+        var fs = parseFloat(getComputedStyle(copy).fontSize), cs = getComputedStyle(intro), n = 0,
+            avail = intro.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        while (copy.offsetHeight > avail && fs > min && n++ < 60) { fs -= .5; copy.style.fontSize = fs + "px"; }
+        return copy.offsetHeight <= avail;
+    }
+    function fit() {
+        copy.classList.remove("two");
+        if (shrink(13) || innerWidth < innerHeight * 1.2) { shrink(11); return; }
+        copy.classList.add("two");
+        if (!shrink(11)) { copy.classList.remove("two"); shrink(11); }
+    }
+    fit(); addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+    var phase = 0, shownAt = 0, timers = [], reveal = 250 + k * 45 + 900, OUT = Math.max(2900, reveal + 1200);
+    function clear() { timers.forEach(clearTimeout); timers = []; }
+    function showIntro() {
+        if (phase > 0) return; phase = 1; clear(); fit();
+        b.classList.add("s1", "s2");
+        timers.push(setTimeout(function () { b.classList.add("s3"); shownAt = Date.now(); timers.push(setTimeout(finish, INTRO_MS)); }, 650));
+    }
+    function finish() {
+        if (phase > 1) return; phase = 2; clear(); b.classList.add("s1", "s2", "s3", "done"); window.__splashDone = true; document.dispatchEvent(new Event("splashdone"));
+        setTimeout(function () { if (!b.classList.contains("ready")) { b.classList.add("slow"); document.getElementById("spLoadT").textContent = "Still connecting… check your connection"; } }, 10000);
+    }
+    timers.push(setTimeout(function () { b.classList.add("s1"); }, 250), setTimeout(showIntro, OUT));
+    // a click skips the introduction only once it is on screen (not one that lands during the hand-over from the welcome)
+    function next() { if (phase === 0) showIntro(); else if (shownAt && Date.now() - shownAt > 350) finish(); }
+    b.addEventListener("click", next);
+    document.addEventListener("keydown", function key(e) {
+        if (phase > 1) { document.removeEventListener("keydown", key); return; }
+        if (e.key === "Escape") finish(); else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); }
+    });
+})();
+</script>
+
+<!-- =========================================
+     MAIN MENU
+========================================= -->
+<div class="arc-floor" aria-hidden="true"></div>
+<div id="home" class="screen">
+<div class="home-fire" aria-hidden="true"><i></i><i></i></div>
+<header class="home-top">
+<div class="home-top-r"><button class="credit" id="credit" type="button" onclick="vaultChip()" aria-label="Credit: your AAP Coins. Opens Daily rewards" aria-haspopup="dialog"><span>CREDIT</span><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal">0</b></button>
+<button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button></div>
+</header>
+<main class="home-main">
+<section class="home-hero">
+<h1 id="homeTitle" class="aa-logo" aria-label="Anime Arcade Party">
+<svg class="aa-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-mark"/></svg>
+<span class="aa-word" aria-hidden="true"><b class="aa-anime">ANIME</b><span class="aa-row"><b class="aa-arcade">ARCADE</b><i class="aa-party">PARTY</i></span></span>
+</h1>
+<p class="tagline"><span id="homeCount">Ten</span> anime party games. One room. <b>Insert coin.</b></p>
+<button class="shop-tile" type="button" onclick="openShop()" aria-label="Shop: Season 1, 2 and 3 skins, scratch cards">
+<span class="st-art" aria-hidden="true"><img src="images/special/onepiece_ultimate.jpg" alt="" decoding="async"><img src="images/special/jojo_ultimate.jpg" alt="" decoding="async"></span>
+<span class="st-awning" aria-hidden="true"></span>
+<span class="st-tag">NOT A GAME · SHOP</span><span class="st-kanji" aria-hidden="true">店</span>
+<span class="st-txt"><b class="st-name">THE SHOP</b><small>Seasons 1 – 3 frames · backgrounds · scratch cards</small></span>
+<span class="st-coins"><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal">0</b><small>OPEN ›</small></span>
+</button>
+<div class="home-cta">
+<button class="btn xl coin-btn" onclick="insertCoin()"><span class="coin-slot" aria-hidden="true"><i></i></span><span class="cb-txt">Host a party<small>insert coin · create a room</small></span></button>
+<div id="joinArea" class="join-box">
+<div class="code-wrap"><div class="code-cells" id="joinCells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<input id="joinCode" maxlength="6" placeholder="ROOM CODE" autocomplete="off" spellcheck="false" aria-label="Room code"></div>
+<button class="btn alt" onclick="joinRoom()">Join</button>
+</div>
+<span class="coin-fly" id="coinFly" aria-hidden="true"></span>
+</div>
+<button class="av-homebtn" type="button" onclick="openVault()"><span class="av-hk" aria-hidden="true">札</span><span class="av-ht"><b>ANIME TCG</b><small>packs store · collection · decks · duels</small></span><span class="av-hc">PLAY ›</span></button>
+<ul class="home-facts"><li><b id="factModes">8</b>games</li><li><b>2–8</b>players</li><li><b>1</b>room code</li></ul>
+</section>
+<aside class="pass-wrap" id="profileCard" aria-label="Your Arcade Pass">
+<div id="pcPass" class="pc-pass"></div>
+<button class="card-reader" id="cardReader" type="button" aria-label="Edit player card: insert your Arcade Pass to open the Wardrobe" aria-describedby="cardHint">
+<span class="cr-mouth" aria-hidden="true"><span class="cr-slit"></span></span>
+<span class="cr-leds" aria-hidden="true"><i></i><i></i><i></i></span>
+<span class="cr-label">EDIT PLAYER CARD</span>
+<span class="cr-ins" aria-hidden="true">▲ INSERT</span>
+<span class="cr-hint" id="cardHint">Double-click the card, or tap here</span>
+</button>
+<div class="pc-hs" aria-hidden="true">HI-SCORE TABLE</div>
+<div class="pc-stats" id="pcStats"></div>
+<input id="name" type="hidden">
+</aside>
+</main>
+<section class="modes-sec" aria-labelledby="modesTitle">
+<header class="modes-head">
+<span class="sec-kick">How to play</span>
+<h2 id="modesTitle">Pick your game</h2>
+<p>Every game runs in the same room: the host picks one in the lobby. Tap a game to see how it plays.</p>
+</header>
+<div class="mode-rail" id="homeModes" role="tablist" aria-label="Game modes"></div>
+<article class="guide" id="modeGuide" role="tabpanel" tabindex="-1"></article>
+</section>
+<p class="home-discord">Discord: <b>@e47</b></p>
+</div>
+
+<!-- =========================================
+     LOBBY (players gather here, pick a mode together, come back between matches)
+========================================= -->
+<div id="lobby" class="screen hidden">
+<div class="lobby-bg" id="lobbyBg" aria-hidden="true"></div>
+<div class="challenger hidden" id="challenger" aria-live="polite"></div>
+<header class="lobby-top">
+<div class="room-tag"><small>ROOM</small><b id="roomCode" class="code-show">------</b>
+<span class="rt-btns"><button class="chip-btn" onclick="copyRoomCode()" aria-label="Copy room code">Copy</button>
+<button class="chip-btn" onclick="copyInviteLink()" aria-label="Copy invite link">Invite link</button></span></div>
+<div class="lobby-title"><span class="logo-mini" role="img" aria-label="Anime Arcade Party"><svg class="aa-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-mark"/></svg><b>ANIME</b><span class="lm-ap"><em>ARCADE</em><i>PARTY</i></span></span><small aria-hidden="true">PLAYER SELECT</small></div>
+<div class="lobby-top-actions">
+<button class="btn alt sm shop-btn" type="button" onclick="openShop()" aria-label="Shop"><span aria-hidden="true">店</span> Shop</button>
+<button class="vault-chip" type="button" onclick="vaultChip()" aria-label="Your AAP Coins (opens Daily rewards)" aria-haspopup="dialog"><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal">0</b></button>
+<button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button>
+<button class="btn ghost sm" onclick="leaveRoom()">Leave</button>
+<button class="btn danger sm host-only" onclick="closeRoom()">Close room</button>
+</div>
+</header>
+<div id="lobbyMatch" class="lobby-match hidden"></div>
+<div class="lobby-grid">
+<section class="lobby-col seats-col">
+<h2 class="sec-title"><span>1P–8P</span>Players <em id="seatCount">1/8</em></h2>
+<div id="lobbySeats" class="seats"></div>
+</section>
+<section class="lobby-col modes-col">
+<h2 class="sec-title"><span>STAGE</span>Pick the game <button class="chip-btn" onclick="showRules()">How to play</button><em id="modeVoteHint">tap a mode to vote</em></h2>
+<div id="lobbyModes" class="lobby-modes"></div>
+<div class="lobby-settings" id="lobbySettings"><div class="ls-head" aria-hidden="true"><b>RULESET</b><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="animePoll" class="field series-pick">
+<label class="field-label">Series in play</label>
+<div class="anime-poll">
+<label class="anime-option" style="--c:#ff4d6d"><input type="checkbox" value="onepiece" checked><span class="bg"></span><span class="kanji" aria-hidden="true">海賊</span><span class="name">One Piece</span></label>
+<label class="anime-option" style="--c:#ff9f1c"><input type="checkbox" value="naruto"><span class="bg"></span><span class="kanji" aria-hidden="true">忍</span><span class="name">Naruto</span></label>
+<label class="anime-option" style="--c:#3ea6ff"><input type="checkbox" value="dragonball"><span class="bg"></span><span class="kanji" aria-hidden="true">龍</span><span class="name">Dragon Ball</span></label>
+<label class="anime-option" style="--c:#b388ff"><input type="checkbox" value="jjk"><span class="bg"></span><span class="kanji" aria-hidden="true">呪</span><span class="name">Jujutsu Kaisen</span></label>
+<label class="anime-option" style="--c:#2ec4a6"><input type="checkbox" value="demonslayer"><span class="bg"></span><span class="kanji" aria-hidden="true">鬼</span><span class="name">Demon Slayer</span></label>
+<label class="anime-option" style="--c:#e8e8f4"><input type="checkbox" value="bleach"><span class="bg"></span><span class="kanji" aria-hidden="true">霊</span><span class="name">Bleach</span></label>
+<label class="anime-option" style="--c:#c9a227"><input type="checkbox" value="aot"><span class="bg"></span><span class="kanji" aria-hidden="true">巨</span><span class="name">Attack on Titan</span></label>
+<label class="anime-option hb-only" style="--c:#3ec46d"><input type="checkbox" value="mha"><span class="bg"></span><span class="kanji" aria-hidden="true">英</span><span class="name">My Hero Academia</span></label>
+<label class="anime-option hb-only" style="--c:#6fd36f"><input type="checkbox" value="hxh"><span class="bg"></span><span class="kanji" aria-hidden="true">狩</span><span class="name">Hunter x Hunter</span></label>
+<label class="anime-option hb-only" style="--c:#d0d0e0"><input type="checkbox" value="deathnote"><span class="bg"></span><span class="kanji" aria-hidden="true">死</span><span class="name">Death Note</span></label>
+<label class="anime-option hb-only" style="--c:#ff6b35"><input type="checkbox" value="chainsaw"><span class="bg"></span><span class="kanji" aria-hidden="true">鎖</span><span class="name">Chainsaw Man</span></label>
+<label class="anime-option hb-only" style="--c:#f2c94c"><input type="checkbox" value="blackclover"><span class="bg"></span><span class="kanji" aria-hidden="true">黒</span><span class="name">Black Clover</span></label>
+<label class="anime-option hb-only" style="--c:#c77dff"><input type="checkbox" value="jojo"><span class="bg"></span><span class="kanji" aria-hidden="true">奇</span><span class="name">JoJo's Bizarre Adventure</span></label>
+<label class="anime-option hb-only" style="--c:#8ecae6"><input type="checkbox" value="rezero"><span class="bg"></span><span class="kanji" aria-hidden="true">死</span><span class="name">Re:Zero</span></label>
+<label class="anime-option hb-only" style="--c:#ff7b54"><input type="checkbox" value="fireforce"><span class="bg"></span><span class="kanji" aria-hidden="true">炎</span><span class="name">Fire Force</span></label>
+<label class="anime-option hb-only" style="--c:#a8e6cf"><input type="checkbox" value="frieren"><span class="bg"></span><span class="kanji" aria-hidden="true">葬</span><span class="name">Frieren</span></label>
+<label class="anime-option hb-only" style="--c:#ffd166"><input type="checkbox" value="gachiakuta"><span class="bg"></span><span class="kanji" aria-hidden="true">塵</span><span class="name">Gachiakuta</span></label>
+<label class="anime-option hb-only" style="--c:#4cc9f0"><input type="checkbox" value="windbreaker"><span class="bg"></span><span class="kanji" aria-hidden="true">風</span><span class="name">Wind Breaker</span></label>
+</div>
+<p class="anime-hint" id="modeHint">Characters are drawn at random from every series you tick.</p>
+</div>
+<div class="field hidden" id="gwDuelBox"><label class="field-label">Duelists · 1v1, everyone else spectates</label>
+<div class="duel-pick" id="gwDuelPick"></div>
+<p class="anime-hint">The host taps two players. Spectators follow both boards live but never see a secret character.</p>
+</div>
+<div class="field" id="sizeField"><label class="field-label">Board size</label>
+<div class="sizes"><button id="size24" class="size selected" onclick="setSize(24)">24</button><button id="size48" class="size" onclick="setSize(48)">48</button><button id="size96" class="size" onclick="setSize(96)">96</button></div>
+</div>
+<div class="field hidden" id="diffField"><label class="field-label">Difficulty</label>
+<div class="sizes"><button class="modebtn dbtn" data-d="easy" onclick="setDiff('easy')">Easy</button><button class="modebtn dbtn selected" data-d="normal" onclick="setDiff('normal')">Normal</button><button class="modebtn dbtn" data-d="hard" onclick="setDiff('hard')">Hard</button></div>
+<p class="anime-hint">Easy = famous characters. Hard = deep cuts. Any character can be searched when guessing.</p>
+<div id="hbRoundsBox"><label class="field-label" style="margin-top:14px">Rounds</label><div class="sizes"><button class="modebtn rbtn" data-r="3" onclick="setRounds(3)">3</button><button class="modebtn rbtn selected" data-r="5" onclick="setRounds(5)">5</button><button class="modebtn rbtn" data-r="7" onclick="setRounds(7)">7</button><button class="modebtn rbtn" data-r="10" onclick="setRounds(10)">10</button></div>
+<p class="anime-hint">Everyone guesses at once. The 1st right guess scores as many points as there are players (8 at a full table), the next one less, and so on. Giving up = 0.</p></div>
+</div>
+<div id="imBox" class="field hidden"><label class="field-label">Laps</label><div class="sizes"><button class="modebtn lapbtn selected" data-l="1" onclick="setLaps(1)">1 lap</button><button class="modebtn lapbtn" data-l="2" onclick="setLaps(2)">2 laps</button></div>
+<p class="anime-hint">In one lap everyone is the imposter once, so 5 players on 1 lap = 5 rounds.</p></div>
+<div id="unoBox" class="field hidden"><label class="field-label">Deck</label><div class="sizes"><button class="modebtn unobtn selected" data-k="classic" onclick="setUnoDeck('classic')">Classic · 4 series</button><button class="modebtn unobtn" data-k="chaos" onclick="setUnoDeck('chaos')">Chaos · 4–8 series</button></div>
+<p class="anime-hint">Classic: red, green, yellow, dark blue. Chaos adds pink, orange, purple and light blue: one colour per series, and every extra series adds its 31 cards to the deck.</p>
+<label class="field-label" style="margin-top:14px">Special cards</label><div class="sizes"><button class="modebtn unospbtn selected" data-k="once" onclick="setUnoSp('once')">Once · then gone</button><button class="modebtn unospbtn" data-k="reuse" onclick="setUnoSp('reuse')">Reusable</button></div>
+<p class="anime-hint">Once: a special card (Freeze, Swap Hands, Ultimate, Future Sight) that has been played is out for the rest of the game. Reusable: played specials go back into the draw pile when the discard pile is reshuffled, so they can come round again.</p></div>
+<div id="draftBox" class="field hidden"><label class="field-label">Draft type</label><div class="sizes"><button class="modebtn drtbtn selected" data-k="build" onclick="setDraftOpt('type','build')">Build · side vs side</button><button class="modebtn drtbtn" data-k="auction" onclick="setDraftOpt('type','auction')">Auction · $25 each</button></div>
+<div id="drFmtBox"><label class="field-label" style="margin-top:14px">Format</label><div class="sizes"><button class="modebtn drfbtn selected" data-k="1" onclick="setDraftOpt('fmt',1)">1v1</button><button class="modebtn drfbtn" data-k="2" onclick="setDraftOpt('fmt',2)">2v2</button><button class="modebtn drfbtn" data-k="3" onclick="setDraftOpt('fmt',3)">3v3</button><button class="modebtn drfbtn" data-k="4" onclick="setDraftOpt('fmt',4)">4v4</button></div>
+<div id="drTeams" class="dr-teams"></div></div>
+<label class="field-label" style="margin-top:14px">Roles</label>
+<div class="dr-roles"><span class="dr-rolename" id="drRolesName">One Piece roles</span><button type="button" class="dr-switch" id="drRolesTg" role="switch" aria-checked="false" onclick="setDraftOpt('roles')"><span class="dr-knob"></span><b>Classic roles</b></button></div>
+<div id="drRolePrev" class="dr-roleprev"></div>
+<p class="anime-hint" id="drHint"></p></div>
+<div id="feudBox" class="field hidden"><label class="field-label">Anime Feud · Team vs Team</label>
+<div class="fd-scope" id="fdScope"></div>
+<div class="fd-opts"><div><label class="field-label" id="fdRoundsLbl">Rounds</label><div class="sizes" id="fdRoundsBtns"></div></div>
+<div><label class="field-label" id="fdTimerLbl">Answer time</label><div class="sizes" id="fdTimerBtns"></div></div></div>
+<label class="field-label" style="margin-top:14px">Teams</label><div id="fdTeams" class="dr-teams fd-teams"></div>
+<p class="anime-hint" id="fdHint"></p></div>
+<div id="likelyBox" class="field hidden"><label class="field-label">How to play</label>
+<div class="fd-types"><button type="button" class="fd-type ml-play selected" data-k="teams" onclick="setLikelyOpt('play','teams')"><span class="fd-ico" aria-hidden="true">団</span><b>Team vs Team</b><small>Two teams vote at the same moment. A team's pick is its majority.</small></button><button type="button" class="fd-type ml-play" data-k="ffa" onclick="setLikelyOpt('play','ffa')"><span class="fd-ico" aria-hidden="true">個</span><b>Free For All</b><small>Every player votes alone and keeps their own score. Top score wins.</small></button></div>
+<div class="fd-scope" id="mlScope"></div>
+<div class="fd-opts"><div><label class="field-label">Duels</label><div class="sizes" id="mlRoundsBtns"></div></div>
+<div><label class="field-label">Vote time</label><div class="sizes" id="mlTimerBtns"></div></div></div>
+<div id="mlTeamsBox"><label class="field-label" style="margin-top:14px">Teams</label><div id="mlTeams" class="dr-teams fd-teams"></div></div>
+<p class="anime-hint" id="mlHint"></p></div>
+<div id="sketchBox" class="field hidden"><label class="field-label" id="skBoxLabel">Anime Sketch · everyone draws in turn</label>
+<div class="fd-scope" id="skScope"></div>
+<div class="fd-opts"><div><label class="field-label">Game type</label><div class="sizes" id="skModeBtns"></div></div>
+<div><label class="field-label">Rounds</label><div class="sizes" id="skRoundsBtns"></div></div>
+<div><label class="field-label">Drawing time</label><div class="sizes" id="skTimerBtns"></div></div>
+<div><label class="field-label">Word difficulty</label><div class="sizes" id="skDiffBtns"></div></div></div>
+<p class="anime-hint" id="skHint"></p></div>
+<div id="cardvaultBox" class="field hidden av-lobby">
+<div class="av-lobby-hero"><span class="av-lobby-k" aria-hidden="true">札</span><div><b>ANIME TCG</b><p>Enter to open your own Anime TCG page: Packs Store, Collection, Decks and Duel. Everyone enters on their own and comes back here with ‹ Lobby, room and friends intact. Skins and scratch cards are in the Shop (top of the lobby).</p></div>
+<button class="btn alt av-enter" type="button" onclick="cvEnterVault()">Enter Anime TCG</button></div>
+<div class="fd-opts"><div><label class="field-label">Duel pick timer</label><div class="sizes" id="cvTimerBtns"></div></div></div>
+<p class="cv-mydeck" id="cvMyDeck"></p>
+<p class="anime-hint" id="cvHint"></p></div>
+<div id="partyBox" class="field hidden np-lobby"></div>
+</div>
+</section>
+</div>
+<footer class="lobby-foot">
+<p id="lobbyStatus" class="lobby-status" role="status">Waiting for players…</p>
+<div class="lobby-foot-btns">
+<button id="readyBtn" class="btn ghost arc-btn" onclick="toggleReady()">I'm ready</button>
+<button id="startButton" class="btn xl arc-btn hidden" onclick="startGame()">START</button>
+<button id="vaultEnterBtn" class="btn xl arc-btn av-enterbtn hidden" onclick="cvEnterVault()">ENTER ANIME TCG</button>
+</div>
+</footer>
+</div>
+
+<!-- =========================================
+     ANIME DRAFT (js/draft/draft.js renders into #drWrap)
+========================================= -->
+<div id="draft" class="hidden">
+<div class="dr-bg" aria-hidden="true"><i></i><i></i></div>
+<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="drTurn"></div><div class="status" id="drStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
+<div id="drWrap" class="dr-wrap"></div>
+</div>
+
+<!-- =========================================
+     ANIME FEUD (js/feud/feud.js renders into #fdWrap)
+========================================= -->
+<div id="feud" class="hidden fd-studio">
+<div class="fd-bg" aria-hidden="true"><i></i><i></i></div>
+<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="fdTurnT"></div><div class="status" id="fdStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
+<div id="fdWrap" class="fd-wrap"></div>
+</div>
+
+<!-- =========================================
+     MOST LIKELY (js/feud/likely.js renders into #mlWrap)
+========================================= -->
+<div id="likely" class="hidden fd-clash">
+<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="mlTurnT"></div><div class="status" id="mlStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
+<div id="mlWrap" class="fd-wrap"></div>
+</div>
+
+<!-- =========================================
+     ANIME SKETCH (js/sketch/sketch.js renders into #skWrap)
+========================================= -->
+<div id="sketch" class="hidden">
+<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="skTurnT"></div><div class="status" id="skStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
+<div id="skWrap" class="sk-wrap"></div>
+</div>
+
+<!-- =========================================
+     ANIME TCG · CARD DUEL (js/cardvault/cardvault.js renders into #cvWrap)
+========================================= -->
+<!-- =========================================
+     ANIME TCG (lobby mode 9, id cardvault): every player's own page (js/vault/vault.js + tabs.js)
+========================================= -->
+<div id="arcadeVault" class="screen hidden av-page tcg-page">
+<div class="tcg-bg" aria-hidden="true"><i class="tcg-mat"></i><i class="tcg-ring"></i><i class="tcg-dust"></i><i class="tcg-vig"></i></div>
+<header class="tcg-top">
+<button class="tcg-back" id="avBack" type="button" onclick="vaultBack()">‹ Lobby</button>
+<div class="tcg-brand"><small id="avRoom"></small><h1>ANIME <em>TCG</em></h1></div>
+<div class="tcg-wallet" aria-label="Your AAP Coins and shards"><span class="tcg-coins" title="AAP Coins"><span id="tcgCoinIco"></span><b id="vtBal">0</b></span><span class="tcg-shards" title="Shards"><span id="tcgShardIco"></span><b id="vtShards">0</b></span></div>
+<button class="tcg-pass" id="tcgPass" type="button" onclick="openProfile()" aria-label="Your Arcade Pass: edit your player card"></button>
+<button class="tcg-rw" type="button" onclick="vaultRewards()" aria-label="Daily rewards and missions"><span id="tcgRwIco"></span><span class="tcg-rwt">Daily</span><i class="av-dot hidden" id="avRwDot"></i></button>
+</header>
+<div class="av-ctx tcg-ctx" id="avCtx"></div>
+<nav class="tcg-tabs" id="vtTabs" role="tablist" aria-label="Anime TCG sections"></nav>
+<main id="vtBody" class="tcg-body"></main>
+</div>
+
+<!-- =========================================
+     NIGHT PARTY (mode 10): the tournament screen between stages (js/party/party.js renders into #npWrap)
+========================================= -->
+<div id="party" class="screen hidden np-page">
+<div class="np-bg" aria-hidden="true"><i></i></div>
+<div id="npWrap" class="np-wrap"></div>
+</div>
+<button id="npHud" class="np-hud hidden" type="button" onclick="npChart()" aria-label="Night Party standings"></button>
+
+<div id="cardvault" class="hidden">
+<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="cvTurnT"></div><div class="status" id="cvStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
+<div id="cvWrap" class="cv-wrap"></div>
+</div>
+
+<!-- =========================================
+     GUESS WHO: SECRET PICK
+========================================= -->
+<div id="secret" class="screen hidden">
+<div class="secret-head">
+<div class="mode-kicker">CASE FILE · STEP 1</div>
+<h1>Pick your secret character</h1>
+<p>Your opponent won't see your choice. Choose someone hard to read.</p>
+</div>
+<div id="secretGrid" class="secret-grid"></div>
+<div class="secret-foot"><button id="confirmSecret" class="btn xl" disabled onclick="confirmSecret()">Lock in character</button></div>
+</div>
+
+<!-- =========================================
+     GUESS WHO: BOARD
+========================================= -->
+<div id="game" class="hidden">
+<div class="game-header">
+<div class="game-header-inner">
+<div class="gw-duel" id="gwDuel"></div>
+<div class="gw-turnbox"><div id="turnText" class="turn">Loading...</div><div id="gameStatus" class="status"></div></div>
+<div class="gw-actions">
+<button id="namesButton" class="pop secondary hidden" onclick="toggleNames()" aria-label="Show names">🏷️</button>
+<button id="ideasButton" class="pop secondary" onclick="gwIdeas()" aria-label="Question ideas">💡</button>
+<button id="guessButton" class="pop" onclick="toggleGuess()">🎯 ACCUSE</button>
+<button id="endTurnButton" class="pop secondary" onclick="endTurn()">END TURN</button>
+<button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button>
+</div>
+</div>
+</div>
+<div class="gw-play">
+<aside id="gwMine" class="gw-mine hidden" aria-label="Your character"></aside>
+<div id="board" class="board"></div>
+</div>
+</div>
+
+<!-- =========================================
+     GUESS WHO: SPECTATORS (both boards, no secrets)
+========================================= -->
+<div id="gwSpec" class="hidden">
+<div class="game-header">
+<div class="game-header-inner">
+<div class="gw-duel" id="gwSpecDuel"></div>
+<div class="gw-turnbox"><div id="gwSpecTurn" class="turn"></div><div id="gwSpecStatus" class="status"></div></div>
+<div class="gw-actions"><span class="spec-badge">👁 SPECTATING</span><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div>
+</div>
+</div>
+<div id="gwSpecBoards" class="spec-boards"></div>
+<div id="gwSpecFoot" class="spec-foot"></div>
+</div>
+
+<!-- =========================================
+     HEADBANZ
+========================================= -->
+<div id="hb" class="hidden">
+<div class="case-room" aria-hidden="true"><i class="case-lamp"></i><i class="case-blinds"></i><i class="case-smoke"></i></div>
+
+<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="hbTurn">Headbanz</div><div class="status" id="hbStatus"></div></div>
+<div class="hb-hdr-actions"><button id="hbGuessBtn" class="pop" onclick="hbOpenGuess()">🔍 SOLVE MINE</button><button id="hbGiveBtn" class="pop secondary" onclick="hbGiveUp()">🏳️ GIVE UP</button><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div></div>
+<div class="hb-wrap2">
+<div id="hbCards" class="hb-cards"></div>
+<div id="hbMine" class="hb-mine2"></div>
+<div id="hbRound" class="hb-panel hidden"></div>
+</div>
+<div id="hbPicker" class="hb-picker hidden" role="dialog" aria-label="Guess your character"><div><input id="hbSearch" placeholder="Type a name or nickname..." autocomplete="off"><div id="hbList"></div>
+<button class="pop ghost" style="width:100%;margin-top:14px" onclick="hbCloseGuess()">Cancel</button></div></div>
+</div>
+<div id="packBar" class="pack-bar hidden"><div id="packText"></div><div class="pack-track"><div id="packFill" class="pack-fill"></div></div></div>
+
+<!-- =========================================
+     IMPOSTER
+========================================= -->
+<div id="im" class="hidden">
+<div class="sus-room" aria-hidden="true"><i class="sus-fog"></i><i class="sus-fog f2"></i><i class="sus-bulb"></i></div>
+
+<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="imTurn">Imposter</div><div class="status" id="imStatus"></div></div>
+<div class="hb-hdr-actions"><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div></div>
+<div class="hb-wrap2">
+<div id="imCard"></div>
+<div id="imPanel" class="hb-panel"></div>
+</div>
+<div id="imPicker" class="hb-picker hidden" role="dialog" aria-label="Guess the character"><div><input id="imSearch" placeholder="Type the character's name..." autocomplete="off"><div id="imList"></div>
+<button class="pop ghost" style="width:100%;margin-top:14px" onclick="imCloseGuess()">Cancel</button></div></div>
+</div>
+<div id="hbLoading" class="hb-loading hidden"><div>Summoning characters...</div></div>
+
+<!-- =========================================
+     ANIME UNO
+========================================= -->
+<div id="uno" class="hidden">
+<div class="uno-arena" aria-hidden="true"><div class="uno-arena-kj" id="unoArenaKj"></div></div>
+<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="unoTurn"></div><div class="status" id="unoStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
+<div class="uno-wrap">
+<div class="uno-opps" id="unoOpps"></div>
+<div class="uno-table"><button id="unoDraw" class="ucard back" onclick="unoDrawClick()" aria-label="Draw a card"></button><div class="u-center"><div class="u-ring" id="unoRing"></div><div id="unoTop"></div></div><div class="uno-info" id="unoInfo"></div></div>
+<div class="uno-actions"><div class="uno-me" id="unoMe"></div><button id="unoBtnPass" class="u-btn alt hidden" onclick="unoPass()">PASS</button><button id="unoBtnSkip" class="u-btn alt hidden" onclick="unoSkipAbsent()">SKIP AWAY PLAYER</button></div>
+<div class="uno-hand" id="unoHand"></div>
+</div>
+<canvas id="unoFxCv" class="uno-fxcv" aria-hidden="true"></canvas>
+<div id="unoColor" class="hb-picker uw-ov hidden" role="dialog" aria-label="Choose the anime"><div class="uw-wrap"><div class="uw-kicker">WILD CARD</div><h1>CHOOSE THE ANIME</h1><div class="uw" id="unoColorBtns"></div><button class="pop ghost uw-cancel" onclick="unoColorCancel()">Cancel</button></div></div>
+<div id="unoTarget" class="hb-picker sw-ov hidden" role="dialog" aria-label="Swap hands with"><div class="sw-wrap"><div class="sw-kicker" id="unoTargetAb">SWAP HANDS</div><h1>TRADE HANDS WITH...</h1><div class="sw" id="unoTargetBtns"></div><p class="sw-hint" id="unoTargetHint" aria-live="polite"></p><button class="pop ghost sw-cancel" onclick="unoTargetCancel()">Cancel</button></div></div>
+<div id="unoOver" class="hb-picker hidden"><canvas id="unoWinCv"></canvas><div class="u-over"><div class="u-win-k" id="unoWinK"></div><div class="stars">★ ★ ★</div><h1 id="unoOverTitle"></h1><p id="unoOverSub"></p><div class="u-win-card" id="unoWinCard"></div><div class="u-win-chips" id="unoWinChips"></div><div class="u-win-btns" id="unoOverBtns"><button class="u-btn" onclick="unoRematch()">PLAY AGAIN</button></div></div></div>
+</div>
+
+<!-- =========================================
+     GUESS WHO RESULT (filled by the results sequence)
+========================================= -->
+<div id="result" class="screen hidden">
+
+<div id="resultStage" class="result-stage"></div>
+<div id="rematchPanel" class="rematch hidden">
+<label class="field-label">Series for the next round</label>
+<div id="rematchPoll" class="anime-poll series-pick">
+<label class="anime-option" style="--c:#ff4d6d"><input type="checkbox" value="onepiece"><span class="bg"></span><span class="kanji" aria-hidden="true">海賊</span><span class="name">One Piece</span></label>
+<label class="anime-option" style="--c:#ff9f1c"><input type="checkbox" value="naruto"><span class="bg"></span><span class="kanji" aria-hidden="true">忍</span><span class="name">Naruto</span></label>
+<label class="anime-option" style="--c:#3ea6ff"><input type="checkbox" value="dragonball"><span class="bg"></span><span class="kanji" aria-hidden="true">龍</span><span class="name">Dragon Ball</span></label>
+<label class="anime-option" style="--c:#b388ff"><input type="checkbox" value="jjk"><span class="bg"></span><span class="kanji" aria-hidden="true">呪</span><span class="name">Jujutsu Kaisen</span></label>
+<label class="anime-option" style="--c:#2ec4a6"><input type="checkbox" value="demonslayer"><span class="bg"></span><span class="kanji" aria-hidden="true">鬼</span><span class="name">Demon Slayer</span></label>
+<label class="anime-option" style="--c:#e8e8f4"><input type="checkbox" value="bleach"><span class="bg"></span><span class="kanji" aria-hidden="true">霊</span><span class="name">Bleach</span></label>
+<label class="anime-option" style="--c:#c9a227"><input type="checkbox" value="aot"><span class="bg"></span><span class="kanji" aria-hidden="true">巨</span><span class="name">Attack on Titan</span></label>
+</div>
+<label class="field-label" style="margin-top:14px">Board size</label>
+<div class="sizes">
+<button class="size rs" data-n="24" onclick="setRematchSize(24)">24</button>
+<button class="size rs" data-n="48" onclick="setRematchSize(48)">48</button>
+<button class="size rs" data-n="96" onclick="setRematchSize(96)">96</button>
+</div>
+<div class="rematch-btns"><button class="btn" onclick="rematch()">Start rematch</button><button class="btn ghost" onclick="openRematch()">Cancel</button></div>
+</div>
+</div>
+
+<!-- =========================================
+     SHARED OVERLAYS
+========================================= -->
+<div id="oppBanner" class="opp-banner hidden" role="alertdialog"><span id="oppBannerText">Opponent disconnected. They may be reconnecting.</span><div class="opp-btns"><button class="pop" onclick="dismissOpp()">Keep playing</button><button class="pop secondary host-only" onclick="backToLobby()">Back to lobby</button><button class="pop ghost" onclick="leaveRoom()">Leave room</button></div></div>
+
+<div id="pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+<div class="sheet pause-sheet">
+<div class="sheet-kicker" id="pauseKicker">ROOM</div>
+<h2 id="pauseTitle">Menu</h2>
+<div class="pause-btns">
+<button class="btn wide" onclick="closeOverlay('pause')">Resume</button>
+<button class="btn ghost wide" onclick="closeOverlay('pause');openSettings()">Settings</button>
+<button class="btn alt wide host-only" onclick="backToLobby()">Back to lobby <small>change mode · keeps everyone</small></button>
+<button class="btn ghost wide" onclick="leaveRoom()">Leave room</button>
+<button class="btn danger wide host-only" onclick="closeRoom()">Close room for everyone</button>
+</div>
+<p class="sheet-note" id="pauseNote"></p>
+</div>
+</div>
+
+<div id="settings" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<div class="sheet">
+<button class="sheet-x" onclick="closeOverlay('settings')" aria-label="Close">✕</button>
+<div class="sheet-kicker">OPTIONS</div>
+<h2 id="settingsTitle">Settings</h2>
+<div class="set-row"><label for="setMaster">Master volume</label><input id="setMaster" type="range" min="0" max="100"><output id="setMasterV"></output></div>
+<div class="set-row"><label for="setMusic">Music</label><input id="setMusic" type="range" min="0" max="100"><output id="setMusicV"></output></div>
+<div class="set-row"><label for="setSfx">Sound effects</label><input id="setSfx" type="range" min="0" max="100"><output id="setSfxV"></output></div>
+<div class="set-row toggle"><label for="setMute">Mute everything</label><input id="setMute" type="checkbox" role="switch"></div>
+<div class="set-row toggle"><label for="setMusicOn">Background music</label><input id="setMusicOn" type="checkbox" role="switch"></div>
+<div class="set-row toggle"><label for="setFx">Reduced effects <small>fewer particles, calmer animations</small></label><input id="setFx" type="checkbox" role="switch"></div>
+<p class="sheet-note">Each mode has its own soundtrack, generated live in your browser. Nothing extra to download.</p>
+</div>
+</div>
+
+<div id="profile" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+<div class="sheet wide-sheet ward-sheet">
+<button class="sheet-x" onclick="closeOverlay('profile')" aria-label="Close">✕</button>
+<div class="sheet-kicker">PLAYER CARD</div>
+<h2 id="profileTitle">Wardrobe</h2>
+<nav id="wardTabs" class="wd-tabs" role="tablist" aria-label="Wardrobe categories"></nav>
+<div class="ward-grid">
+<aside class="ward-side" aria-label="Live preview"><div id="wardPreview" class="ward-preview"></div><div id="wardSel" class="wd-sel" aria-live="polite"></div></aside>
+<div id="wardBody" class="ward-body" role="tabpanel" tabindex="-1"></div>
+</div>
+<div class="sheet-foot"><button class="btn ghost" type="button" onclick="closeOverlay('profile')">Cancel</button><button class="btn" type="button" onclick="saveProfile()">Save profile</button></div>
+</div>
+</div>
+
+<div id="shop" class="overlay shop-ov hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+<div class="shop-page">
+<div class="shop-bg" aria-hidden="true"><i></i></div>
+<header class="shop-top">
+<button class="btn ghost sm" id="shopBack" type="button" onclick="shopBack()">‹ Menu</button>
+<div class="shop-sign"><small>AAP COINS ONLY</small><h1 id="shopTitle">THE <em>SHOP</em></h1></div>
+<div class="av-credits shop-credits" aria-label="Your AAP Coins"><small>AAP COINS</small><span><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal" id="shopBal">0</b></span></div>
+<button class="av-rw" type="button" onclick="vaultRewards()" aria-label="Daily rewards and missions"><span aria-hidden="true">★</span>Daily</button>
+</header>
+<nav class="shop-tabs" id="shopTabs" role="tablist" aria-label="Shop sections"></nav>
+<main id="shopBody" class="shop-body av-body"></main>
+</div>
+</div>
+<div id="npChart" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="npChartTitle">
+<div class="sheet wide-sheet np-sheet">
+<button class="sheet-x" onclick="closeOverlay('npChart')" aria-label="Close">✕</button>
+<div class="sheet-kicker">NIGHT PARTY</div>
+<h2 id="npChartTitle">Live standings</h2>
+<div id="npChartBody"></div>
+</div>
+</div>
+<div id="npSetup" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="npSetupTitle">
+<div class="sheet wide-sheet np-sheet np-setup-sheet">
+<button class="sheet-x" onclick="closeOverlay('npSetup')" aria-label="Close">✕</button>
+<div class="sheet-kicker">NIGHT PARTY</div>
+<h2 id="npSetupTitle">Set up the night</h2>
+<div id="npSetupBody" class="np-setup"></div>
+</div>
+</div>
+<div id="vaultRw" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="vaultRwTitle">
+<div class="sheet wide-sheet vault-sheet">
+<button class="sheet-x" onclick="closeOverlay('vaultRw')" aria-label="Close">✕</button>
+<div class="sheet-kicker">AAP COINS</div>
+<h2 id="vaultRwTitle">Daily rewards</h2>
+<div class="rw-bal" aria-live="polite"><small>YOUR BALANCE</small><span><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal" id="rwBal">0</b></span><em>AAP Coins · spend them in the Shop</em></div>
+<div id="vaultRwBody" class="vt-body"></div>
+</div>
+</div>
+
+<div id="daily" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dailyTitle">
+<div class="sheet daily-sheet">
+<button class="sheet-x" onclick="closeOverlay('daily')" aria-label="Close">✕</button>
+<div class="sheet-kicker">AAP COINS</div>
+<h2 id="dailyTitle">Daily bonus</h2>
+<div id="dailyBody"></div>
+<div class="sheet-foot dl-foot"><button id="dailyClaim" class="btn alt" onclick="vaultClaimDaily()">Claim</button><button class="btn ghost" onclick="closeOverlay('daily')">Later</button></div>
+</div>
+</div>
+
+<div id="confirm" class="overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+<div class="sheet confirm-sheet"><h2 id="confirmTitle"></h2><p id="confirmText"></p>
+<div class="confirm-btns"><button id="confirmNo" class="btn ghost">Cancel</button><button id="confirmYes" class="btn">OK</button></div></div>
+</div>
+
+<div id="vx" class="vx hidden" aria-live="polite"></div>
+<div id="titleCard" class="title-card hidden" aria-hidden="true"></div>
+<div id="emoteLayer" class="emote-layer" aria-live="polite"></div>
+<div id="emotePanel" class="emote-panel hidden" role="menu" aria-label="Reactions"></div>
+
+<div class="dock" id="dock">
+<button id="emoteBtn" class="dock-btn hidden" onclick="toggleEmotes()" aria-label="Send a reaction">😀</button>
+<button id="musicBtn" class="dock-btn" onclick="toggleMusic()" aria-label="Toggle background music">♪</button>
+<button id="muteBtn" class="dock-btn" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
+</div>
+<div id="toast" role="status"></div>
+
+<script type="module" src="js/game.js?v=73"></script>
+<script>
+/* Inject logos into series tiles (lobby + rematch poll). Missing files keep the text name. */
+(function(){
+    function addLogos(){
+        document.querySelectorAll('.series-pick .anime-option').forEach(function(tile){
+            if(tile.querySelector('.logo')) return;
+            var input=tile.querySelector('input'); if(!input) return;
+            var img=new Image();
+            img.className='logo'; img.alt=''; img.decoding='async';
+            img.onload=function(){ tile.classList.add('has-logo'); tile.appendChild(img); };
+            img.onerror=function(){};
+            img.src='images/logos/'+input.value+'.png';
+        });
+    }
+    window.addSeriesLogos = addLogos;
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addLogos); else addLogos();
+})();
+</script>
+</body>
+</html>
