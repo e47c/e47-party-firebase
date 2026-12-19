@@ -12,7 +12,7 @@
 /* ---------- the emblem + wordmark ---------- */
 .aa-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .aa-logo { position: relative; display: inline-flex; align-items: center; gap: .2em; margin: 0; font-size: clamp(46px, 7.2vw, 100px); line-height: .86; user-select: none; cursor: default; }
-.aa-mark { flex: none; width: 1.22em; height: 1.22em; overflow: visible; filter: drop-shadow(0 .035em 0 #050202) drop-shadow(0 0 .2em rgba(255,70,25,.28)); }
+.aa-mark { flex: none; width: 1.22em; height: 1.22em; overflow: visible; filter: drop-shadow(0 .035em 0 #050202) drop-shadow(0 0 .2em rgba(var(--aa-glow, 255,70,25),.28)); }
 .aa-word { display: flex; flex-direction: column; gap: .07em; white-space: nowrap; }
 .aa-anime { display: block; font: 400 1em/.86 var(--f-title); letter-spacing: -.012em; color: #fff; text-shadow: .03em .035em 0 #7d0a0d, 0 0 .4em rgba(225,27,27,.18); }
 .aa-row { display: flex; align-items: center; gap: .16em; min-height: .49em; }
@@ -26,7 +26,7 @@
 #homeTitle .aa-row { animation: aaRise .7s var(--e-out) both .4s; }
 @keyframes aaMarkIn { from { opacity: 0; transform: translateY(.2em) scale(.6) rotate(-14deg); } }
 @keyframes aaRise { from { opacity: 0; transform: translateX(-.3em); clip-path: inset(0 100% -.2em 0); } to { clip-path: inset(0 0 -.2em 0); } }
-@keyframes aaCore { to { filter: drop-shadow(0 .035em 0 #050202) drop-shadow(0 0 .38em rgba(255,90,30,.5)); } }
+@keyframes aaCore { to { filter: drop-shadow(0 .035em 0 #050202) drop-shadow(0 0 .38em rgba(var(--aa-glow, 255,90,30),.5)); } }
 .aa-logo.zap .aa-mark { animation: aaZap .45s steps(2) 2; }
 @keyframes aaZap { 50% { filter: brightness(1.6) drop-shadow(0 0 .4em #ffd76e); transform: translateX(4px) rotate(4deg); } }
 /* the compact one-line version (lobby header) */
@@ -173,6 +173,18 @@ body[data-scene="home"] .arc-floor { display: none; }
 .home-fire { position: fixed; left: 0; right: 0; bottom: 0; height: 46vh; z-index: -1; pointer-events: none; }
 .home-fire i { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 30% 105%, rgba(255,70,20,.22), transparent 70%), radial-gradient(ellipse 55% 60% at 75% 108%, rgba(225,27,27,.24), transparent 70%); animation: fireBreath 7s ease-in-out infinite alternate; }
 .home-fire i + i { background: radial-gradient(ellipse 40% 50% at 52% 110%, rgba(255,170,60,.16), transparent 70%); animation-duration: 9s; animation-delay: -3s; }
+@media (hover: hover) and (pointer: fine) {
+    #homeTitle .aa-mark { --aa-glow: 51,181,252; }
+    body[data-scene="home"]::before {
+        background: radial-gradient(ellipse 42% 34% at 24% 20%, rgba(22,155,244,.20), transparent 70%),
+            radial-gradient(ellipse 30% 26% at 82% 16%, rgba(139,234,255,.09), transparent 70%),
+            linear-gradient(180deg, rgba(3,10,19,.88), rgba(2,7,14,.95) 60%, rgba(1,5,11,.97)),
+            linear-gradient(#51ccff, #238fed), url('../images/bg-jump.jpg') center / cover no-repeat;
+        background-blend-mode: normal, normal, normal, color, normal;
+    }
+    .home-fire i { background: radial-gradient(ellipse 60% 70% at 30% 105%, rgba(42,187,255,.22), transparent 70%), radial-gradient(ellipse 55% 60% at 75% 108%, rgba(19,122,236,.24), transparent 70%); }
+    .home-fire i + i { background: radial-gradient(ellipse 40% 50% at 52% 110%, rgba(139,234,255,.16), transparent 70%); }
+}
 @keyframes fireBreath { from { opacity: .55; transform: scaleY(.92); transform-origin: bottom; } to { opacity: 1; transform: scaleY(1.06); transform-origin: bottom; } }
 .home-top { display: flex; justify-content: flex-end; max-width: 1240px; width: 100%; margin: 0 auto; }
 .home-top-r { display: flex; align-items: center; gap: 14px; }

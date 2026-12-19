@@ -17,8 +17,13 @@ export const isReduced = () => reduced;
 document.body.classList.toggle("fx-lite", !motionOK());
 
 /* ---------------- ambient particles ---------------- */
+const desktopSnow = typeof Path2D !== "undefined" && window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches;
+// The same six branches as the snowflake in the A, centered on the particle.
+const snowflake = desktopSnow ? new Path2D("M0 -16V16 M-14 -8 14 8 M-14 8 14 -8 M-5 -12 0 -7 5 -12 M-5 12 0 7 5 12 M-13.5 -1.5 -6 -3.5 -8 -11 M8 11 6 3.5 13.5 1.5 M-13.5 1.5 -6 3.5 -8 11 M8 -11 6 -3.5 13.5 -1.5") : null;
 const PRESETS = {
-    home:  { n: 26, kinds: [["ember", .65], ["mote", .35]], cols: ["#ff5a1f", "#ffb347", "#f0c869", "#e11b1b"] },
+    home: desktopSnow
+        ? { n: 26, kinds: [["snow", 1]], cols: ["#f2ffff", "#8beaff", "#c3f2ff", "#67caff"] }
+        : { n: 26, kinds: [["ember", .65], ["mote", .35]], cols: ["#ff5a1f", "#ffb347", "#f0c869", "#e11b1b"] },
     lobby: { n: 38, kinds: [["pixel", .6], ["mote", .4]], cols: ["#ff2e88", "#35e8ff", "#ffe14d", "#8a5cff"] },
     gw:    { n: 34, kinds: [["mote", 1]], cols: ["#f2c46b", "#fff1c9", "#d9a441"] },
     hb:    { n: 26, kinds: [["orb", 1]], cols: ["#b06bff", "#3ee8ff", "#ff6bd6"], links: true },
@@ -40,6 +45,11 @@ const ambient = (() => {
         Object.assign(p, { kind, col, x: rand(0, W), y: init ? rand(0, H) : (kind === "petal" || kind === "ash" ? -20 : H + 20), a: 0, life: 0, max: rand(6, 14), ph: rand(0, 6.28), s: 1 });
         switch (kind) {
             case "pixel": p.vx = rand(-4, 4); p.vy = rand(-26, -10); p.s = (rand(2, 5) | 0); p.max = rand(5, 11); break;
+            case "snow":
+                if (!init) p.y = -20;
+                p.s = rand(4.5, 9.5); p.vx = rand(-6, 6); p.vy = 3.6 * p.s; p.spin = rand(-.45, .45);
+                p.max = (H + 60) / p.vy;
+                break;
             case "ember": p.vx = rand(-8, 8); p.vy = rand(-38, -16); p.s = rand(1, 2.6); break;
             case "spark": p.vx = rand(-20, 20); p.vy = rand(-60, -30); p.s = rand(.8, 1.6); p.max = rand(2, 4); break;
             case "petal": p.vx = rand(10, 28); p.vy = rand(14, 30); p.s = rand(3, 5.5); p.rot = rand(0, 6.28); break;
@@ -69,7 +79,12 @@ const ambient = (() => {
             if (p.life > p.max || p.y < -40 || p.y > H + 40 || p.x < -40 || p.x > W + 40) { spawn(p, false); continue; }
             g.globalAlpha = Math.max(0, fade) * (p.kind === "mote" ? .55 : p.kind === "ash" ? .5 : .85);
             g.fillStyle = p.col;
-            if (p.kind === "petal") { p.rot += dt * 1.4; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = "#ffb7c9"; g.beginPath(); g.ellipse(0, 0, p.s, p.s * .5, 0, 0, 6.283); g.fill(); g.restore(); }
+            if (p.kind === "snow") {
+                g.save(); g.translate(p.x, p.y); g.rotate(p.ph * p.spin); g.scale(p.s / 16, p.s / 16);
+                g.globalAlpha *= .82; g.strokeStyle = p.col; g.lineWidth = 2.6; g.lineCap = g.lineJoin = "round";
+                g.stroke(snowflake); g.restore();
+            }
+            else if (p.kind === "petal") { p.rot += dt * 1.4; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = "#ffb7c9"; g.beginPath(); g.ellipse(0, 0, p.s, p.s * .5, 0, 0, 6.283); g.fill(); g.restore(); }
             else if (p.kind === "pixel") { const q = Math.round(p.s); g.fillRect(Math.round(p.x), Math.round(p.y), q, q); if ((p.ph * 3 | 0) % 4 === 0) { g.globalAlpha *= .3; g.fillRect(Math.round(p.x) - q, Math.round(p.y) - q, q * 3, q * 3); } }
             else if (p.kind === "ash") { p.rot += dt; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillRect(-p.s, -p.s * .4, p.s * 2, p.s * .8); g.restore(); }
             else if (p.kind === "orb") { const r = p.s * (1 + .25 * Math.sin(p.ph * 2)); const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 5); gr.addColorStop(0, p.col); gr.addColorStop(1, "transparent"); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r * 5, 0, 6.283); g.fill(); }
