@@ -428,16 +428,18 @@ body.fx-lite .wd-item:hover { transform: none; }
 
 /* The desktop Store keeps the existing grid, pass dimensions and product artwork. */
 @media (min-width: 980px) {
-    #shop, #shop:not(.hidden) ~ #confirm {
+    #shop, #shop:not(.hidden) ~ #confirm, #pcPass, .cs-ghost {
         --ice: #8beaff;
+        --ice-button: linear-gradient(#d0faff, #83e5ff 42%, #47baff);
+        --gold-bright: var(--ice);
+    }
+    #shop, #shop:not(.hidden) ~ #confirm {
         --ice-white: #effbff;
         --ice-soft: #b5cee6;
         --ice-edge: #306da2;
-        --ice-button: linear-gradient(#d0faff, #83e5ff 42%, #47baff);
         --ice-panel: linear-gradient(155deg, #112f56, #081b34 54%, #061429);
         --ice-rim: inset 0 1px #b8ecff35, inset 0 0 0 1px var(--ice-edge);
         --ice-selected: inset 0 0 0 2px var(--ice), 0 0 16px #289efe36;
-        --gold-bright: var(--ice);
         --muted: var(--ice-soft);
         color: var(--ice-white);
     }
@@ -537,23 +539,23 @@ body.fx-lite .wd-item:hover { transform: none; }
     #shop .sh-pvh::after { top: 0; right: 2px; width: 34px; height: 34px; opacity: .65; transform: none; }
     #shop .sh-item.on, #shop .sh-pv.trying { box-shadow: var(--ice-selected); }
 
-    /* Keep the actual frame and background colors when previewing an item. */
-    #shop .pass:not(.sbg) {
+    /* Use the same finish in the Store, on the menu and while moving the pass. */
+    :is(#shop, #pcPass, .cs-ghost) .pass:not(.sbg) {
         background: radial-gradient(ellipse at 95% 6%, #4fd5ff52, transparent 64%),
             repeating-linear-gradient(135deg, #ffffff08 0 2px, transparent 2px 9px),
             linear-gradient(135deg, #154c87, #091d41 55%, #0e3861);
         box-shadow: inset 0 0 0 1px #74d7ffba, inset 0 2px #d7f9ff61, 0 10px 20px #02091480;
     }
-    #shop .pass-brand { color: #e6faff; }
-    #shop .pass-lv { background: var(--ice-button); color: #001b3d; }
-    #shop .pass-chip {
+    :is(#shop, #pcPass, .cs-ghost) .pass-brand { color: #e6faff; }
+    :is(#shop, #pcPass, .cs-ghost) .pass-lv { background: var(--ice-button); color: #001b3d; }
+    :is(#shop, #pcPass, .cs-ghost) .pass-chip {
         background: linear-gradient(135deg, #e9ffff, #56b6e7 40%, #c4f5ff 62%, #3586bf);
         box-shadow: inset 0 0 0 .3cqw #175380a8, 0 .5cqw 1.2cqw #0007;
     }
-    #shop .pass-chip i { background: #18517d96; }
-    #shop .pass-chip::after { box-shadow: inset 0 0 0 .32cqw #18517d96; }
-    #shop .pass-xp { box-shadow: inset 0 0 0 .25cqw #81daff70; }
-    #shop .pass-xp i { background: linear-gradient(90deg,#0872da,#9ef4ff); box-shadow: 0 0 1.6cqw #5fcfff70; }
+    :is(#shop, #pcPass, .cs-ghost) .pass-chip i { background: #18517d96; }
+    :is(#shop, #pcPass, .cs-ghost) .pass-chip::after { box-shadow: inset 0 0 0 .32cqw #18517d96; }
+    :is(#shop, #pcPass, .cs-ghost) .pass-xp { box-shadow: inset 0 0 0 .25cqw #81daff70; }
+    :is(#shop, #pcPass, .cs-ghost) .pass-xp i { background: linear-gradient(90deg,#0872da,#9ef4ff); box-shadow: 0 0 1.6cqw #5fcfff70; }
 
     #shop .sh-bought { background: #000d24cc; }
     #shop .sh-bbox, #shop:not(.hidden) ~ #confirm .confirm-sheet {
