@@ -179,6 +179,15 @@ body[data-scene="home"] .arc-floor { display: none; }
         --b1: #1084cf; --b2: #08499c; --bd: rgba(139,234,255,.82);
         --gl: rgba(51,181,252,.42); --gold-bright: #b6f3ff;
     }
+    #home .coin-slot {
+        --arc-y: #8beaff;
+        background: linear-gradient(180deg, #082a46, #031222);
+        box-shadow: inset 0 0 0 1px rgba(139,234,255,.7), 0 0 0 3px rgba(0,0,0,.3);
+    }
+    #home .coin-slot i { animation-name: iceSlotGlow; }
+    @keyframes iceSlotGlow { to { box-shadow: 0 0 0 2px #269de2, 0 0 4px #269de2; } }
+    #joinCells:not(.full) { box-shadow: inset 0 0 0 1px rgba(51,181,252,.45), inset 0 -3px 0 #8beaff; }
+    #joinArea .code-wrap:focus-within .code-cells { box-shadow: inset 0 0 0 2px #8beaff, inset 0 -3px 0 #8beaff, 0 0 24px rgba(51,181,252,.3); }
     #joinArea > .btn.alt {
         --b1: #abf1ff; --b2: #35b3f5; --t: #06192b; --bd: rgba(236,253,255,.85);
         --gl: rgba(139,234,255,.5); --gold-bright: #e2faff; --accent-2: #8beaff;
