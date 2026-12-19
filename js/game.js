@@ -11,7 +11,7 @@ import {
     update,
     onValue,
     remove,
-    onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+    onDisconnect, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
 
 import {
     getAuth,
@@ -31,7 +31,6 @@ import * as LIKELY from "./feud/likely.js?v=4";
 import * as SKETCH from "./sketch/sketch.js?v=9";
 import * as VAULT from "./vault/vault.js?v=24";
 import * as SHOP from "./vault/shoppage.js?v=16";
-import { initDevGrant } from "./vault/devgrant.js?v=5";
 import * as CV from "./cardvault/cardvault.js?v=22";
 import * as NP from "./party/party.js?v=14";
 import { resultOf, resultToDb, resultFromDb } from "./vault/result.js?v=6";
@@ -109,7 +108,8 @@ try {
         "Firebase UID:",
         user.uid
     );
-    VAULT.bank.setOwner(user.uid);
+    await VAULT.bank.connect({ db, uid: user.uid, ref, get, onValue, runTransaction, serverTimestamp })
+        .catch(e => console.error("Credits unavailable", e));
 
 }
 
@@ -933,6 +933,14 @@ function startPresence() {
     presenceUnsub = onValue(ref(db, ".info/connected"), snap => {
         netState(snap.val() === true);
         if (snap.val() === true && !exiting && presenceRef === myRef) {
+            // A host controls room state, but only each signed-in player can attest their own seat.
+            if (user && myPlayer) {
+                const proof = ref(db, "rewardSeats/" + user.uid);
+                const attestation = { room, seat: String(myPlayer), at: serverTimestamp() };
+                onDisconnect(proof).remove().then(() => {
+                    if (!exiting && presenceRef === myRef) return set(proof, attestation);
+                }).catch(() => toast("Could not verify your seat for credit rewards."));
+            }
             onDisconnect(myRef).set(false).then(() => { if (!exiting && presenceRef === myRef) return set(myRef, true); }).catch(() => {});
         }
     });
@@ -949,6 +957,11 @@ function stopPresence(cancelDisconnect) {
     let done = Promise.resolve();
     if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
     if (cancelDisconnect && presenceRef) { try { done = onDisconnect(presenceRef).cancel().catch(() => {}); } catch (e) {} }
+    if (presenceRef && user && cancelDisconnect) {
+        const proof = ref(db, "rewardSeats/" + user.uid);
+        onDisconnect(proof).cancel().catch(() => {});
+        remove(proof).catch(() => {});
+    }
     presenceRef = null; presenceKey = "";
     return done;
 }
@@ -4822,7 +4835,7 @@ async function initApp() {
         sfx, toast, showOnly, uiConfirm, openOverlay, closeOverlay, lobbySet, motionOK, screen: () => currentScreen, modes: window.AAP_MODES,
         modeInfo: m => { const M = MODES[m] || {}; return { name: M.name || m, color: M.color || "#d9a441", kanji: M.kanji || "?", tag: M.tag || "" }; },
         seriesFor: m => (m === "classic" ? Object.keys(ANIME_LIBRARY) : m === "uno" ? Object.keys(UNO_DECKS) : Object.keys(HB_SERIES)).map(k => ({ k, label: (HB_SERIES[k] && HB_SERIES[k].label) || UNO_SHORT[k] || k })),
-        vaultReward: (tid, o) => VAULT.nightPartyReward(tid, o), openVault: () => VAULT.openVault(), recordNightParty: rec => { const a = profile.recordNightParty(rec); renderProfileCard(); return a; }, achToast });
+        vaultReward: (tid, o) => VAULT.nightPartyReward(tid, { ...o, room, me: Number(myPlayer), other: activeSlots(currentRoomData).find(n => n !== Number(myPlayer)), started: currentRoomData.np.started }), openVault: () => VAULT.openVault(), recordNightParty: rec => { const a = profile.recordNightParty(rec); renderProfileCard(); return a; }, achToast });
     const refresh = () => { if (currentRoomData && !exiting) route(currentRoomData); };
     CV.initCardVault(Object.assign({}, feudCtx, { activeDeck: () => VAULT.activeDeckCards(), myName: () => profile.get().name, myPub: () => profile.public(), isHolo: id => !!((VAULT.bank.get().cards || {})[id] || {}).h,
         report: duelReport, refresh, screen: () => currentScreen, inRoom: () => !!room, openVault: tab => VAULT.openVault(tab), flyClone, level: () => profile.level() }));
@@ -4839,7 +4852,6 @@ async function initApp() {
     SHOP.initShop({ sfx, toast, uiConfirm, openOverlay, closeOverlay, passCard, avatarEl, profilePub: () => profile.public(), level: () => profile.level(), inRoom: () => !!room,
         setLook: look => { const P = profile.get(); if (["sf", "bg", "ts", "uc", "vtn"].some(k => (P[k] || "") !== (look[k] || ""))) profile.update(look); } });
     WARD.initWardrobe({ sfx, toast, closeOverlay, openShop: where => SHOP.openShop(where), uid: () => (user && user.uid) || "" });
-    initDevGrant({ uid: () => (user && user.uid) || "", sfx, toast });       // hidden owner tool: hold the coin counter (js/vault/devgrant.js)
     SLOT.initCardSlot({ sfx, open: () => window.openProfile() });
     bindSettings(); syncDock(); renderProfileCard(); buildHomeModes();
     $("name").value = profile.get().name || "";

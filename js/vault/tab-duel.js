@@ -2,7 +2,7 @@
    ANIME TCG · DUEL TAB
    Your selected deck (cover, validity, switch, edit), then the ways to duel: Challenge friends in the room (1v1, or
    2+ for a free-for-all of 3-8), Practice vs Bot (Easy / Normal / Hard: no coins, stats or missions), Rookie Training
-   (6 guided lessons, a one-time 100 coin reward), live duels in the room (watch / return) and your recent results.
+   (6 guided lessons, a one-time free pack), live duels in the room (watch / return) and your recent results.
    No room: HOST PARTY / JOIN instead of the friends list.
    ===================================================================== */
 import { DUEL, DECK } from "./config.js?v=21";
@@ -21,7 +21,7 @@ const X = () => H.x(), W = () => H.bank.get(), sfx = n => X().sfx(n), toast = t 
 const lvl = () => ((X().level && X().level()) || {}).lvl || 1;
 const chal = new Set();
 const LOC = { v: "In Anime TCG", l: "In the lobby", b: "In a duel" };
-export const TRAINING_REWARD = 100;
+
 export function setDuelRoom(d) { roomData = d; }
 /* recent duel results (this browser) */
 const RK = "aap_duel_recent";
@@ -54,7 +54,7 @@ export function duelTab(h) {
     const ffaN = 3; lv.appendChild(btn("Free-for-all (you + " + ffaN + " bots)", "", () => { if (need()) return; sfx("start"); startPractice("normal", { bots: ffaN, title: "PRACTICE · FREE-FOR-ALL" }); }, "ffa"));
     pr.appendChild(lv); modes.appendChild(pr);
     const tr = mk("section", "vt-card tdu-mode"); const th = mk("b", "tdu-mt"); th.innerHTML = icon("training"); th.appendChild(document.createTextNode("Rookie Training"));
-    tr.append(th, mk("p", "vt-rule", LESSONS.length + " short lessons in one guided duel: " + LESSONS.map(l => l.t).join(", ") + ". " + (w.trainingDone ? "Completed: replay it any time." : "First completion: +" + TRAINING_REWARD + " AAP Coins.")));
+    tr.append(th, mk("p", "vt-rule", LESSONS.length + " short lessons in one guided duel: " + LESSONS.map(l => l.t).join(", ") + ". " + (w.trainingDone ? "Completed: replay it any time." : "First completion: one free Normal Pack.")));
     tr.appendChild(btn(w.trainingDone ? "Replay training" : "Start training", w.trainingDone ? "" : "alt", startTraining, "training"));
     modes.appendChild(tr);
     v.appendChild(modes);
@@ -161,8 +161,8 @@ function startTraining() {
     if (!W().trainingSeen) H.act("training:seen", "training", w => { w.trainingSeen = 1; return {}; });
 }
 async function reward() {
-    const r = await H.act("training:reward", "training", w => { if (w.trainingDone) return { already: 1 }; w.trainingDone = 1; w.coins = (Number(w.coins) || 0) + TRAINING_REWARD; return { coins: TRAINING_REWARD }; });
-    if (r.ok && r.result && r.result.coins && !r.dup) { toast("Training complete: +" + TRAINING_REWARD + " AAP Coins"); X().sfx("coin"); }
+    const r = await H.act("training:reward", "training", w => { if (w.trainingDone) return { already: 1 }; w.trainingDone = 1; w.tokens.normal = (w.tokens.normal || 0) + 1; return { token: true }; });
+    if (r.ok && r.result && r.result.token && !r.dup) { toast("Training complete! Free Normal Pack unlocked."); X().sfx("coin"); }
     else toast("Training complete!");
 }
 /* offered automatically on the first visit */
@@ -170,7 +170,7 @@ export function maybeOfferTraining(h) {
     H = h || H; const w = W();
     if (w.trainingDone || w.trainingSeen) return;
     try { if (sessionStorage.getItem("aap_training_offer")) return; sessionStorage.setItem("aap_training_offer", "1"); } catch (e) {}
-    const ask = X().uiConfirm ? X().uiConfirm({ title: "New to duels?", text: "Rookie Training teaches the basics in a short guided duel (" + LESSONS.length + " lessons). First completion: +" + TRAINING_REWARD + " AAP Coins.", ok: "Start training", cancel: "Later" }) : Promise.resolve(false);
+    const ask = X().uiConfirm ? X().uiConfirm({ title: "New to duels?", text: "Rookie Training teaches the basics in a short guided duel (" + LESSONS.length + " lessons). First completion: one free Normal Pack.", ok: "Start training", cancel: "Later" }) : Promise.resolve(false);
     offerOpen = true;
     ask.then(yes => { offerOpen = false; H.act("training:seen", "training", w2 => { w2.trainingSeen = 1; return {}; }); if (yes) startTraining(); });
 }

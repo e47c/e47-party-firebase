@@ -235,7 +235,7 @@ function renderInvites(d) {
 const btnEl = (t, cls, fn) => { const b = el("button", "btn " + cls, t); b.type = "button"; b.onclick = fn; return b; };
 
 /* ---------------- lobby panel ---------------- */
-export function cvHint() { return "Press Enter Anime TCG to open your own page: Packs Store, Collection, Decks and Duel. Everyone enters on their own and comes back with ‹ Lobby. Challenge anyone in the room to a Duel from its Duel tab. Skins and scratch cards are in the Shop."; }
+export function cvHint() { return "Press Enter Anime TCG to open your own page: Packs Store, Collection, Decks and Duel. Everyone enters on their own and comes back with ‹ Lobby. Challenge anyone in the room to a Duel from its Duel tab. Frames and backgrounds are in the Shop."; }
 export function cvReq(d) { return { ok: true, msg: "ANIME TCG is open: press Enter Anime TCG for your own page. Duels are challenges from its Duel tab" }; }
 export function cvLobby(d, lock) {
     optButtons($("cvTimerBtns"), TIMERS, timerOf(d), lock, v => v + " s", v => window.setCvOpt("timer", v));

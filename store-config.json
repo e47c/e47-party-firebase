@@ -1,0 +1,24 @@
+{
+  "items": {
+    "sf_fxbronze": 40,
+    "bg_fxbronze": 60,
+    "sf_fxsilver": 80,
+    "bg_fxsilver": 100,
+    "sf_fxgold": 130,
+    "bg_fxgold": 160,
+    "sf_fxdiamond": 200,
+    "bg_fxdiamond": 240,
+    "sf_fxprismatic": 290,
+    "bg_fxprismatic": 340,
+    "sf_fxemerald": 400,
+    "bg_fxemerald": 470,
+    "sf_fxwater": 550,
+    "bg_fxwater": 650,
+    "sf_fxflame": 750,
+    "bg_fxflame": 900
+  },
+  "packs": {
+    "normal": 150,
+    "premium": 400
+  }
+}

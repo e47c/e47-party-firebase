@@ -12,25 +12,23 @@
    Nothing is applied until Save profile; closing the Wardrobe (✕, Esc, the backdrop) throws the changes away.
    Equipping happens ONLY here (and through the Shop's "Equip now" shortcut, js/vault/shoppage.js, which the
    draft picks up if the Wardrobe is open underneath).
-   Profile side (name, picture, colour, arcade frame, level title) -> profile.js; Shop side (Season frame /
-   background, Shop title, title skin, username style, sleeve) -> the Vault bank's equip slots (shop.js equip).
+   Profile side (name, picture, colour, arcade frame, level title) -> profile.js; Shop side (frame /
+   background, sleeve) -> the Vault bank's equip slots (shop.js equip).
    ===================================================================== */
 import { profile, TITLES, FRAMES, ACH, COLORS, isUnlocked, titleName, levelOf, cleanAvatar, avatarEl, passCard, galleryTabs, galleryFor, shrinkImage, commitProfile } from "./profile.js?v=20";
 import { bank } from "./vault/vault.js?v=24";
-import { SKIN_ITEMS, SCRATCH_ITEMS, itemById, owns, equip, publicLook, tierInfo, seasonLive } from "./vault/shop.js?v=19";
-import { SKINS, SCRATCH } from "./vault/config.js?v=21";
+import { SKIN_ITEMS, owns, equip, publicLook, tierInfo } from "./vault/shop.js?v=19";
 import { CARD_SERIES } from "./vault/carddb.js?v=6";
-import { requestTilt } from "./skins3.js?v=3";
 import { theme, backCard } from "./vault/cardui.js?v=20";
 
 const $ = id => document.getElementById(id);
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 let X = { sfx: () => {}, toast: () => {}, openShop: () => {}, closeOverlay: () => {}, uid: () => "" };
 let D = null, picTab = "emblem", tab = "profile", sel = null, lastSig = "";
-const VSLOTS = ["sf", "bg", "title", "ts", "uc", "sleeve"];
+const VSLOTS = ["sf", "bg", "sleeve"];
 const TABS = [
     { id: "profile", name: "Profile" }, { id: "frames", name: "Frames" }, { id: "bgs", name: "Backgrounds" }, { id: "titles", name: "Titles" },
-    { id: "tskins", name: "Title Skins" }, { id: "ustyles", name: "Username Styles" }, { id: "sleeves", name: "Card Sleeves" }, { id: "ach", name: "Achievements" }
+    { id: "sleeves", name: "Card Sleeves" }, { id: "ach", name: "Achievements" }
 ];
 const tierName = t => (tierInfo(t) || {}).name || t;
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
@@ -63,8 +61,8 @@ function syncEquip() {
 function lookOf(over) {
     const P = profile.get();
     const look = { name: D.name || "Player", av: cleanAvatar(D.av) || P.av, col: D.col, fr: D.sf ? "none" : D.fr, lvl: levelOf(P.xp).lvl,
-        sf: D.sf.replace(/^sf_/, ""), bg: D.bg.replace(/^bg_/, ""), ts: D.ts.replace(/^ts_/, ""), uc: D.uc.replace(/^uc_/, ""),
-        ttl: D.title ? itemById(D.title).name : titleName(D.ttl) };
+        sf: D.sf.replace(/^sf_/, ""), bg: D.bg.replace(/^bg_/, ""), ts: "", uc: "",
+        ttl: titleName(D.ttl) };
     return Object.assign(look, over || {});
 }
 
@@ -72,14 +70,6 @@ function lookOf(over) {
    item = { key, name, grade (rarity / tier label), owned, on (equipped in the draft), def (a default, not counted),
             how (how to get it), price (Shop price), shop (where the Shop opens), pick (equip in the draft),
             over (look override for the preview), art () -> element, big () -> larger art for the panel } */
-const scratchTiers = it => Object.entries(SCRATCH.tiers).filter(([, T]) => (T.types[it.kind] || 0) > 0 && (T.odds[it.rarity] || 0) > 0);
-function scratchItem(it, w, slot, over, art) {
-    const tiers = scratchTiers(it), own = owns(w, it.id);
-    return { key: it.id, name: it.name, grade: cap(it.rarity), rar: it.rarity, owned: own, on: D[slot] === it.id,
-        how: tiers.length ? "Won from Shop scratch cards (" + tiers.map(([, T]) => T.name).join(", ") + ")" : "Won from Shop scratch cards",
-        price: tiers.length ? tiers.map(([, T]) => T.name + " " + fmt(T.price)).join(" · ") : null, priceNote: "per scratch card, the prize is random",
-        shop: { tab: "scratch", item: it.id, sct: tiers.length ? tiers[0][0] : null }, pick: () => { D[slot] = it.id; }, over, art };
-}
 function plate(name, title, look) {      // a mini name plate: the name and title as the pass shows them
     const p = mk("span", "wd-plate"), n = mk("b", "wd-pn", name), t = mk("small", "wd-pt", title);
     if (look.uc) n.classList.add("uc", "uc-" + look.uc); if (look.ts) t.classList.add("ts", "ts-" + look.ts);
@@ -92,8 +82,8 @@ function itemsFor(id) {
     const plateOf = over => () => { const l = lookOf(over); return plate(l.name, l.ttl, l); };
     if (id === "frames") {
         const out = [{ key: "none", name: "No frame", grade: "Default", owned: true, def: true, on: !D.sf && D.fr === "none", how: "Always yours", over: { sf: "", fr: "none" }, pick: () => { D.sf = ""; D.fr = "none"; } }];
-        SKIN_ITEMS.filter(i => i.kind === "frame" && seasonLive(i.season)).forEach(i => out.push({ key: i.id, name: tierName(i.tier) + " Frame", grade: tierName(i.tier) + " tier · Season " + i.season, group: "Season " + i.season, owned: owns(w, i.id), on: D.sf === i.id,
-            how: i.earnOnly ? "Earned, not sold" : "Sold in the Shop (Season " + i.season + " tab)", price: i.earnOnly ? null : i.price, shop: i.earnOnly ? null : { tab: "skins", tier: i.tier, slot: "sf" },
+        SKIN_ITEMS.filter(i => i.kind === "frame").forEach(i => out.push({ key: i.id, name: tierName(i.tier) + " Frame", grade: tierName(i.tier), group: "Shop", owned: owns(w, i.id), on: D.sf === i.id,
+            how: "Sold in the Shop", price: i.price, shop: { tab: "skins", tier: i.tier, slot: "sf" },
             over: { sf: i.tier }, pick: () => { D.sf = i.id; } }));
         FRAMES.filter(f => f.id !== "none").forEach(f => {
             const ok = isUnlocked(f); if (f.hidden && !ok) return;
@@ -105,8 +95,8 @@ function itemsFor(id) {
     }
     if (id === "bgs") {
         const out = [{ key: "none", name: "Arcade default", grade: "Default", owned: true, def: true, on: !D.bg, how: "Always yours", over: { bg: "" }, pick: () => { D.bg = ""; } }];
-        SKIN_ITEMS.filter(i => i.kind === "bg" && seasonLive(i.season)).forEach(i => out.push({ key: i.id, name: tierName(i.tier) + " Background", grade: tierName(i.tier) + " tier · Season " + i.season, group: "Season " + i.season, owned: owns(w, i.id), on: D.bg === i.id,
-            how: i.earnOnly ? "Earned, not sold" : "Sold in the Shop (Season " + i.season + " tab)", price: i.earnOnly ? null : i.price, shop: i.earnOnly ? null : { tab: "skins", tier: i.tier, slot: "bg" },
+        SKIN_ITEMS.filter(i => i.kind === "bg").forEach(i => out.push({ key: i.id, name: tierName(i.tier) + " Background", grade: tierName(i.tier), group: "Shop", owned: owns(w, i.id), on: D.bg === i.id,
+            how: "Sold in the Shop", price: i.price, shop: { tab: "skins", tier: i.tier, slot: "bg" },
             over: { bg: i.tier }, pick: () => { D.bg = i.id; } }));
         out.forEach(o => { o.art = mini(Object.assign({ sf: "" }, o.over)); });
         return out;
@@ -115,17 +105,9 @@ function itemsFor(id) {
         const out = [];
         TITLES.forEach(t => {
             const ok = isUnlocked(t); if (t.hidden && !ok) return;
-            out.push({ key: "tt_" + t.id, name: t.name, grade: t.ach ? "Achievement title" : "Level title", owned: ok, def: t.id === "rookie", on: !D.title && D.ttl === t.id,
-                how: t.ach ? "Unlock the achievement “" + achName(t.ach) + "”" : t.lvl > 1 ? "Reach level " + t.lvl : "Always yours", over: { ttl: t.name }, pick: () => { D.title = ""; D.ttl = t.id; } });
+            out.push({ key: "tt_" + t.id, name: t.name, grade: t.ach ? "Achievement title" : "Level title", owned: ok, def: t.id === "rookie", on: D.ttl === t.id,
+                how: t.ach ? "Unlock the achievement “" + achName(t.ach) + "”" : t.lvl > 1 ? "Reach level " + t.lvl : "Always yours", over: { ttl: t.name }, pick: () => { D.ttl = t.id; } });
         });
-        SCRATCH_ITEMS.filter(i => i.kind === "title").forEach(i => out.push(scratchItem(i, w, "title", { ttl: i.name })));
-        out.forEach(o => { o.art = plateOf(o.over); });
-        return out;
-    }
-    if (id === "tskins" || id === "ustyles") {
-        const slot = id === "tskins" ? "ts" : "uc", kind = id === "tskins" ? "tskin" : "ucol";
-        const out = [{ key: "none", name: "None", grade: "Default", owned: true, def: true, on: !D[slot], how: "Always yours", over: { [slot]: "" }, pick: () => { D[slot] = ""; } }];
-        SCRATCH_ITEMS.filter(i => i.kind === kind).forEach(i => out.push(scratchItem(i, w, slot, { [slot]: i.id.slice(3) })));
         out.forEach(o => { o.art = plateOf(o.over); });
         return out;
     }
@@ -188,16 +170,14 @@ function renderBody() {
     body.scrollTop = y;
 }
 const SUBS = {
-    frames: "The decoration around your picture. Season 1 and Season 2 frames come from the Shop, arcade frames from levels and achievements.",
+    frames: "The decoration around your picture. Animated frames come from the Shop, arcade frames from levels and achievements.",
     bgs: "Covers your whole Arcade Pass and your lobby card.",
-    titles: "Shown under your name. Level titles unlock as you play, the rest are won from Shop scratch cards.",
+    titles: "Shown under your name. Level titles unlock as you play.",
     tskins: "The colour and effect of your title.",
     ustyles: "The colour and effect of your name.",
     sleeves: "The back of your Anime TCG cards. Complete a series to unlock its sleeve."
 };
-/* Frames and Backgrounds are grouped under "Season 1" / "Season 2" (and "Arcade frames") headings; the default
-   item (No frame / Arcade default) sits on top of the first group */
-const GROUP_NOTE = { "Season 1": "The original Shop set", "Season 2": "Realistic materials, frames that reach past your picture", "Season 3": "New: living scenes, frames with an entrance, backgrounds with depth", "Arcade frames": "From levels and achievements" };
+const GROUP_NOTE = { Shop: "Animated collection", "Arcade frames": "From levels and achievements" };
 function gridTab(id) {
     const wrap = mk("div", "wd-cat"), list = itemsFor(id);
     wrap.appendChild(mk("p", "wd-sub", SUBS[id] || ""));
@@ -222,7 +202,7 @@ function itemCard(it) {
     b.setAttribute("role", "listitem"); b.dataset.key = it.key;
     const art = mk("span", "wd-art"); if (it.art) art.appendChild(it.art()); b.appendChild(art);
     const skin = !!(it.shop && it.shop.tab === "skins");
-    b.append(mk("b", "wd-in", it.name), mk("small", "wd-ig", skin ? (it.owned ? "Owned" : fmt(it.price) + " coins") : it.grade));
+    b.append(mk("b", "wd-in", it.name), mk("small", "wd-ig", skin ? (it.owned ? "Owned" : fmt(it.price) + " credits") : it.grade));
     if (it.on) b.appendChild(mk("span", "wd-eq", "Equipped"));
     if (!it.owned) { const l = mk("span", "wd-lock", "🔒"); l.setAttribute("aria-hidden", "true"); b.appendChild(l); }
     b.setAttribute("aria-label", it.name + ", " + it.grade + (it.on ? ", equipped" : it.owned ? ", owned: tap to equip" : ", locked: tap to preview"));
@@ -240,7 +220,6 @@ function renderSide() {
     const it = (sel && list.find(i => i.key === sel.key)) || null, cur = list.find(i => i.on) || null, show = it || cur;
     box.innerHTML = ""; box.classList.toggle("previewing", !!it);
     const look = lookOf(it ? it.over : null), sig = look.sf + "|" + look.bg, enter = !!lastSig && sig !== lastSig; lastSig = sig;     // a newly shown skin plays its entrance
-    if (enter && /3$/.test(look.sf + look.bg)) requestTilt();
     box.appendChild(passCard(look, { xp: levelOf(profile.get().xp), cls: "pass-preview", entrance: enter }));
     if (it) { const f = mk("span", "wd-pvflag", "Preview only"); box.appendChild(f); }
     panel.innerHTML = "";
@@ -257,7 +236,7 @@ function renderSide() {
     const facts = mk("dl", "wd-facts");
     const fact = (k, v) => { facts.append(mk("dt", null, k), mk("dd", null, v)); };
     fact(show.owned ? "Status" : "How to get it", show.owned ? (show.on ? "Equipped (saved when you press Save profile)" : "Owned") : show.how);
-    if (!show.owned && show.price) fact("Price", show.shop && show.shop.tab === "scratch" ? show.price + " coins " + show.priceNote : fmt(show.price) + " AAP Coins");
+    if (!show.owned && show.price) fact("Price", fmt(show.price) + " credits");
     panel.appendChild(facts);
     if (it) {
         const row = mk("div", "wd-sbtns");
@@ -349,7 +328,7 @@ export async function saveWardrobe() {
     for (const k of VSLOTS) {
         if ((e[k] || "") === D[k]) continue;
         const res = await bank.apply("equip:" + k + ":" + (D[k] || "none") + ":" + Date.now(), "equip", w => equip(w, k, D[k]));
-        if (!res.ok) { X.toast(res.error || "Couldn't equip that."); }
+        if (!res.ok) { X.toast(res.error || "Couldn't equip that."); return false; }
     }
     const look = publicLook(bank.get()), P = profile.get();
     if (["sf", "bg", "ts", "uc", "vtn"].some(k => (P[k] || "") !== (look[k] || ""))) profile.update(look);

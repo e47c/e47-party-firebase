@@ -167,14 +167,14 @@ async function buy(series, kind, via, quiet) {
 }
 async function doPack(series, kind, via) {
     const P = PACKS[kind];
-    const txt = via === "coins" ? fmt(P.price) + " AAP Coins" : via === "shards" ? fmt(P.shards) + " shards" : "your free pack";
+    const txt = via === "coins" ? fmt(P.price) + " credits" : via === "shards" ? fmt(P.shards) + " shards" : "your free pack";
     if (via !== "token" && !(await ask({ title: theme(series).label + " " + P.name + "?", text: txt + " · " + P.cards + " cards" + (kind === "premium" ? ", one Rare or better guaranteed" : "") + ".", ok: via === "shards" ? "Craft & open" : "Buy & open" }))) return;
     const res = await buy(series, kind, via); if (res) reveal(res);
 }
 async function doFive(series, kind) {
     const P = PACKS[kind];
     if (W().coins < P.price * 5) { toast("Open ×5 needs " + fmt(P.price * 5) + " coins."); return; }
-    if (!(await ask({ title: "Open 5 " + theme(series).label + " " + P.name + "s?", text: fmt(P.price * 5) + " AAP Coins · " + P.cards * 5 + " cards. Each pack is rolled on its own (pity included). Reveal them one by one, or see a quick summary of all five.", ok: "Buy 5" }))) return;
+    if (!(await ask({ title: "Open 5 " + theme(series).label + " " + P.name + "s?", text: fmt(P.price * 5) + " credits · " + P.cards * 5 + " cards. Each pack is rolled on its own (pity included). Reveal them one by one, or see a quick summary of all five.", ok: "Buy 5" }))) return;
     const got = [];
     for (let i = 0; i < 5; i++) { const r = await buy(series, kind, "coins", true); if (!r) break; got.push(r); }
     if (!got.length) { toast("Couldn't buy the packs."); return; }

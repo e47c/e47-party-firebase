@@ -492,7 +492,7 @@ function pickTiebreaker(np, n) {
     const used = planStages(np).find(s => s.mode === mode);       // the series the night already used for that mode
     return { mode, settings: normalizeSettings(mode, Object.assign({}, used ? { animes: used.settings.animes } : {}, NP.tiebreaker.settings[mode] || {})) };
 }
-const finish = (winner, flip) => npSet({ phase: "winner", winner, flip: !!flip, ended: Date.now(), due: 0, br: null, teams: null, match: null, err: null });
+const finish = (winner, flip) => npSet({ phase: "winner", played: Object.fromEntries(rowsOf(npOf(X.data())).map(r => [r.id, r.played])), winner, flip: !!flip, ended: Date.now(), due: 0, br: null, teams: null, match: null, err: null });
 
 /* ---------- host buttons ---------- */
 function hostOnly() { const d = X.data(); if (!npOf(d) || !X.amHost()) { X.toast("Only the host runs the Night Party."); return null; } return d; }

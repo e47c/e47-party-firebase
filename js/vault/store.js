@@ -1,23 +1,5 @@
-/* =====================================================================
-   VAULT STORAGE LAYER
-   Coins, inventory, collection, decks, pity, missions and streaks live in ONE document per player.
-   Today it is stored the same way the profile is: this browser's localStorage (key "aap_vault_v1").
-   The site has no server of its own and the Firebase rules only let clients write under rooms/, so there
-   is no durable server-side place for it yet. Everything goes through a backend object, so a server
-   backend (e.g. Firebase Cloud Functions + a read-only vault/<uid> path) can replace localBackend()
-   without touching any caller:
-
-     backend = { name, load() -> doc|null, save(doc), lock(fn) -> Promise, watch(onExternalChange) }
-
-   RULES THE BANK ENFORCES
-   - Callers never edit the document. They call bank.apply(opId, kind, fn): fn gets a working copy,
-     changes it and returns a result; the bank saves it and logs it to the ledger.
-   - Idempotent: an opId is applied at most once. A repeat (double click, reconnect, second tab) returns
-     the first result and changes nothing. opIds are remembered for VAULT.opsKeepDays.
-   - Atomic across tabs: apply() runs under a Web Lock (when the browser has it) and reloads the latest
-     document first, so two tabs can't both spend the same coins.
-   - A coin balance never goes below 0 (spend() refuses instead).
-   ===================================================================== */
+/* Cards, decks and history stay local. Firebase is authoritative for credits and cosmetics. */
+import { connectWallet, projectWallet } from "./wallet.js?v=1";
 import { VAULT } from "./config.js?v=21";
 
 export const VAULT_KEY = "aap_vault_v1";
@@ -25,7 +7,7 @@ const DAY = 86400000;
 
 export function blankVault(now = Date.now()) {
     return {
-        v: 1, created: now, owner: "",          // owner = the Firebase uid that last used it (for a later server migration)
+        v: 1, created: now, owner: "",          // owner = the Firebase uid that last used it
         coins: VAULT.startCoins,
         ledger: [],                              // newest last: { t, op, kind, d (coin delta), bal, seed?, info? }
         ops: {},                                 // opId -> { t, r (the result returned the first time) }
@@ -47,6 +29,12 @@ export function localBackend(key = VAULT_KEY, ls = globalThis.localStorage) {
     const ok = (() => { try { const k = "__aap_t"; ls.setItem(k, "1"); ls.removeItem(k); return true; } catch (e) { return false; } })();
     let mem = null;                               // private windows / blocked storage: keep it for this visit only
     return {
+        archive(d) {
+            const archiveKey = key + "_archive";
+            if (ok && !ls.getItem(archiveKey)) ls.setItem(archiveKey, JSON.stringify({
+                owner: d.owner, coins: d.coins, ledger: d.ledger, archivedAt: Date.now()
+            }));
+        },
         name: ok ? "local" : "memory",
         durable: ok,
         load() { if (!ok) return mem; try { return JSON.parse(ls.getItem(key) || "null"); } catch (e) { return null; } },
@@ -74,12 +62,36 @@ export function memoryBackend(initial = null) {
 }
 
 /* ---------- the bank ---------- */
-export function createBank(backend, { now = () => Date.now() } = {}) {
-    let doc = migrate(backend.load(), now());
-    if (!backend.load()) backend.save(doc);
+export function createBank(backend, { now = () => Date.now(), secure = false } = {}) {
+    let wallet, uid;
+    const cached = backend.load();
+    if (secure && cached && !cached.protectedWallet) {
+        // Keep the old document intact if even a minimal archive will not fit.
+        try { backend.archive?.(cached); }
+        catch {
+            backend = memoryBackend(cached);
+            console.warn("Browser storage full. The old balance was preserved in place.");
+            // The session can still play, but a paid pack needs durable card storage.
+        }
+    }
+    const load = () => {
+        const d = migrate(backend.load(), now());
+        if (!secure) return d;
+        if (!d.protectedWallet || (uid && d.owner !== uid)) {
+            d.ops = {}; d.ledger = []; d.protectedWallet = true;
+        }
+        if (uid) d.owner = uid;
+        return projectWallet(d, wallet?.state, now());
+    };
+    let doc = load();
+    if (!cached || (secure && !cached.protectedWallet)) {
+        try { backend.save(doc); }
+        catch { backend = memoryBackend(doc); }
+    }
     const subs = new Set();
-    const emit = () => subs.forEach(f => { try { f(doc); } catch (e) {} });
-    backend.watch(() => { doc = migrate(backend.load(), now()); emit(); });
+    const emit = () => subs.forEach(f => { try { f(doc); } catch (e) { console.error(e); } });
+    const refresh = () => { doc = load(); emit(); };
+    backend.watch(refresh);
 
     function prune(d) {
         const cut = now() - VAULT.opsKeepDays * DAY;
@@ -94,23 +106,57 @@ export function createBank(backend, { now = () => Date.now() } = {}) {
         onChange(f) { subs.add(f); return () => subs.delete(f); },
         has: opId => !!doc.ops[opId],
         ledger: () => doc.ledger.slice(),
-        setOwner(uid) { if (uid && doc.owner !== uid) return bank.apply("owner:" + uid, "owner", d => { d.owner = uid; }, { silent: true }); return Promise.resolve(null); },
+        ready: () => !secure || !!wallet?.state,
+        async connect(options) {
+            uid = options.uid;
+            wallet = await connectWallet(options, refresh);
+            await backend.lock(() => {
+                doc = load();
+                const pending = doc.packReceipt;
+                if (pending && pending.uid === uid && wallet.state?.receipt === pending.id) {
+                    // A tab can close after payment but before the local pack was saved.
+                    const restored = migrate(JSON.parse(pending.after), now());
+                    doc = projectWallet(restored, wallet.state, now());
+                }
+                delete doc.packReceipt;
+                backend.save(doc);
+            });
+            emit();
+        },
         /* fn(working copy, tools) -> result (any JSON). Throw / return {error} to abort without saving. */
         apply(opId, kind, fn, opt = {}) {
             if (!opId) return Promise.reject(new Error("opId required"));
-            return backend.lock(() => {
-                const cur = migrate(backend.load(), now());
+            return backend.lock(async () => {
+                const cur = load(), expected = wallet?.state;
                 if (cur.ops[opId]) { doc = cur; return { ok: true, dup: true, result: cur.ops[opId].r }; }
                 const w = JSON.parse(JSON.stringify(cur)), t = now(), start = w.coins;
                 const log = (info = {}) => w.ledger.push(Object.assign({ t, op: opId, kind, d: w.coins - start, bal: w.coins }, info));
                 let result;
                 try { result = fn(w, { now: t, log }); } catch (e) { return { ok: false, error: e.message || String(e) }; }
                 if (result && result.error) return { ok: false, error: result.error };
-                if (!(w.coins >= 0) || !Number.isFinite(w.coins)) return { ok: false, error: "Not enough coins" };
+                if (!(w.coins >= 0) || !Number.isFinite(w.coins)) return { ok: false, error: "Not enough credits" };
                 w.coins = Math.round(w.coins);
                 if (!opt.silent && !w.ledger.some(l => l.op === opId && l.t === t)) log(result && result.seed != null ? { seed: result.seed } : {});
                 w.ops[opId] = { t, r: result === undefined ? null : result };
                 prune(w);
+                const paidPack = kind === "pack" && result?.via === "coins";
+                const changesWallet = w.coins !== start || kind === "skin" || paidPack ||
+                    (kind === "equip" && ["sf", "bg"].includes(result.slot));
+                if (secure && changesWallet) {
+                    if (!expected) return { ok: false, error: "Wallet offline. Please reconnect." };
+                    const id = crypto.randomUUID();
+                    if (paidPack) {
+                        if (!backend.durable) return { ok: false, error: "Allow browser storage before buying packs." };
+                        try { backend.save({ ...cur, packReceipt: { uid, id, after: JSON.stringify(w) } }); }
+                        catch { return { ok: false, error: "Free up browser storage before opening packs." }; }
+                    }
+                    try { await wallet.commit(expected, kind, result, opt, w.coins, t, id); }
+                    catch (e) {
+                        if (paidPack) backend.save(cur);
+                        return { ok: false, error: e.code === "PERMISSION_DENIED" ? "Wallet rejected this transaction." : e.message };
+                    }
+                }
+                if (secure) projectWallet(w, wallet?.state, now());
                 try { backend.save(w); } catch (e) { return { ok: false, error: "Couldn't save (storage full?)" }; }
                 doc = w; emit();
                 return { ok: true, dup: false, result: result === undefined ? null : result };
@@ -122,7 +168,7 @@ export function createBank(backend, { now = () => Date.now() } = {}) {
         },
         spend(opId, amount, kind, info) {
             amount = Math.max(0, Math.round(amount));
-            return bank.apply(opId, kind || "spend", (w, x) => { if (w.coins < amount) return { error: "Not enough coins" }; w.coins -= amount; x.log(Object.assign({}, info ? { info } : {})); return { coins: -amount }; });
+            return bank.apply(opId, kind || "spend", (w, x) => { if (w.coins < amount) return { error: "Not enough credits" }; w.coins -= amount; x.log(Object.assign({}, info ? { info } : {})); return { coins: -amount }; });
         }
     };
     return bank;

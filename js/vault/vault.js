@@ -13,7 +13,7 @@
    ===================================================================== */
 import { createBank, localBackend } from "./store.js?v=21";
 import { MODE_META, DAILY_LOGIN, VAULT as VCFG } from "./config.js?v=21";
-import { applyGame, applyNightParty, claimDaily, loginState, ensureMissions, missionEvent, dayKey, gameCoinsOn, FEATURES } from "./economy.js?v=20";
+import { applyGame, applyNightParty, claimDaily, loginState, ensureMissions, dayKey, gameCoinsOn, FEATURES } from "./economy.js?v=20";
 import { newSeed } from "./rng.js?v=2";
 import { grantStarter, recordDuel, activeDeck, deckProblem, migrateDecks20, setActionLevels } from "./packs.js?v=19";
 import { ACTIONS } from "../duel/cards.js?v=7";
@@ -23,9 +23,9 @@ import { renderTab, initTabs, roomSync as tabsRoomSync, roomSig, addToDeck, clos
 import { motionOK } from "../fx.js";
 import { icon } from "./icons.js?v=3";
 
-export const bank = createBank(localBackend());
+export const bank = createBank(localBackend(), { secure: true });
 export { MODE_META, FEATURES };
-["packs", "scratch", "decks", "duel", "party"].forEach(f => FEATURES.add(f));      // every part of the economy exists: their missions can roll
+["packs", "decks", "duel", "party"].forEach(f => FEATURES.add(f));
 
 const $ = id => document.getElementById(id);
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -51,22 +51,20 @@ async function payGame(r, ctx) {
             recordDuel(w, ctx.cvUsed || [], place === 1);
         }
         return out;
-    });
-    if (!res.ok || res.dup) return;
+    }, { r, ctx });
+    if (!res.ok) { X.toast("No credits awarded. Check your connection and the daily reward limits."); return; }
+    if (res.dup) return;
     setTimeout(() => coinPop(res.result), 2600);
 }
-/* the Shop and Anime TCG report actions that missions count: kind = pack | scratch | deck */
-export function vaultEvent(kind, opId) {
-    return bank.apply(opId, "event", (w, x) => { ensureMissions(w, x.now, newSeed(), x.log); return { missions: missionEvent(w, { [kind]: 1 }, x.log) }; }, { silent: true })
-        .then(res => { if (res.ok && !res.dup && res.result.missions.length) setTimeout(() => missionToast(res.result.missions), 400); return res; });
-}
+// Browser-only events such as editing a deck never earn wallet credits.
+export function vaultEvent() { return Promise.resolve({ ok: true, result: { missions: [] } }); }
 
 /* Night Party: the tournament bonus (winner + per stage played), once per tournament (operation id party:<id>) */
 export async function nightPartyReward(tid, o) {
-    const res = await bank.apply("party:" + tid, "nightparty", (w, x) => applyNightParty(w, o, x.now, newSeed(), x.log));
+    const res = await bank.apply("party:" + tid, "nightparty", (w, x) => applyNightParty(w, o, x.now, newSeed(), x.log), o);
     if (res.ok && !res.dup) {
-        if (res.result.coins) setTimeout(() => X.toast("Night Party bonus: +" + res.result.coins + " AAP Coins"), 1400);
-        if (res.result.missions && res.result.missions.length) setTimeout(() => missionToast(res.result.missions), 3400);
+        if (res.result.coins) setTimeout(() => X.toast("Night Party bonus: +" + res.result.coins + " credits"), 1400);
+
     }
     return res;
 }
@@ -76,7 +74,7 @@ function coinPop(o) {
     let el = $("coinPop"); if (!el) { el = mk("div", "coin-pop"); el.id = "coinPop"; el.setAttribute("role", "status"); document.body.appendChild(el); }
     el.innerHTML = ""; el.className = "coin-pop" + (o.coins ? "" : " none");
     const top = mk("div", "cp-top");
-    top.append(mk("i", "coin-ico"), mk("b", "cp-n", o.coins ? "+" + o.coins : "+0"), mk("span", "cp-u", "AAP COINS"));
+    top.append(mk("i", "coin-ico"), mk("b", "cp-n", o.coins ? "+" + o.coins : "+0"), mk("span", "cp-u", "CREDITS"));
     el.appendChild(top);
     const meta = MODE_META[o.mode] || { name: o.mode };
     const line = o.place ? (o.teams ? "Team " : "") + ORD(o.place) + " of " + o.n + " · " + meta.name + (o.mult !== 1 ? " · ×" + o.mult : "") : meta.name;
@@ -87,17 +85,17 @@ function coinPop(o) {
     if (o.coins) X.sfx("coin"); else X.sfx("tick");
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 5200 + (o.missions || []).length * 900);
 }
-function missionToast(list) { list.forEach((m, i) => setTimeout(() => X.toast("Mission complete: " + m.text + "  +" + m.coins + " coins"), i * 1800)); }
 
 /* ---------- balance chips ---------- */
 let shown = null;
 function renderChips(animate) {
     const to = bank.coins(), from = shown == null ? to : shown; shown = to;
     document.querySelectorAll(".vault-bal").forEach(b => {
-        if (!animate || from === to || !motionOK()) { b.textContent = fmt(to); return; }
+        cancelAnimationFrame(b._balanceFrame);
+        if (!animate || b.id === "shopBal" || from === to || !motionOK()) { b.textContent = fmt(to); return; }
         const t0 = performance.now(), ms = 700;
-        const step = now => { const k = Math.min(1, (now - t0) / ms); b.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
+        const step = now => { const k = Math.min(1, (now - t0) / ms); b.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) b._balanceFrame = requestAnimationFrame(step); };
+        b._balanceFrame = requestAnimationFrame(step);
         const chip = b.closest(".vault-chip"); if (chip) { chip.classList.remove(to > from ? "up" : "down", to > from ? "down" : "up"); void chip.offsetWidth; chip.classList.add(to > from ? "up" : "down"); }
     });
     const vb = $("vtBal"); if (vb) vb.textContent = fmt(to);
@@ -246,13 +244,13 @@ function rewardsTab() {
     const card = mk("section", "vt-card vt-daily");
     const h = mk("header", "vt-ch"); h.append(mk("b", null, "Daily login"), mk("small", null, st.claimed ? "Day " + st.streak + " streak · come back tomorrow" : st.lost ? "Streak reset: you missed a day" : "Day " + st.streak + " of your streak"));
     card.append(h, streakTrack(st));
-    const btn = mk("button", "btn alt sm", st.claimed ? "Claimed today ✔" : "Claim +" + st.coins); btn.type = "button"; btn.disabled = st.claimed;
+    const btn = mk("button", "btn alt sm", st.claimed ? "Claimed today ✔" : "Claim +" + st.coins); btn.type = "button"; btn.disabled = st.claimed || !bank.ready();
     btn.onclick = () => doClaim(btn);
     card.appendChild(btn);
     wrap.appendChild(card);
     // missions
     const mc = mk("section", "vt-card vt-missions");
-    const mh = mk("header", "vt-ch"); mh.append(mk("b", null, "Today's missions"), mk("small", null, "New ones every day · they pay out the moment you finish them"));
+    const mh = mk("header", "vt-ch"); mh.append(mk("b", null, "Today's missions"), mk("small", null, "Credited matches count · resets at midnight UTC"));
     mc.appendChild(mh);
     (w.missions && w.missions.day === dayKey(now) ? w.missions.list : []).forEach(m => {
         const row = mk("div", "vt-mis" + (m.done ? " done" : ""));
@@ -267,11 +265,11 @@ function rewardsTab() {
     // earnings today + rules
     const ec = mk("section", "vt-card vt-earn"), today = gameCoinsOn(bank.ledger(), dayKey(now));
     const eh = mk("header", "vt-ch"); eh.append(mk("b", null, "Coins from games today"), mk("small", null, fmt(today)));
-    ec.append(eh, mk("p", "vt-rule", "Every finished game with 2+ players pays by placement: 1st 40 down to last 10 (ties and teams share their places), ×0.75 for short games, ×1.5 for long ones. A game doesn't have to last a minimum time to pay: if a game ended, it pays. There is no daily limit."));
+    ec.append(eh, mk("p", "vt-rule", "Placement and game length earn 8–60 credits. Up to 20 multiplayer results per UTC day, at least 45 seconds apart. Night Party bonuses are limited to one every 15 minutes."));
     wrap.appendChild(ec);
     // history
     const hc = mk("details", "vt-card vt-hist"); hc.appendChild(mk("summary", null, "Coin history"));
-    const LBL = { nightparty: "Night Party", game: "Game", daily: "Daily login", mission: "Mission", missions: "New missions", grant: "Gift", spend: "Spent", start: "Welcome", skin: "Shop", bundle: "Shop bundle", scratch: "Scratch card", pack: "Pack", craft: "Crafted pack", starter: "Starter deck", trade: "Trade", token: "Free pack", devgrant: "Dev grant" };
+    const LBL = { nightparty: "Night Party", game: "Game", daily: "Daily login", mission: "Mission", missions: "New missions", grant: "Gift", spend: "Spent", start: "Welcome", skin: "Shop", pack: "Pack", craft: "Crafted pack", starter: "Starter deck", trade: "Trade", token: "Free pack" };
     const lines = bank.ledger().filter(l => l.d || l.kind === "missions").slice(-25).reverse();
     if (!lines.length) hc.appendChild(mk("p", "vt-rule", "Nothing yet. Finish a game or claim your daily bonus."));
     lines.forEach(l => {
@@ -281,15 +279,15 @@ function rewardsTab() {
             mk("b", l.d > 0 ? "plus" : l.d < 0 ? "minus" : "", l.d ? (l.d > 0 ? "+" : "") + fmt(l.d) : "·"));
         hc.appendChild(r);
     });
-    hc.appendChild(mk("p", "vt-rule", "Saved in this browser (" + (bank.durable ? "kept between visits" : "private window: lost when you close it") + ")."));
+    hc.appendChild(mk("p", "vt-rule", "Credits are linked to this anonymous login. Cards and history stay in this browser. Clearing site data can lose access."));
     wrap.appendChild(hc);
     return wrap;
 }
 async function doClaim(btn) {
     if (btn) btn.disabled = true;
     const res = await bank.apply("daily:" + dayKey(), "daily", (w, x) => claimDaily(w, x.now, x.log));
-    if (res.ok && !res.dup) { X.sfx("coin"); X.toast("Daily bonus: +" + res.result.coins + " AAP Coins (day " + res.result.streak + ")"); }
-    else if (!res.ok && btn) btn.disabled = false;
+    if (res.ok && !res.dup) { X.sfx("coin"); X.toast("Daily bonus: +" + res.result.coins + " credits (day " + res.result.streak + ")"); }
+    else if (!res.ok) { X.toast(res.error); if (btn) btn.disabled = false; }
     if (pageVisible()) renderVault();
     if ($("vaultRw") && !$("vaultRw").classList.contains("hidden")) fillRewards();
     renderDaily();
@@ -306,7 +304,7 @@ function renderDaily() {
 }
 export function maybeShowDaily() {
     if (X.inRoom() || !X.hasName()) return;
-    if (loginState(bank.get(), Date.now()).claimed) return;
+    if (!bank.ready() || loginState(bank.get(), Date.now()).claimed) return;
     try { if (sessionStorage.getItem("aap_daily_seen") === dayKey()) return; sessionStorage.setItem("aap_daily_seen", dayKey()); } catch (e) {}
     renderDaily(); X.openOverlay("daily");
 }
@@ -334,7 +332,7 @@ export function initVault(ctx) {
     window.vaultChip = () => { X.sfx("click"); openRewards(); };
     window.vaultClaimDaily = async () => { const r = await doClaim(); if (r.ok) setTimeout(() => X.closeOverlay("daily"), motionOK() ? 900 : 200); };
     ["vaultRw", "daily"].forEach(id => { const o = $(id); if (o) o.addEventListener("click", e => { if (e.target === o) X.closeOverlay(id); }); });
-    bank.onChange(() => { renderChips(true); if (pageVisible()) renderVault(); if (rwOpen()) fillRewards(); });
+    bank.onChange(() => { X.setLook?.(publicLook(bank.get())); renderChips(true); if (pageVisible()) renderVault(); if (rwOpen()) fillRewards(); });
     renderChips(false); rollToday();
     [["tcgCoinIco", "coin"], ["tcgShardIco", "shard"], ["tcgRwIco", "gift"]].forEach(([id, n]) => { const e = $(id); if (e) e.innerHTML = icon(n); });
     // sound feedback: a soft tick when the pointer reaches a button (fine pointers only, throttled); presses play their own sounds

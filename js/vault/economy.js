@@ -10,18 +10,17 @@
       table with 8 players, otherwise an even spread from 40 (1st) to 10 (last).
    3. x the length multiplier of the mode (short 0.75, medium 1, long 1.5), rounded.
    4. Paid only if: 2+ real players (distinct accounts). Every finished game pays, however short it was.
-      There is no daily limit on coins from games.
+      Rules cap credited matches per UTC day.
    ===================================================================== */
-import { EARN, DAILY_LOGIN, MISSIONS, MODE_META, DUEL } from "./config.js?v=21";
-import { rngFrom, shuffleWith } from "./rng.js?v=2";
+import { EARN, DAILY_LOGIN, MODE_META, DUEL } from "./config.js?v=21";
 import { NIGHT_PARTY } from "../party/config.js?v=2";
 
 /* parts of the Vault that exist so far (missions that need a missing part are never rolled) */
 export const FEATURES = new Set(["games"]);
 
 const pad = n => String(n).padStart(2, "0");
-export const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
-export const dayBefore = day => { const [y, m, d] = day.split("-").map(Number); return dayKey(new Date(y, m - 1, d - 1, 12).getTime()); };
+export const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()); };
+export const dayBefore = day => { const [y, m, d] = day.split("-").map(Number); return dayKey(Date.UTC(y, m - 1, d - 1, 12)); };
 
 /* value of finishing position pos (1-based) among n players */
 export function posValue(pos, n) {
@@ -57,42 +56,25 @@ export function gameCoins(r, slot) {
 export const myPlace = (r, slot) => (r.placements.find(p => p.slot === slot) || {}).place || 0;
 
 /* ---------- daily missions ---------- */
-function staleModes(w, now) {
-    const cut = now - MISSIONS.freshModeDays * 86400000;
-    return Object.keys(MODE_META).filter(m => (m !== "cardvault" || FEATURES.has("duel")) && !(Number((w.modes || {})[m]) > cut));
+export function matchMissions(now, count) {
+    const list = [2, 4, 8].map((goal, i) => ({
+        id: "play" + goal, text: "Finish " + goal + " multiplayer games", goal,
+        coins: [10, 20, 40][i], prog: Math.min(count, goal), done: count >= goal
+    }));
+    return { day: dayKey(now), list };
 }
-/* rolls today's missions once (seeded; the seed goes in the ledger). Returns true if it rolled. */
-export function ensureMissions(w, now, seed, log) {
-    const day = dayKey(now);
-    if (w.missions && w.missions.day === day && w.missions.list && w.missions.list.length) return false;
-    const rng = rngFrom(seed);
-    let stale = staleModes(w, now);
-    if (!stale.length) {     // played everything this week: the least recently played mode
-        const all = Object.keys(MODE_META).filter(m => m !== "cardvault" || FEATURES.has("duel"));
-        stale = [all.sort((a, b) => (Number(w.modes[a]) || 0) - (Number(w.modes[b]) || 0))[0]];
-    }
-    const fresh = Object.assign({}, MISSIONS.fresh, { modes: shuffleWith(rng, stale).slice(0, 4), prog: 0, done: false });
-    const kinds = new Set(["fresh"]), list = [fresh];
-    for (const m of shuffleWith(rng, MISSIONS.pool.filter(m => !m.needs || FEATURES.has(m.needs)))) {
-        if (list.length >= MISSIONS.perDay) break;
-        if (kinds.has(m.kind)) continue;
-        kinds.add(m.kind); list.push(Object.assign({}, m, { prog: 0, done: false }));
-    }
-    w.missions = { day, seed, list: shuffleWith(rng, list) };
-    if (log) log({ kind: "missions", d: 0, seed, info: list.map(m => m.id).join(",") });
-    return true;
+export function ensureMissions(w, now) {
+    if (w.missions.day !== dayKey(now)) w.missions = matchMissions(now, 0);
 }
-/* ev = { play, win, top3ffa, squad, teamwin, cvwin, pack, scratch, deck, mode }; pays finished missions */
 export function missionEvent(w, ev, log) {
-    const done = [];
-    (w.missions.list || []).forEach(m => {
-        if (m.done) return;
-        const hit = m.kind === "fresh" ? (ev.play && (m.modes || []).includes(ev.mode) ? 1 : 0) : Number(ev[m.kind]) || 0;
-        if (!hit) return;
-        m.prog = Math.min(m.goal, (m.prog || 0) + hit);
-        if (m.prog >= m.goal) { m.done = true; w.coins += m.coins; done.push({ id: m.id, text: m.text, coins: m.coins }); if (log) log({ kind: "mission", d: m.coins, info: m.id }); }
-    });
-    return done;
+    const paid = [];
+    if (!ev.play) return paid;
+    for (const m of w.missions.list) {
+        if (m.done || ++m.prog < m.goal) continue;
+        m.done = true; w.coins += m.coins; paid.push(m);
+        if (log) log({ kind: "mission", d: m.coins, info: m.id });
+    }
+    return paid;
 }
 
 /* ---------- a finished game (the standard result) ---------- */
@@ -106,8 +88,7 @@ export function applyGame(w, r, slot, now, seed, log) {
     out.raw = out.coins = gameCoins(r, slot);
     w.coins += out.coins;
     if (log) log({ kind: "game", d: out.coins, info: mode + " #" + place + "/" + n });
-    const won = place === 1, ffa = !r.teams;
-    out.missions = missionEvent(w, { mode, play: 1, win: won ? 1 : 0, top3ffa: ffa && n >= 4 && place <= 3 ? 1 : 0, squad: n >= 4 ? 1 : 0, teamwin: r.teams && won ? 1 : 0, cvwin: mode === "cardvault" && won ? 1 : 0 }, log);
+    out.missions = missionEvent(w, { play: 1 }, log);
     w.modes = Object.assign({}, w.modes, { [mode]: now });       // after the missions: "fresh" looks at the time before this game
     return out;
 }
@@ -148,12 +129,9 @@ export function applyNightParty(w, o, now, seed, log) {
     out.coins = nightPartyCoins(o.won, o.stages);
     w.coins += out.coins;
     if (log) log({ kind: "nightparty", d: out.coins, info: (o.won ? "winner, " : "") + (o.stages | 0) + " stages" });
-    out.missions = missionEvent(w, { party: 1 }, log);
     if (o.won && NIGHT_PARTY.winnerCosmetic) out.cosmetic = winnerCosmeticHook(w, NIGHT_PARTY.winnerCosmetic, log);
     w.party = { played: ((w.party || {}).played | 0) + 1, won: ((w.party || {}).won | 0) + (o.won ? 1 : 0) };
     return out;
 }
-/* HOOK (not built): an earn-only cosmetic for tournament winners. To build it: add the tier to SKINS.earnOnly (so the
-   shop can't sell it), set NIGHT_PARTY.winnerCosmetic to its item id, and grant it here (w.inv[id] = 1 + a ledger line).
-   Until then it does nothing. */
-export function winnerCosmeticHook(w, id, log) { return null; }
+/* Reserved for tournament rewards. */
+export function winnerCosmeticHook() { return null; }

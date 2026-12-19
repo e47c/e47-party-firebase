@@ -1,3 +1,4 @@
+import { gameCoins } from "./economy.js?v=20";
 /* =====================================================================
    STANDARD MATCH RESULT (A1)
    resultOf(d, x) reads a room's FINAL state and returns the one object every mode reports:
@@ -143,6 +144,7 @@ export function duelResultOf(b, d, bid, now = Date.now()) {
 /* a result as Firebase can store it and back. RTDB turns {1:…, 2:…} into an array, so scores are keyed "p1" there. */
 export function resultToDb(r) {
     const o = JSON.parse(JSON.stringify(r));
+    o.players.forEach(p => { p.reward = gameCoins(r, p.slot); });
     o.scores = Object.fromEntries(Object.entries(r.scores || {}).map(([k, s]) => ["p" + k, s]));
     return o;
 }

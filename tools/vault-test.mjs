@@ -5,12 +5,12 @@
 import { resultOf, resultToDb, resultFromDb, placeRows, RESULT_MODES, duelResultOf } from "../js/vault/result.js";
 import { createBank, memoryBackend, migrate, blankVault } from "../js/vault/store.js?v=21";
 import { rngFrom, newSeed, pickWeighted, shuffleWith } from "../js/vault/rng.js?v=2";
-import { MODE_META, EARN, PACKS, RARITY_ORDER, SKINS, SKINS2, SKINS3, DAILY_LOGIN, VAULT, MISSIONS } from "../js/vault/config.js?v=21";
+import { MODE_META, EARN, PACKS, RARITY_ORDER, DAILY_LOGIN, VAULT } from "../js/vault/config.js?v=21";
 import { posValue, placeValues, gameValid, gameCoins, applyGame, claimDaily, loginState, ensureMissions, missionEvent, dayKey, dayBefore, nightPartyCoins, nightPartyValid, applyNightParty, gameCoinsOn, FEATURES } from "../js/vault/economy.js?v=20";
-import { SKIN_ITEMS, SKIN_TIERS, tierInfo, SCRATCH_ITEMS, itemById, buySkin, buyBundle, bundlePrice, grantCosmetic, rollScratch, equip, publicLook } from "../js/vault/shop.js?v=19";
+import { SKIN_ITEMS, SKIN_TIERS, tierInfo, itemById, buySkin, equip, publicLook } from "../js/vault/shop.js?v=19";
 import { rollPack, markOpened, unopened, owned, addCard, removeCard, grantStarter, saveDeck, deleteDeck, setActiveDeck, activeDeck, deckProblem, recordDuel, veteran, lockTrade, unlockTrade, applyTrade, tradeProblem, seriesDone, grantToken } from "../js/vault/packs.js?v=19";
 import { CARDS, BY_SERIES, CARD_SERIES } from "../js/vault/carddb.js?v=6";
-import { SCRATCH, SHARDS, DECK } from "../js/vault/config.js?v=21";
+import { SHARDS, DECK } from "../js/vault/config.js?v=21";
 
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log("  ✘", m); } };
@@ -26,7 +26,6 @@ t(RESULT_MODES.every(m => MODE_META[m]), "every mode with a result has metadata"
 t(Object.values(MODE_META).every(m => m.min >= 2 && m.max >= m.min && m.max <= 8 && ["short", "medium", "long"].includes(m.length) && typeof m.teams === "boolean" && typeof m.ffa === "boolean" && typeof m.oneVone === "boolean" && typeof m.fast === "boolean" && (m.teams || m.ffa || m.oneVone)), "metadata: players, teams, FFA, 1v1, length, fast (every mode has a format)");
 t(EARN.place8.length === 8 && EARN.place8[0] === 40 && EARN.place8[7] === 10, "8-player coin table");
 t(Object.values(PACKS).every(p => Math.abs(RARITY_ORDER.reduce((s, k) => s + p.odds[k], 0) - 100) < 1e-9), "pack odds add up to 100%");
-t(SKINS.tiers.length === 11 && SKINS.tiers.some(x => x.id === "prismatic") && !SKINS.tiers.some(x => x.id === "holo"), "11 skin tiers, Holo renamed Prismatic");
 t(eq(DAILY_LOGIN, [30, 30, 40, 40, 50, 50, 100]), "login streak");
 
 sect("not over -> no result");
@@ -176,52 +175,27 @@ let w = blankVault(T0);
 let g = applyGame(w, res("uno", [2, 1, 3, 4]), 2, T0, 77);
 const mc = ms => ms.reduce((s, m) => s + m.coins, 0);
 t(g.coins === 40 && w.coins === 140 + mc(g.missions) && g.place === 1, "1st of 4 in UNO: +40 (+ any mission it finished)");
-t(w.missions.day === dayKey(T0) && w.missions.list.length === 3 && w.missions.seed === 77, "the first game of the day rolls the missions (seed kept)");
-t(w.missions.list.filter(m => m.kind === "fresh").length === 1 && new Set(w.missions.list.map(m => m.kind)).size === 3, "one 'try a mode' mission + two others, all different");
-t(w.missions.list.every(m => !MISSIONS.pool.find(p => p.id === m.id && p.needs)), "no mission for parts of the Vault that don't exist yet (packs, decks...)");
-t(Number(w.modes.uno) === T0, "the mode is marked as played");
+t(w.missions.day === dayKey(T0) && w.missions.list.length === 3 && w.missions.list.every(m => m.prog === 1), "all match missions advance");
 const cBefore = w.coins; g = applyGame(w, res("uno", [1, 2], { duration: 20 }), 2, T0, 1);
 t(g.coins === 10 && !g.why && w.coins === cBefore + 10 + g.missions.reduce((s2, m) => s2 + m.coins, 0), "a 20-second game pays in full (2nd of 2: +10)");
 t(applyGame(blankVault(T0), res("uno", [1, 2], { players: [{ slot: 1, uid: "u1" }, { slot: 2, uid: "u1" }] }), 1, T0, 1).coins === 0, "still: one real account playing alone pays nothing");
 w = blankVault(T0); w.earn = { day: dayKey(T0), games: 590 };          // a save from before the cap was removed
 g = applyGame(w, res("feud", [1, 2]), 1, T0, 5);
-t(g.coins === 60 && g.raw === 60 && !g.why && !("earn" in w), "no daily cap: an old save's cap counter is ignored and dropped, the game pays in full");
+t(g.coins === 60 && g.raw === 60 && !g.why && !("earn" in w), "an old save's cap counter is ignored and dropped, the game pays in full");
 w = blankVault(T0); const toLedger = x => w.ledger.push(Object.assign({ t: T0 }, x)); for (let i = 0; i < 40; i++) applyGame(w, res("feud", [1, 2], { key: "k" + i }), 1, T0, i, toLedger);
 const fromGames = gameCoinsOn(w.ledger, dayKey(T0));
-t(fromGames === 40 * 60 && !("earn" in blankVault(T0)), "no daily cap: 40 wins in one day pay all 40 games (" + fromGames + " coins from games)");
+t(fromGames === 40 * 60 && !("earn" in blankVault(T0)), "raw placement totals before wallet limits (" + fromGames + " coins from games)");
 t(gameCoinsOn(w.ledger, dayKey(T0 + 86400000)) === 0, "coins from games today is a plain stat read from the ledger");
 t(!("dailyGameCap" in EARN), "the cap's config value is gone");
 t(!("earn" in migrate({ v: 1, coins: 75, earn: { day: dayKey(T0), games: 600 } }, T0)) && migrate({ v: 1, coins: 75, earn: {} }, T0).coins === 75, "an old save loads without the cap counter, coins intact");
 
 sect("missions");
-w = blankVault(T0); ensureMissions(w, T0, 3);
-const mx = w.missions.list.map(m => m.id).join();
-t(!ensureMissions(w, T0 + 3600000, 999) && w.missions.list.map(m => m.id).join() === mx, "rolled once per day");
-const w2 = blankVault(T0); ensureMissions(w2, T0, 3); t(w2.missions.list.map(m => m.id).join() === mx, "same seed, same missions (auditable)");
-const fresh = w.missions.list.find(m => m.kind === "fresh");
-t(fresh.modes.length >= 1 && fresh.modes.every(m => MODE_META[m] && m !== "cardvault"), "'try a mode' lists modes not played in 7 days (Anime TCG excluded)");
-w = blankVault(T0); Object.keys(MODE_META).forEach(m => { w.modes[m] = T0 - 86400000; }); w.modes.imposter = T0 - 10 * 86400000; ensureMissions(w, T0, 4);
-t(eq(w.missions.list.find(m => m.kind === "fresh").modes, ["imposter"]), "only Imposter is stale -> that's the one");
-w = blankVault(T0); Object.keys(MODE_META).forEach((m, i) => { w.modes[m] = T0 - 3600000 * (i + 1); }); ensureMissions(w, T0, 4);
-t(w.missions.list.find(m => m.kind === "fresh").modes.length === 1, "everything played this week: the least recently played mode");
-const mis = id => Object.assign({}, id === "fresh" ? MISSIONS.fresh : MISSIONS.pool.find(m => m.id === id), { prog: 0, done: false });
-w = blankVault(T0); w.missions = { day: dayKey(T0), list: [Object.assign(mis("fresh"), { modes: ["feud"] }), mis("play2"), mis("top3")] };
-w.modes.feud = T0 - 30 * 86400000;
-applyGame(w, res("uno", [3, 1, 2, 4]), 1, T0, 1);
-t(!w.missions.list[0].done && w.missions.list[1].prog === 1 && w.missions.list[2].done, "UNO 3rd of 4: 'play 2' is 1/2, 'top 3 in a free-for-all' done");
-const c0 = w.coins; g = applyGame(w, res("feud", [1, 2]), 1, T0, 1);
-t(w.missions.list[0].done && w.missions.list[1].done && g.missions.length === 2 && w.coins === c0 + 60 + MISSIONS.fresh.coins + mis("play2").coins, "a Feud game finishes 'try a mode' and 'play 2'; mission coins come on top");
-const c1 = w.coins; applyGame(w, res("feud", [1, 2]), 1, T0, 1);
-t(w.coins - c1 === 60, "finished missions never pay twice");
-w = blankVault(T0); w.missions = { day: dayKey(T0), list: [mis("top3"), mis("team1")] };
-applyGame(w, res("feud", [1, 1, 1, 2, 2, 2], { teams: [{}] }), 1, T0, 1);
-t(!w.missions.list[0].done && w.missions.list[1].done, "a team game counts for 'win a team game', not for 'top 3 free-for-all'");
-w = blankVault(T0); w.missions = { day: dayKey(T0), list: [mis("squad4")] };
-applyGame(w, res("classic", [1, 2]), 1, T0, 1); t(!w.missions.list[0].done, "a 1v1 isn't a 4+ player game");
-w = blankVault(T0); w.missions = { day: dayKey(T0), list: [mis("play2")] };
-applyGame(w, res("uno", [1, 2], { duration: 10 }), 1, T0, 1); t(w.missions.list[0].prog === 1, "a 10-second game counts for missions too");
-t(missionEvent({ coins: 0, missions: { list: [mis("pack1")] } }, { pack: 1 }).length === 1, "pack / scratch / deck events can finish their missions (later phases)");
-
+w = blankVault(T0); ensureMissions(w, T0);
+t(!missionEvent(w, { pack: 1 }).length, "local events cannot grant credits");
+const awards = Array.from({length: 9}, () => mc(missionEvent(w, { play: 1 })));
+t(eq(awards,[0,10,0,20,0,0,0,40,0]), "daily match milestones pay once");
+ensureMissions(w, T0 + 86400000);
+t(w.missions.list.every(m => m.prog === 0), "UTC day resets progress");
 sect("daily login streak");
 w = blankVault(T0); const days = Array.from({ length: 9 }, (_, i) => T0 + i * 86400000);
 const got = days.map(d => claimDaily(w, d).coins);
@@ -229,7 +203,7 @@ t(eq(got, [30, 30, 40, 40, 50, 50, 100, 30, 30]), "30, 30, 40, 40, 50, 50, 100, 
 t(claimDaily(w, days[8] + 3600000).error && w.daily.streak === 9, "once per day");
 t(loginState(w, days[8] + 2 * 86400000).lost && claimDaily(w, days[8] + 2 * 86400000).coins === 30 && w.daily.streak === 1, "a missed day resets the streak to day 1");
 t(dayBefore("2026-03-01") === "2026-02-28" && dayBefore("2026-01-01") === "2025-12-31", "calendar days (month and year changes)");
-const DST = new Date(2026, 2, 29, 0, 30).getTime(); t(dayBefore(dayKey(DST)) === "2026-03-28", "daylight-saving change");
+const DST = Date.UTC(2026, 2, 29, 0, 30); t(dayBefore(dayKey(DST)) === "2026-03-28", "daylight-saving change");
 const wb = createBank(memoryBackend(), { now: () => T0 });
 const cl = await Promise.all([1, 2, 3].map(() => wb.apply("daily:" + dayKey(T0), "daily", (w, x) => claimDaily(w, x.now, x.log))));
 t(wb.coins() === VAULT.startCoins + 30 && cl.filter(x => !x.dup).length === 1, "three claims at once (double click, two tabs) pay once");
@@ -246,80 +220,17 @@ t(nightPartyCoins(true, 4) === 140 && nightPartyCoins(false, 3) === 30, "Night P
     t(applyNightParty(blankVault(T0), { won: true, stages: 3, players: 1, seconds: 3600 }, T0, 9).coins === 0 && /2\+/.test(nightPartyValid({ players: 1, seconds: 9999, stages: 2 }).why), "one real player: nothing (anti-farming)");
     t(applyNightParty(blankVault(T0), { won: true, stages: 3, players: 4, seconds: 60 }, T0, 9).coins === 130, "a 1-minute tournament pays too (no minimum length)");
     t(applyNightParty(blankVault(T0), { won: false, stages: 0, players: 4, seconds: 3600 }, T0, 9).coins === 0, "no stage played: nothing");
-    wv = blankVault(T0); wv.missions = { day: dayKey(T0), seed: 1, list: [Object.assign({}, MISSIONS.pool.find(m => m.id === "party1"), { prog: 0, done: false })] };
-    o = applyNightParty(wv, NPO, T0, 9); t(o.missions.length === 1 && o.missions[0].id === "party1", "the 'Finish a Night Party' daily mission completes");
-    t(MISSIONS.pool.some(m => m.id === "party1" && m.needs === "party"), "the Night Party mission is in the daily pool");
-    let ww = blankVault(T0); ensureMissions(ww, T0, 1); const pool = new Set(); for (let s2 = 0; s2 < 300; s2++) { ww = blankVault(T0); FEATURES.add("party"); ensureMissions(ww, T0, s2); ww.missions.list.forEach(m => pool.add(m.id)); }
-    t(pool.has("party1"), "it gets rolled once Night Party exists");
 }
-
-sect("shop: Season 1 skins");
-const rich = () => Object.assign(blankVault(T0), { coins: 100000 });
-const S1I = SKIN_ITEMS.filter(i => i.season === 1);
-t(S1I.length === 22 && SKIN_ITEMS.some(i => i.name === "Iron Frame - Season 1") && SKIN_ITEMS.some(i => i.name === "Prismatic Background - Season 1"), "11 tiers x (Frame + Background), named like \"Iron Frame - Season 1\"");
-t(eq(SKINS.tiers.map(x => x.price), [150, 250, 400, 600, 900, 1300, 1800, 2200, 2200, 2500, 3000]) && SKINS.tiers.every(x => Number(x.speed) > 0), "prices as specified; every tier has an animation speed (all frames and backgrounds animate)");
-t(S1I.filter(i => i.kind === "frame").every(i => / Frame - Season 1$/.test(i.name)) && S1I.filter(i => i.kind === "bg").every(i => / Background - Season 1$/.test(i.name)), "names: \"Iron Frame - Season 1\", \"Iron Background - Season 1\"");
-w = Object.assign(blankVault(T0), { coins: 200 });
-let sres = buySkin(w, "sf_iron");
-t(!sres.error && w.coins === 50 && w.inv.sf_iron === 1, "buy the Iron Frame: -150");
-t(buySkin(w, "sf_iron").error && w.coins === 50, "can't buy it twice");
-t(buySkin(w, "bg_bronze").error && w.coins === 50, "can't buy what you can't afford");
-t(bundlePrice("iron") === 240 && bundlePrice("prismatic") === 4800, "bundle = 20% off both (Iron 240, Prismatic 4800)");
-w = rich(); t(!buyBundle(w, "gold").error && w.coins === 100000 - 960 && w.inv.sf_gold && w.inv.bg_gold, "the Gold bundle gives both for 960");
-w = rich(); buySkin(w, "sf_gold"); t(buyBundle(w, "gold").error, "no bundle when you already own one part");
-SKINS.earnOnly.push("diamond"); w = rich(); t(buySkin(w, "sf_diamond").error && buyBundle(w, "diamond").error, "earn-only skins can't be bought"); SKINS.earnOnly.pop();
-w = rich(); buySkin(w, "sf_flame"); const c0s = w.coins; const dupR = grantCosmetic(w, "sf_flame");
-t(dupR.dup && w.coins - c0s === 1100, "a duplicate cosmetic (any future source) refunds 50% of its price");
-t(equip(w, "sf", "sf_flame").slot === "sf" && publicLook(w).sf === "flame" && equip(w, "bg", "bg_flame").error, "equip what you own, not what you don't");
-w.inv.sf_flame = 0; t(publicLook(w).sf === "", "the public look never shows something not owned");
-
-sect("shop: Season 2 skins");
-const S2I = SKIN_ITEMS.filter(i => i.season === 2), TIERS = ["iron", "bronze", "silver", "gold", "platinum", "emerald", "diamond", "flame", "water", "transcendent", "prismatic"];
-t(SKIN_ITEMS.filter(i => i.season < 3).length === 44 && S2I.length === 22 && TIERS.every(b => itemById("sf_" + b + "2") && itemById("bg_" + b + "2")), "Season 2: a Frame and a Background for each of the 11 tiers (44 skins in all)");
-t(itemById("sf_iron2").name === "Iron Frame - Season 2" && itemById("bg_prismatic2").name === "Prismatic Background - Season 2", "names: \"Iron Frame - Season 2\", \"Prismatic Background - Season 2\"");
-const r50 = v => v < 1000 ? Math.ceil(v / 50 - 0.5 + 1e-9) * 50 : Math.ceil(v / 100 - 0.5 + 1e-9) * 100;
-t(SKINS2.tiers.every((x, i) => x.price === r50(SKINS.tiers[i].price * 1.5)) && eq(SKINS2.tiers.map(x => x.price), [250, 400, 600, 900, 1400, 2000, 2700, 3300, 3300, 3800, 4500]), "Season 2 price = Season 1 x1.5 rounded (50s under 1,000, 100s above)");
-t(bundlePrice("iron2") === 400 && bundlePrice("prismatic2") === 7200 && bundlePrice("water2") === 5280, "Season 2 bundles keep 20% off (Iron 400, Water 5280, Prismatic 7200)");
-w = rich(); t(!buySkin(w, "sf_gold2").error && w.coins === 100000 - 900 && w.inv.sf_gold2 && !w.inv.sf_gold, "buy the Gold Frame S2: -900, a different item from Season 1's");
-w = rich(); buySkin(w, "sf_gold"); t(!buyBundle(w, "gold2").error && w.inv.sf_gold2 && w.inv.bg_gold2, "owning a Season 1 part doesn't block the Season 2 bundle");
-w = rich(); buySkin(w, "bg_flame2"); const c2 = w.coins; t(grantCosmetic(w, "bg_flame2").refund === 1650 && w.coins - c2 === 1650, "a duplicate Season 2 skin refunds 50% (1650 of 3300)");
-t(equip(w, "bg", "bg_flame2").slot === "bg" && publicLook(w).bg === "flame2" && equip(w, "sf", "sf_flame2").error, "equip a Season 2 background; the public look carries \"flame2\"");
-SKINS2.earnOnly.push("water"); w = rich(); t(buySkin(w, "sf_water2").error && !buySkin(w, "sf_water").error, "Season 2 earn-only list is its own"); SKINS2.earnOnly.pop();
-t(tierInfo("iron2").season === 2 && tierInfo("iron2").base === "iron" && tierInfo("iron").season === 1 && tierInfo("ruby3").season === 3 && !tierInfo("iron4") && !tierInfo("ruby2"), "tier lookup: iron = Season 1, iron2 = Season 2, ruby3 = Season 3, Ruby only in Season 3");
-
-sect("shop: Season 3 skins");
-const S3I = SKIN_ITEMS.filter(i => i.season === 3), T12 = ["iron", "bronze", "silver", "gold", "platinum", "emerald", "ruby", "diamond", "flame", "water", "transcendent", "prismatic"];
-t(S3I.length === 24 && eq(SKINS3.tiers.map(x => x.id), T12) && T12.every(b => itemById("sf_" + b + "3") && itemById("bg_" + b + "3")), "Season 3: Frame + Background for 12 tiers in order, Ruby between Emerald and Diamond");
-t(itemById("sf_ruby3").name === "Ruby Frame - Season 3" && itemById("bg_iron3").name === "Iron Background - Season 3", "names: \"Ruby Frame - Season 3\", \"Iron Background - Season 3\"");
-t(SKINS3.tiers.filter(x => x.id !== "ruby").every(x => x.price === r50(SKINS2.tiers.find(y => y.id === x.id).price * 1.5)) && eq(SKINS3.tiers.map(x => x.price), [400, 600, 900, 1400, 2100, 3000, 3500, 4100, 5000, 5000, 5700, 6800]), "Season 3 price = Season 2 x1.5 rounded; Ruby 3500 between Emerald 3000 and Diamond 4100");
-t(bundlePrice("ruby3") === 5600 && bundlePrice("prismatic3") === 10880, "Season 3 bundles keep 20% off (Ruby 5600, Prismatic 10880)");
-SKINS3.live = false; w = rich(); t(buySkin(w, "sf_ruby3").error && buyBundle(w, "ruby3").error && w.coins === 100000, "a season that isn't live can't be bought (live: false)"); SKINS3.live = true;
-t(SKINS3.live === true && SKINS3.newTag === true && SKINS2.newTag === false, "Season 3 is live and carries the NEW tag (Season 2 no longer does)");
-SKINS3.live = true; w = rich(); t(!buySkin(w, "sf_ruby3").error && w.coins === 100000 - 3500 && grantCosmetic(w, "sf_ruby3").refund === 1750, "live: the Ruby Frame S3 costs 3500, a duplicate refunds 1750");
-w = rich(); t(!buyBundle(w, "flame3").error && w.coins === 100000 - 8000 && w.inv.sf_flame3 && w.inv.bg_flame3 && equip(w, "bg", "bg_flame3").slot === "bg" && publicLook(w).bg === "flame3", "the Flame S3 bundle is 8000 (-20%); equipped, the public look carries \"flame3\"");
-const keep = Object.assign(blankVault(T0), { coins: 777, inv: { sf_gold: 1, bg_iron: 1, t_plotarmor: 1 }, equip: { sf: "sf_gold", bg: "bg_iron", title: "t_plotarmor" } });
-const mig = migrate(JSON.parse(JSON.stringify(keep)), T0);
-t(mig.coins === 777 && mig.inv.sf_gold && mig.inv.bg_iron && mig.equip.sf === "sf_gold" && publicLook(mig).sf === "gold" && publicLook(mig).bg === "iron", "existing coins, owned and equipped Season 1 items are kept as they were");
-t(!SKIN_TIERS.some(x => x.tradable) && !S2I.some(i => i.kind === "card"), "Season 2 cosmetics are not tradable");
-
-sect("scratch cards");
-w = Object.assign(blankVault(T0), { coins: 60 });
-let sc = rollScratch(w, "basic", 1234);
-t(!sc.error && w.coins === (sc.dup ? SCRATCH.dupRefund[sc.rarity] : 0) && w.inv[sc.item] === 1, "Basic costs 60; the prize is in the inventory before any scratching");
-const scA = rollScratch(Object.assign(blankVault(T0), { coins: 999 }), "gold", 77), scB = rollScratch(Object.assign(blankVault(T0), { coins: 999 }), "gold", 77);
-t(eq(scA, scB), "same seed, same prize (auditable)");
-t(rollScratch(Object.assign(blankVault(T0), { coins: 10 }), "silver", 1).error, "not enough coins: nothing happens");
-const cnt2 = { common: 0, rare: 0, epic: 0, legendary: 0 }, kinds = {};
-for (let i = 0; i < 6000; i++) { const r2 = rollScratch(Object.assign(blankVault(T0), { coins: 999 }), "gold", 1000 + i); cnt2[r2.rarity]++; kinds[r2.kind] = (kinds[r2.kind] || 0) + 1; }
-t(cnt2.common === 0 && Math.abs(cnt2.legendary / 6000 - .15) < .02 && Math.abs(cnt2.epic / 6000 - .40) < .025, "Gold: no commons, 15% legendary, 40% epic (" + JSON.stringify(cnt2) + ")");
-t(kinds.title && kinds.tskin && kinds.ucol, "Gold gives titles, title skins and username styles");
-const basicKinds = new Set(); for (let i = 0; i < 400; i++) basicKinds.add(rollScratch(Object.assign(blankVault(T0), { coins: 999 }), "basic", i).kind);
-t(!basicKinds.has("tskin"), "Basic gives titles and username colours (no title skins)");
-w = Object.assign(blankVault(T0), { coins: 99999 }); let dupSeen = 0;
-for (let i = 0; i < 300; i++) { const before = w.coins; const r2 = rollScratch(w, "basic", i); if (r2.dup) { dupSeen++; if (w.coins - before !== -60 + SCRATCH.dupRefund[r2.rarity]) { dupSeen = -999; break; } } }
-t(dupSeen > 0, "duplicates refund by rarity (Common 20, Rare 60, Epic 150, Legendary 400)");
-t(new Set(SCRATCH_ITEMS.map(i => i.id)).size === SCRATCH_ITEMS.length, "every scratch reward is unique");
-
+sect("individual frames and backgrounds");
+t(SKIN_TIERS.length === 8 && SKIN_ITEMS.length === 16 && SKIN_ITEMS.every((it, i) => !i || it.price > SKIN_ITEMS[i-1].price), "eight themes with escalating individual prices");
+w = blankVault(T0);
+t(buySkin(w,"sf_gold").error && buySkin(w,"sf_fxflame").error && w.coins === 100, "retired items and unaffordable purchases fail");
+t(equip(w,"bg","bg_fxbronze").error, "cannot equip an unowned background");
+t(!buySkin(w,"sf_fxbronze").error && buySkin(w,"sf_fxbronze").error && w.coins === 60, "frame only purchased once");
+t(!buySkin(w,"bg_fxbronze").error && w.coins === 0, "background has its own price");
+t(equip(w,"bg","sf_fxbronze").error && !equip(w,"sf","sf_fxbronze").error && !equip(w,"bg","bg_fxbronze").error, "slots enforce item kind");
+t(publicLook(w).sf === "fxbronze" && publicLook(w).bg === "fxbronze", "both cosmetics are public");
+t(!equip(w,"sf","").error && !publicLook(w).sf && publicLook(w).bg === "fxbronze", "can remove either independently");
 sect("packs");
 const S = "naruto";
 w = Object.assign(blankVault(T0), { coins: 1000 });
@@ -401,7 +312,7 @@ const A2 = blankVault(T0); grantStarter(A2, 3, "S", 0); const gone = A2.decks[0]
 t(A2.decks[0].bad === 1 && deckProblem(A2, A2.decks[0].cards), "trading away a deck card flags the deck until it's fixed");
 const A3 = blankVault(T0); addCard(A3, ca, false, "A", 1); lockTrade(A3, "t4", [{ id: ca, h: 0 }]); unlockTrade(A3, "t4");
 t(!A3.locks.t4 && owned(A3, ca), "a declined / cancelled offer just unlocks");
-t(!SKIN_ITEMS.some(i => i.kind === "card") && typeof itemById("sf_gold").price === "number", "cosmetics are never part of a trade (trades only carry card ids)");
+t(!SKIN_ITEMS.some(i => i.kind === "card") && typeof itemById("sf_fxgold").price === "number", "cosmetics are never part of a trade (trades only carry card ids)");
 
 console.log(`\n${ok} passed, ${bad} failed`);
 process.exit(bad ? 1 : 0);
