@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0606">
-<meta name="description" content="Anime Arcade Party: four anime party games with friends (Guess Who, Headbanz, Imposter and Anime UNO) in one room.">
-<title>Anime Arcade Party</title>
+<meta name="description" content="e47 Party: four anime party games with friends (Guess Who, Headbanz, Imposter and Anime UNO) in one room.">
+<title>e47 Party</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&family=Dela+Gothic+One&family=Pirata+One&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Monoton&family=Press+Start+2P&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="images/aa-mark.svg">
 <link rel="stylesheet" href="css/base.css?v=13">
-<link rel="stylesheet" href="css/menu.css?v=4">
+<link rel="stylesheet" href="css/menu.css?v=5">
 <link rel="stylesheet" href="css/lobby.css?v=3">
 <link rel="stylesheet" href="css/modes.css?v=12">
 <link rel="stylesheet" href="css/uno.css?v=12">
@@ -45,12 +45,12 @@
 </symbol>
 </defs>
 </svg>
-<div id="boot" class="boot" role="dialog" aria-modal="true" aria-label="Welcome to Anime Arcade Party">
+<div id="boot" class="boot" role="dialog" aria-modal="true" aria-label="Welcome to e47 Party">
 <div class="boot-smoke" aria-hidden="true"><i></i><i></i><i></i></div>
 <p class="in-hi" id="spHi" aria-label="WELCOME, Player!"></p>
 <div class="in-intro" id="spIntro">
 <div class="in-copy" id="spCopy">
-<p class="in-lead"><b class="in-brand">Anime Arcade Party</b>, made for anime fans to come together, have fun, and enjoy some friendly competition.</p>
+<p class="in-lead"><b class="in-brand">e47 Party</b>, made for anime fans to come together, have fun, and enjoy some friendly competition.</p>
 <p>Bring your fellow weebs, challenge your friends, put your anime knowledge to the test, and make some unforgettable memories along the way. Whether you're here to guess characters, compete in mini-games, or just mess around with your friends, there's always something to enjoy.</p>
 <div class="in-warn">
 <p class="in-warn-h"><strong>Beware of spoilers!</strong></p>
@@ -147,9 +147,9 @@
 </header>
 <main class="home-main">
 <section class="home-hero">
-<h1 id="homeTitle" class="aa-logo" aria-label="Anime Arcade Party">
+<h1 id="homeTitle" class="aa-logo" aria-label="e47 Party — Anime Arcade Party Sequel">
 <svg class="aa-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-mark"/></svg>
-<span class="aa-word" aria-hidden="true"><b class="aa-anime">ANIME</b><span class="aa-row"><b class="aa-arcade">ARCADE</b><i class="aa-party">PARTY</i></span></span>
+<span class="aa-word" aria-hidden="true"><b class="aa-anime">e47 Party</b> <span class="aa-row"><b class="aa-arcade">Anime Arcade Party</b> <i class="aa-party">Sequel</i></span></span>
 </h1>
 <p class="tagline"><span id="homeCount">Ten</span> anime party games. One room. <b>Insert coin.</b></p>
 <button class="shop-tile" type="button" onclick="openShop()" aria-label="Shop: Season 1, 2 and 3 skins, scratch cards">
@@ -207,7 +207,7 @@
 <div class="room-tag"><small>ROOM</small><b id="roomCode" class="code-show">------</b>
 <span class="rt-btns"><button class="chip-btn" onclick="copyRoomCode()" aria-label="Copy room code">Copy</button>
 <button class="chip-btn" onclick="copyInviteLink()" aria-label="Copy invite link">Invite link</button></span></div>
-<div class="lobby-title"><span class="logo-mini" role="img" aria-label="Anime Arcade Party"><svg class="aa-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-mark"/></svg><b>ANIME</b><span class="lm-ap"><em>ARCADE</em><i>PARTY</i></span></span><small aria-hidden="true">PLAYER SELECT</small></div>
+<div class="lobby-title"><span class="logo-mini" role="img" aria-label="e47 Party Sequel"><svg class="aa-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-mark"/></svg><b>e47</b> <span class="lm-ap"><em>Party</em> <i>Sequel</i></span></span><small aria-hidden="true">PLAYER SELECT</small></div>
 <div class="lobby-top-actions">
 <button class="btn alt sm shop-btn" type="button" onclick="openShop()" aria-label="Shop"><span aria-hidden="true">店</span> Shop</button>
 <button class="vault-chip" type="button" onclick="vaultChip()" aria-label="Your AAP Coins (opens Daily rewards)" aria-haspopup="dialog"><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal">0</b></button>
@@ -630,7 +630,7 @@
 </div>
 <div id="toast" role="status"></div>
 
-<script type="module" src="js/game.js?v=73"></script>
+<script type="module" src="js/game.js?v=74"></script>
 <script>
 /* Inject logos into series tiles (lobby + rematch poll). Missing files keep the text name. */
 (function(){

@@ -13,10 +13,10 @@
 .aa-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .aa-logo { position: relative; display: inline-flex; align-items: center; gap: .2em; margin: 0; font-size: clamp(46px, 7.2vw, 100px); line-height: .86; user-select: none; cursor: default; }
 .aa-mark { flex: none; width: 1.22em; height: 1.22em; overflow: visible; filter: drop-shadow(0 .035em 0 #050202) drop-shadow(0 0 .2em rgba(255,70,25,.28)); }
-.aa-word { display: flex; flex-direction: column; gap: .07em; }
-.aa-anime { display: block; font: 400 1em/.86 var(--f-title); letter-spacing: -.012em; color: #fff; text-shadow: .03em .035em 0 #7d0a0d, 0 0 .4em rgba(225,27,27,.18); }
-.aa-row { display: flex; align-items: center; gap: .16em; }
-.aa-arcade { display: block; font: 400 .49em/1 var(--f-title); letter-spacing: .235em; margin-right: -.235em; background: linear-gradient(180deg, #fff6d8, #f0c869 48%, #b07418); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .03em 0 #140606); }
+.aa-word { display: flex; flex-direction: column; gap: .09em; white-space: nowrap; }
+.aa-anime { display: block; font: 400 .75em/1.12 var(--f-title); letter-spacing: -.012em; color: #fff; text-shadow: .03em .035em 0 #7d0a0d, 0 0 .4em rgba(225,27,27,.18); }
+.aa-row { display: flex; align-items: center; gap: .16em; min-height: .49em; }
+.aa-arcade { display: block; font: 400 .25em/1.35 var(--f-title); letter-spacing: .045em; margin-right: -.045em; background: linear-gradient(180deg, #fff6d8, #f0c869 48%, #b07418); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .03em 0 #140606); }
 .aa-party { display: block; padding: .36em .5em .3em .62em; font: 700 .18em/1 var(--f-ui); font-style: normal; letter-spacing: .3em; color: #fff; border-radius: .2em;
     background: linear-gradient(180deg, #e8262b, #9a0c11); box-shadow: inset 0 0 0 1px rgba(240,200,105,.75), 0 .06em .2em rgba(225,27,27,.35); }
 /* home: it assembles once, the core breathes slowly; tap it 5 times for the secret */
@@ -25,7 +25,7 @@
 #homeTitle .aa-anime { animation: aaRise .7s var(--e-out) both .25s; }
 #homeTitle .aa-row { animation: aaRise .7s var(--e-out) both .4s; }
 @keyframes aaMarkIn { from { opacity: 0; transform: translateY(.2em) scale(.6) rotate(-14deg); } }
-@keyframes aaRise { from { opacity: 0; transform: translateX(-.3em); clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes aaRise { from { opacity: 0; transform: translateX(-.3em); clip-path: inset(0 100% -.2em 0); } to { clip-path: inset(0 0 -.2em 0); } }
 @keyframes aaCore { to { filter: drop-shadow(0 .035em 0 #050202) drop-shadow(0 0 .38em rgba(255,90,30,.5)); } }
 .aa-logo.zap .aa-mark { animation: aaZap .45s steps(2) 2; }
 @keyframes aaZap { 50% { filter: brightness(1.6) drop-shadow(0 0 .4em #ffd76e); transform: translateX(4px) rotate(4deg); } }
