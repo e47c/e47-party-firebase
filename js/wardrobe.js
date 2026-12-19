@@ -2,7 +2,6 @@
    THE WARDROBE ("Edit player card"): every personalization option, one category per tab, with a live preview on the
    credit-card Arcade Pass (profile.js passCard) that stays in view while you switch tabs.
      Profile (name, picture, accent colour) · Frames · Backgrounds · Titles · Title Skins · Username Styles ·
-     Card Sleeves (Anime TCG) · Achievements (your record, not editable)
    Every category is a grid of item cards with its own preview art, an "Equipped" badge on the current one and an
    "owned / total" count on its tab.
    OWNED item: a tap equips it (in the draft). LOCKED item: greyed out with a lock, but a tap still selects it and
@@ -10,25 +9,23 @@
    The only way to the Shop is the separate "Get in Shop" button: the Shop opens ON that item, on top of the
    Wardrobe, and its back button ("‹ Wardrobe", Esc, ✕) brings you back here with your unsaved changes intact.
    Nothing is applied until Save profile; closing the Wardrobe (✕, Esc, the backdrop) throws the changes away.
-   Equipping happens ONLY here (and through the Shop's "Equip now" shortcut, js/vault/shoppage.js, which the
+   Equipping happens ONLY here (and through the Shop's "Equip now" shortcut, js/shop/shoppage.js, which the
    draft picks up if the Wardrobe is open underneath).
    Profile side (name, picture, colour, arcade frame, level title) -> profile.js; Shop side (frame /
-   background, sleeve) -> the Vault bank's equip slots (shop.js equip).
+   background) -> the credit bank's equip slots (shop.js equip).
    ===================================================================== */
-import { profile, TITLES, FRAMES, ACH, COLORS, isUnlocked, titleName, levelOf, cleanAvatar, avatarEl, passCard, galleryTabs, galleryFor, shrinkImage, commitProfile } from "./profile.js?v=20";
-import { bank } from "./vault/vault.js?v=24";
-import { SKIN_ITEMS, owns, equip, publicLook, tierInfo } from "./vault/shop.js?v=19";
-import { CARD_SERIES } from "./vault/carddb.js?v=6";
-import { theme, backCard } from "./vault/cardui.js?v=20";
+import { profile, TITLES, FRAMES, ACH, COLORS, isUnlocked, titleName, levelOf, cleanAvatar, avatarEl, passCard, galleryTabs, galleryFor, shrinkImage, commitProfile } from "./profile.js?v=22";
+import { bank } from "./shop/credits.js";
+import { SKIN_ITEMS, owns, equip, publicLook, tierInfo } from "./shop/shop.js";
 
 const $ = id => document.getElementById(id);
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 let X = { sfx: () => {}, toast: () => {}, openShop: () => {}, closeOverlay: () => {}, uid: () => "" };
 let D = null, picTab = "emblem", tab = "profile", sel = null, lastSig = "";
-const VSLOTS = ["sf", "bg", "sleeve"];
+const VSLOTS = ["sf", "bg"];
 const TABS = [
     { id: "profile", name: "Profile" }, { id: "frames", name: "Frames" }, { id: "bgs", name: "Backgrounds" }, { id: "titles", name: "Titles" },
-    { id: "sleeves", name: "Card Sleeves" }, { id: "ach", name: "Achievements" }
+    { id: "ach", name: "Achievements" }
 ];
 const tierName = t => (tierInfo(t) || {}).name || t;
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
@@ -111,16 +108,6 @@ function itemsFor(id) {
         out.forEach(o => { o.art = plateOf(o.over); });
         return out;
     }
-    if (id === "sleeves") {
-        const out = [{ key: "none", name: "Classic back", grade: "Default", owned: true, def: true, on: !D.sleeve, how: "Every card shows its own series' back", pick: () => { D.sleeve = ""; },
-            art: () => backCard(CARD_SERIES[0], null, "xs"), big: () => backCard(CARD_SERIES[0], null, "sm") }];
-        CARD_SERIES.forEach(s => {
-            const sid = "sl_" + s;
-            out.push({ key: sid, name: theme(s).label, grade: "Card sleeve", owned: owns(w, sid), on: D.sleeve === sid, how: "Complete the " + theme(s).label + " series in Anime TCG",
-                pick: () => { D.sleeve = sid; }, art: () => backCard(s, s, "xs"), big: () => backCard(s, s, "sm") });
-        });
-        return out;
-    }
     return [];
 }
 const counted = list => list.filter(i => !i.def);
@@ -175,7 +162,6 @@ const SUBS = {
     titles: "Shown under your name. Level titles unlock as you play.",
     tskins: "The colour and effect of your title.",
     ustyles: "The colour and effect of your name.",
-    sleeves: "The back of your Anime TCG cards. Complete a series to unlock its sleeve."
 };
 const GROUP_NOTE = { Shop: "Animated collection", "Arcade frames": "From levels and achievements" };
 function gridTab(id) {
@@ -228,7 +214,6 @@ function renderSide() {
         return;
     }
     const head = mk("div", "wd-sh");
-    if (show.big || (tab === "sleeves" && show.art)) { const a = mk("span", "wd-sart"); a.appendChild((show.big || show.art)()); head.appendChild(a); }
     const txt = mk("div", "wd-st");
     const badge = it ? mk("span", "wd-badge pv", "Preview only") : mk("span", "wd-badge eq", "Equipped");
     txt.append(badge, mk("b", "wd-sn" + (show.rar ? " r-" + show.rar : ""), show.name), mk("small", "wd-sg", show.grade));
@@ -309,13 +294,6 @@ function achTab() {
         grid.appendChild(d);
     });
     wrap.appendChild(grid);
-    const N = profile.nightParty(), np = mk("section", "wd-sec pnp"); np.id = "profNp";
-    const h = mk("header", "wd-h"); h.append(mk("b", null, "Night Party"), mk("small", null, "your tournaments"));
-    const npt = mk("div", "pnp-top"); npt.append(mk("b", null, String(N.won | 0)), mk("small", null, "Tournaments won"), mk("b", null, String(N.played | 0)), mk("small", null, "Played"));
-    np.append(h, npt);
-    if (!N.hist.length) np.appendChild(mk("p", "anime-hint", "No Night Party yet. Pick NIGHT PARTY in a room's lobby to host one."));
-    N.hist.forEach(x => { const r = mk("div", "pnp-row" + (x.won ? " won" : "")), l = mk("div"); l.append(mk("b", null, (x.won ? "🏆 " : "") + x.name), mk("small", null, "Winner: " + (x.winner || "?") + (x.reward ? " · " + x.reward : ""))); r.append(l, mk("time", null, new Date(x.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }))); np.appendChild(r); });
-    wrap.appendChild(np);
     return wrap;
 }
 
@@ -331,7 +309,7 @@ export async function saveWardrobe() {
         if (!res.ok) { X.toast(res.error || "Couldn't equip that."); return false; }
     }
     const look = publicLook(bank.get()), P = profile.get();
-    if (["sf", "bg", "ts", "uc", "vtn"].some(k => (P[k] || "") !== (look[k] || ""))) profile.update(look);
+    if (["sf", "bg", "ts", "uc"].some(k => (P[k] || "") !== (look[k] || ""))) profile.update(look);
     D = null;
     return true;
 }

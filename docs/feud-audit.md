@@ -126,7 +126,7 @@ Every board now declares its kind, and the game shows it above the question.
 
 **What is accepted:**
 - **Names:** full names, first and last names, and the character's AniList name in its other word order ("Gokuu Son", "Krista Lenz").
-- **Nicknames and titles from `js/feud/aliases.js`,** each one reviewed. Examples: Big Mom, Akainu, Kizaru, Shirohige, Kurohige, Deku, Uravity, Pitou, Barusu, Beako, Kira.
+- **Nicknames and titles from `js/modes/feud/aliases.js`,** each one reviewed. Examples: Big Mom, Akainu, Kizaru, Shirohige, Kurohige, Deku, Uravity, Pitou, Barusu, Beako, Kira.
 - **Romanisations:** folded automatically, so Gojou = Gojo, Kyoujurou = Kyojuro and Douma = Doma.
 - **Spacing:** ignored, so "gumgum pistol" works.
 - **Typos:** one is allowed, two on long answers.
@@ -155,7 +155,7 @@ Every board now declares its kind, and the game shows it above the question.
 
 - **Gameplay is unchanged:** face-offs, play or pass, strikes, steals, scoring, duels and voting.
 - **Rotation is unchanged:** cooldowns, per-room shared history and question ids. Existing histories still apply, because every existing question kept its id.
-- **Anime Sketch is unaffected:** it has its own word library (`js/sketch/words.js`) and doesn't read Feud boards, so Feud's changes don't change Sketch's words.
+- **Anime Sketch is unaffected:** it has its own word library (`js/modes/sketch/words.js`) and doesn't read Feud boards, so Feud's changes don't change Sketch's words.
 
 ## Limits (what this audit does not claim)
 

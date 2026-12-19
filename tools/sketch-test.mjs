@@ -1,9 +1,9 @@
 // Anime Sketch rules + word library tests: node tools/sketch-test.mjs
 import { SK, norm, maskOf, letters, hintMax, pickHint, hintAt, spans, buildWords, poolFor, pickOptions, newMatch, act, eligible, allGot, hasGot, gotList,
     hintDue, standings, ptsFor, fp, prints, claim, near, wordPrints, del1, CATS, TYPO_MIN, parseEntry,
-    CT, isContest, rateMsFor, contestWord, seeded, ents, isDone, ratedBy, toRate, ratedAll, allDone, allRated, tally, newContest, curOf, shownSoFar, curRated } from "../js/sketch/engine.js";
-import { LIBRARY } from "../js/sketch/words.js";
-import { CHARS } from "../js/draft/data.js";
+    CT, isContest, rateMsFor, contestWord, seeded, ents, isDone, ratedBy, toRate, ratedAll, allDone, allRated, tally, newContest, curOf, shownSoFar, curRated } from "../js/modes/sketch/engine.js";
+import { LIBRARY } from "../js/modes/sketch/words.js";
+import { CHARS } from "../js/modes/draft/data.js";
 
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log("  ✘", m); } };

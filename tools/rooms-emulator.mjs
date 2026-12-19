@@ -67,10 +67,14 @@ await deny("B", "PUT", "/presence/p1", false);
 await deny("B", "PUT", "/pk/p1", { x: "fake" });
 await deny("A", "PUT", "/private/A", { secret: "pick" });
 await deny("B", "PUT", "/feud/phase", "play");
-await allow("B", "PUT", "/cvi/test/p2/1", { move: 1 });
-await deny("B", "PUT", "/cvi/test/p1/1", { move: 1 });
-await deny("B", "PUT", "/cve/test/p1", { e: "hi" });
-await allow("A", "DELETE", "/cvi/test");
+for (const id of ["unassigned", "party", "cardvault"]) {
+    await deny("A", "PUT", "/gameType", id);
+    await deny("B", "PUT", "/player2/vote", id);
+    await deny("A", "PUT", "/lastResult", { mode: id });
+}
+await deny("A", "PUT", "/binder/p1", true);
+await deny("B", "PUT", "/cvi/test/p2/1", { move: 1 });
+await deny("A", "PUT", "/npPlan", { rounds: 1 });
 await allow("B", "PUT", "/presence/p2", true);
 await allow("B", "PATCH", "/player2", { name: "Bravo", lr: true });
 await allow("A", "PATCH", "", { status: "playing", feud: { phase: "buzz" } });

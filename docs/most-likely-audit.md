@@ -22,7 +22,7 @@ Scope: every Most Likely board (40 before, 55 after) and every character answer 
 
 ## What changed
 
-- **Character trait data** (`js/feud/packs/traits.js`):
+- **Character trait data** (`js/modes/feud/packs/traits.js`):
   - **Coverage:** 271 characters from all 18 series, each with a one-line note on their canon behaviour.
   - **Scores:** each character is scored 0–9 only on the 22 traits their story clearly shows: loyal, kind, cruel, honest, skilled liar, betrays, hard-working, lazy, mature, reckless, fun, falls in love fast, big eater, brave, ego, calm under pressure, driven by a dream, holds grudges, keeps secrets, good with children, changes over the story, team player.
   - **Missing scores:** a trait not shown either way is left out, so the character isn't on that board. Nothing is filled in to pad the data.

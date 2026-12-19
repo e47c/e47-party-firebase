@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0606">
-<meta name="description" content="Anime Arcade Party 2: four anime party games with friends (Guess Who, Headbanz, Imposter and Anime UNO) in one room.">
+<meta name="description" content="Anime Arcade Party 2 brings eight multiplayer anime games to one room.">
 <title>Anime Arcade Party 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&family=Dela+Gothic+One&family=Pirata+One&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Monoton&family=Press+Start+2P&family=Special+Elite&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="images/aa-mark.svg?v=3">
 <link rel="stylesheet" href="css/base.css?v=13">
-<link rel="stylesheet" href="css/menu.css?v=12">
+<link rel="stylesheet" href="css/menu.css?v=112">
 <link rel="stylesheet" href="css/lobby.css?v=3">
 <link rel="stylesheet" href="css/modes.css?v=12">
 <link rel="stylesheet" href="css/uno.css?v=12">
@@ -20,14 +20,9 @@
 <link rel="stylesheet" href="css/case.css?v=1">
 <link rel="stylesheet" href="css/suspect.css?v=2">
 <link rel="stylesheet" href="css/sketch.css?v=5">
-<link rel="stylesheet" href="css/vault.css?v=7">
-<link rel="stylesheet" href="css/cards.css?v=7">
-<link rel="stylesheet" href="css/packs.css?v=5">
-<link rel="stylesheet" href="css/cardvault.css?v=13">
-<link rel="stylesheet" href="css/party.css?v=2">
-<link rel="stylesheet" href="css/shop.css?v=5">
+<link rel="stylesheet" href="css/credits.css?v=1">
+<link rel="stylesheet" href="css/shop.css?v=6">
 <link rel="stylesheet" href="css/collection.css?v=1">
-<link rel="stylesheet" href="css/tcg.css?v=9">
 </head>
 <body class="anime-theme" data-scene="home">
 
@@ -147,7 +142,7 @@
 <div id="home" class="screen">
 <div class="home-fire" aria-hidden="true"><i></i><i></i></div>
 <header class="home-top">
-<div class="home-top-r"><button class="credit" id="credit" type="button" onclick="vaultChip()" aria-label="Credit: your credits. Opens Daily rewards" aria-haspopup="dialog"><span>CREDIT</span><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal">0</b></button>
+<div class="home-top-r"><button class="credit" id="credit" type="button" onclick="openCredits()" aria-label="Credit: your credits. Opens Daily rewards" aria-haspopup="dialog"><span>CREDIT</span><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal">0</b></button>
 <button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button></div>
 </header>
 <main class="home-main">
@@ -157,13 +152,13 @@
 <span class="aa-word" aria-hidden="true"><b class="aa-anime">ANIME</b> <span class="aa-row"><b class="aa-arcade">ARCADE</b> <i class="aa-party">PARTY<span> 2</span></i></span></span>
 <svg class="aa-two" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-two"/></svg>
 </h1>
-<p class="tagline"><span id="homeCount">Ten</span> anime party games. One room. <b>Insert coin.</b></p>
+<p class="tagline"><span id="homeCount">Eight</span> anime party games. One room. <b>Insert coin.</b></p>
 <button class="shop-tile" type="button" onclick="openShop()" aria-label="Shop frames and backgrounds">
 <span class="st-art" aria-hidden="true"><img src="images/special/onepiece_ultimate.jpg" alt="" decoding="async"><img src="images/special/jojo_ultimate.jpg" alt="" decoding="async"></span>
 <span class="st-awning" aria-hidden="true"></span>
 <span class="st-tag">NOT A GAME · SHOP</span><span class="st-kanji" aria-hidden="true">店</span>
 <span class="st-txt"><b class="st-name">THE SHOP</b><small>8 animated frames · 8 backgrounds</small></span>
-<span class="st-coins"><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal">0</b><small>OPEN ›</small></span>
+<span class="st-coins"><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal">0</b><small>OPEN ›</small></span>
 </button>
 <div class="home-cta">
 <button class="btn xl coin-btn" onclick="insertCoin()"><span class="coin-slot" aria-hidden="true"><i></i></span><span class="cb-txt">Host a party<small>insert coin · create a room</small></span></button>
@@ -174,7 +169,6 @@
 </div>
 <span class="coin-fly" id="coinFly" aria-hidden="true"></span>
 </div>
-<button class="av-homebtn" type="button" onclick="openVault()"><span class="av-hk" aria-hidden="true">札</span><span class="av-ht"><b>ANIME TCG</b><small>packs store · collection · decks · duels</small></span><span class="av-hc">PLAY ›</span></button>
 <ul class="home-facts"><li><b id="factModes">8</b>games</li><li><b>2–8</b>players</li><li><b>1</b>room code</li></ul>
 </section>
 <aside class="pass-wrap" id="profileCard" aria-label="Your Arcade Pass">
@@ -216,7 +210,7 @@
 <div class="lobby-title"><span class="logo-mini" role="img" aria-label="Anime Arcade Party 2"><svg class="aa-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-mark"/></svg><b>ANIME</b> <span class="lm-ap"><em>ARCADE</em> <i>PARTY<span> 2</span></i></span><svg class="aa-two" viewBox="0 0 120 120" aria-hidden="true"><use href="#aa-two"/></svg></span><small aria-hidden="true">PLAYER SELECT</small></div>
 <div class="lobby-top-actions">
 <button class="btn alt sm shop-btn" type="button" onclick="openShop()" aria-label="Shop"><span aria-hidden="true">店</span> Shop</button>
-<button class="vault-chip" type="button" onclick="vaultChip()" aria-label="Your credits (opens Daily rewards)" aria-haspopup="dialog"><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal">0</b></button>
+<button class="credit-chip" type="button" onclick="openCredits()" aria-label="Your credits (opens Daily rewards)" aria-haspopup="dialog"><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal">0</b></button>
 <button class="icon-btn" onclick="openSettings()" aria-label="Settings">⚙</button>
 <button class="btn ghost sm" onclick="leaveRoom()">Leave</button>
 <button class="btn danger sm host-only" onclick="closeRoom()">Close room</button>
@@ -302,13 +296,6 @@
 <div><label class="field-label">Drawing time</label><div class="sizes" id="skTimerBtns"></div></div>
 <div><label class="field-label">Word difficulty</label><div class="sizes" id="skDiffBtns"></div></div></div>
 <p class="anime-hint" id="skHint"></p></div>
-<div id="cardvaultBox" class="field hidden av-lobby">
-<div class="av-lobby-hero"><span class="av-lobby-k" aria-hidden="true">札</span><div><b>ANIME TCG</b><p>Enter to open your own Anime TCG page: Packs Store, Collection, Decks and Duel. Everyone enters on their own and comes back here with ‹ Lobby, room and friends intact. Frames and backgrounds are in the Shop.</p></div>
-<button class="btn alt av-enter" type="button" onclick="cvEnterVault()">Enter Anime TCG</button></div>
-<div class="fd-opts"><div><label class="field-label">Duel pick timer</label><div class="sizes" id="cvTimerBtns"></div></div></div>
-<p class="cv-mydeck" id="cvMyDeck"></p>
-<p class="anime-hint" id="cvHint"></p></div>
-<div id="partyBox" class="field hidden np-lobby"></div>
 </div>
 </section>
 </div>
@@ -317,13 +304,12 @@
 <div class="lobby-foot-btns">
 <button id="readyBtn" class="btn ghost arc-btn" onclick="toggleReady()">I'm ready</button>
 <button id="startButton" class="btn xl arc-btn hidden" onclick="startGame()">START</button>
-<button id="vaultEnterBtn" class="btn xl arc-btn av-enterbtn hidden" onclick="cvEnterVault()">ENTER ANIME TCG</button>
 </div>
 </footer>
 </div>
 
 <!-- =========================================
-     ANIME DRAFT (js/draft/draft.js renders into #drWrap)
+     ANIME DRAFT (js/modes/draft/draft.js renders into #drWrap)
 ========================================= -->
 <div id="draft" class="hidden">
 <div class="dr-bg" aria-hidden="true"><i></i><i></i></div>
@@ -332,7 +318,7 @@
 </div>
 
 <!-- =========================================
-     ANIME FEUD (js/feud/feud.js renders into #fdWrap)
+     ANIME FEUD (js/modes/feud/feud.js renders into #fdWrap)
 ========================================= -->
 <div id="feud" class="hidden fd-studio">
 <div class="fd-bg" aria-hidden="true"><i></i><i></i></div>
@@ -341,7 +327,7 @@
 </div>
 
 <!-- =========================================
-     MOST LIKELY (js/feud/likely.js renders into #mlWrap)
+     MOST LIKELY (js/modes/likely/likely.js renders into #mlWrap)
 ========================================= -->
 <div id="likely" class="hidden fd-clash">
 <div class="game-header"><div class="game-header-inner"><div><div class="turn" id="mlTurnT"></div><div class="status" id="mlStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
@@ -349,45 +335,11 @@
 </div>
 
 <!-- =========================================
-     ANIME SKETCH (js/sketch/sketch.js renders into #skWrap)
+     ANIME SKETCH (js/modes/sketch/sketch.js renders into #skWrap)
 ========================================= -->
 <div id="sketch" class="hidden">
 <div class="game-header"><div class="game-header-inner"><div><div class="turn" id="skTurnT"></div><div class="status" id="skStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
 <div id="skWrap" class="sk-wrap"></div>
-</div>
-
-<!-- =========================================
-     ANIME TCG · CARD DUEL (js/cardvault/cardvault.js renders into #cvWrap)
-========================================= -->
-<!-- =========================================
-     ANIME TCG (lobby mode 9, id cardvault): every player's own page (js/vault/vault.js + tabs.js)
-========================================= -->
-<div id="arcadeVault" class="screen hidden av-page tcg-page">
-<div class="tcg-bg" aria-hidden="true"><i class="tcg-mat"></i><i class="tcg-ring"></i><i class="tcg-dust"></i><i class="tcg-vig"></i></div>
-<header class="tcg-top">
-<button class="tcg-back" id="avBack" type="button" onclick="vaultBack()">‹ Lobby</button>
-<div class="tcg-brand"><small id="avRoom"></small><h1>ANIME <em>TCG</em></h1></div>
-<div class="tcg-wallet" aria-label="Your credits and shards"><span class="tcg-coins" title="credits"><span id="tcgCoinIco"></span><b id="vtBal">0</b></span><span class="tcg-shards" title="Shards"><span id="tcgShardIco"></span><b id="vtShards">0</b></span></div>
-<button class="tcg-pass" id="tcgPass" type="button" onclick="openProfile()" aria-label="Your Arcade Pass: edit your player card"></button>
-<button class="tcg-rw" type="button" onclick="vaultRewards()" aria-label="Daily rewards and missions"><span id="tcgRwIco"></span><span class="tcg-rwt">Daily</span><i class="av-dot hidden" id="avRwDot"></i></button>
-</header>
-<div class="av-ctx tcg-ctx" id="avCtx"></div>
-<nav class="tcg-tabs" id="vtTabs" role="tablist" aria-label="Anime TCG sections"></nav>
-<main id="vtBody" class="tcg-body"></main>
-</div>
-
-<!-- =========================================
-     NIGHT PARTY (mode 10): the tournament screen between stages (js/party/party.js renders into #npWrap)
-========================================= -->
-<div id="party" class="screen hidden np-page">
-<div class="np-bg" aria-hidden="true"><i></i></div>
-<div id="npWrap" class="np-wrap"></div>
-</div>
-<button id="npHud" class="np-hud hidden" type="button" onclick="npChart()" aria-label="Night Party standings"></button>
-
-<div id="cardvault" class="hidden">
-<div class="game-header"><div class="game-header-inner"><div><div class="turn" id="cvTurnT"></div><div class="status" id="cvStatus"></div></div><button class="pop ghost menu-btn" onclick="openPause()" aria-label="Menu">☰</button></div></div>
-<div id="cvWrap" class="cv-wrap"></div>
 </div>
 
 <!-- =========================================
@@ -576,36 +528,20 @@
 <header class="shop-top">
 <button class="btn ghost sm" id="shopBack" type="button" onclick="shopBack()">‹ Menu</button>
 <div class="shop-sign"><small>ARCADE PASS</small><h1 id="shopTitle">THE <em>SHOP</em></h1></div>
-<div class="av-credits shop-credits" aria-label="Your credits"><small>CREDITS</small><span><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal" id="shopBal">0</b></span></div>
-<button class="av-rw" type="button" onclick="vaultRewards()" aria-label="Daily rewards and missions"><span aria-hidden="true">★</span>Daily</button>
+<div class="av-credits shop-credits" aria-label="Your credits"><small>CREDITS</small><span><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal" id="shopBal">0</b></span></div>
+<button class="av-rw" type="button" onclick="openRewards()" aria-label="Daily rewards and missions"><span aria-hidden="true">★</span>Daily</button>
 </header>
 <nav class="shop-tabs" id="shopTabs" role="tablist" aria-label="Shop sections"></nav>
 <main id="shopBody" class="shop-body av-body"></main>
 </div>
 </div>
-<div id="npChart" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="npChartTitle">
-<div class="sheet wide-sheet np-sheet">
-<button class="sheet-x" onclick="closeOverlay('npChart')" aria-label="Close">✕</button>
-<div class="sheet-kicker">NIGHT PARTY</div>
-<h2 id="npChartTitle">Live standings</h2>
-<div id="npChartBody"></div>
-</div>
-</div>
-<div id="npSetup" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="npSetupTitle">
-<div class="sheet wide-sheet np-sheet np-setup-sheet">
-<button class="sheet-x" onclick="closeOverlay('npSetup')" aria-label="Close">✕</button>
-<div class="sheet-kicker">NIGHT PARTY</div>
-<h2 id="npSetupTitle">Set up the night</h2>
-<div id="npSetupBody" class="np-setup"></div>
-</div>
-</div>
-<div id="vaultRw" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="vaultRwTitle">
-<div class="sheet wide-sheet vault-sheet">
-<button class="sheet-x" onclick="closeOverlay('vaultRw')" aria-label="Close">✕</button>
+<div id="rewards" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rewardsTitle">
+<div class="sheet wide-sheet credit-sheet">
+<button class="sheet-x" onclick="closeOverlay('rewards')" aria-label="Close">✕</button>
 <div class="sheet-kicker">CREDITS</div>
-<h2 id="vaultRwTitle">Daily rewards</h2>
-<div class="rw-bal" aria-live="polite"><small>YOUR BALANCE</small><span><i class="coin-ico" aria-hidden="true"></i><b class="vault-bal" id="rwBal">0</b></span><em>credits · shared by the Shop and Anime TCG</em></div>
-<div id="vaultRwBody" class="vt-body"></div>
+<h2 id="rewardsTitle">Daily rewards</h2>
+<div class="rw-bal" aria-live="polite"><small>YOUR BALANCE</small><span><i class="coin-ico" aria-hidden="true"></i><b class="credit-bal" id="rwBal">0</b></span><em>credits · available in the Shop</em></div>
+<div id="rewardsBody" class="credit-body"></div>
 </div>
 </div>
 
@@ -615,7 +551,7 @@
 <div class="sheet-kicker">CREDITS</div>
 <h2 id="dailyTitle">Daily bonus</h2>
 <div id="dailyBody"></div>
-<div class="sheet-foot dl-foot"><button id="dailyClaim" class="btn alt" onclick="vaultClaimDaily()">Claim</button><button class="btn ghost" onclick="closeOverlay('daily')">Later</button></div>
+<div class="sheet-foot dl-foot"><button id="dailyClaim" class="btn alt" onclick="claimDailyCredits()">Claim</button><button class="btn ghost" onclick="closeOverlay('daily')">Later</button></div>
 </div>
 </div>
 
@@ -635,26 +571,8 @@
 <button id="muteBtn" class="dock-btn" onclick="toggleMute()" aria-label="Toggle sound">🔊</button>
 </div>
 <div id="toast" role="status"></div>
-
-<script type="importmap">{
-  "imports": {
-    "./js/fx.js": "./js/fx.js?v=2",
-    "./js/profile.js?v=20": "./js/profile.js?v=21",
-    "./js/wardrobe.js?v=16": "./js/wardrobe.js?v=17",
-    "./js/party/party.js?v=14": "./js/party/party.js?v=15",
-    "./js/vault/shop.js?v=19": "./js/vault/shop.js?v=20",
-    "./js/vault/store.js?v=21": "./js/vault/store.js?v=22",
-    "./js/vault/result.js?v=6": "./js/vault/result.js?v=7",
-    "./js/vault/economy.js?v=20": "./js/vault/economy.js?v=21",
-    "./js/vault/vault.js?v=24": "./js/vault/vault.js?v=25",
-    "./js/vault/shoppage.js?v=16": "./js/vault/shoppage.js?v=17",
-    "./js/vault/tab-duel.js?v=7": "./js/vault/tab-duel.js?v=8",
-    "./js/vault/tab-packs.js?v=9": "./js/vault/tab-packs.js?v=10",
-    "./js/cardvault/cardvault.js?v=22": "./js/cardvault/cardvault.js?v=23",
-    "./js/vault/config.js?v=21": "./js/vault/config.js?v=22"
-  }
-}</script>
-<script type="module" src="js/game.js?v=76"></script>
+<script type="importmap">{"imports":{"./js/fx.js":"./js/fx.js?v=2","./js/profile.js?v=20":"./js/profile.js?v=22","./js/audio.js?v=4":"./js/audio.js?v=14"}}</script>
+<script type="module" src="js/game.js?v=77"></script>
 <script>
 /* Inject logos into series tiles (lobby + rematch poll). Missing files keep the text name. */
 (function(){

@@ -1,16 +1,14 @@
 // Only talks to loopback emulators. node tools/wallet-rules-test.mjs
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { newWallet } from "../js/vault/wallet.js";
-import { SKIN_ITEMS } from "../js/vault/shop.js";
-import { PACKS } from "../js/vault/config.js";
-import { resultToDb } from "../js/vault/result.js";
+import { newWallet } from "../js/shop/wallet.js";
+import { SKIN_ITEMS } from "../js/shop/shop.js";
+import { resultToDb } from "../js/modes/result.js";
 
 const file = name => JSON.parse(readFileSync(new URL("../" + name, import.meta.url)));
 const config = file("store-config.json");
 assert.deepEqual(config.items, Object.fromEntries(SKIN_ITEMS.map(i => [i.id, i.price])));
 assert.equal(SKIN_ITEMS.length, 16);
-for (const kind of ["normal", "premium"]) assert.equal(config.packs[kind], PACKS[kind].price);
 const auth = async () => {
     const response = await fetch("http://127.0.0.1:19099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-arcade",
         { method: "POST", headers: {"Content-Type": "application/json"}, body: '{"returnSecureToken":true}' });
@@ -87,7 +85,7 @@ const stamp=Date.now()-65000;
 const result=resultToDb({v:1, mode:"feud", key:"feud:"+stamp, startedAt:stamp, endedAt:Date.now(),
     players:[{uid:a.localId,slot:1},{uid:b.localId,slot:2}],placements:[{slot:1,place:1},{slot:2,place:2}]});
 const room="rooms/"+code;
-const tx={...daily,action:"game",receipt:"game",room:code,seat:"1",other:"2",index:"0",opponent:"1",source:"lastResult",gamesDay:day,games:1,
+const tx={...daily,action:"game",receipt:"game",room:code,seat:"1",other:"2",index:"0",opponent:"1",gamesDay:day,games:1,
     credits:90,gameAt:{".sv":"timestamp"},match:stamp};
 await put(tx,false);
 await request(owner,"PUT",room,{createdAt:stamp, host:1, status:"waiting", gameType:"feud",player1:{uid:a.localId,name:"Host"},player2:{uid:b.localId,name:"Guest"},lastResult:result});
@@ -107,7 +105,7 @@ await put({...tx,credits:91},false);
 await put({...tx,index:"1"},false);
 await put({...tx,games:2},false);
 await put({...tx,other:"1"},false);
-await put({...tx,source:"arbitrary"},false);
+await put({...tx,extra:"arbitrary"},false);
 const g=await put(tx);
 await put({...tx,receipt:"replay",games:2,credits:160},false);
 await request(owner,"PUT",path+"/games",20);
@@ -115,22 +113,14 @@ await request(owner,"PUT",path+"/gameAt",Date.now()-50000);
 await request(owner,"PUT",room+"/lastResult/startedAt",stamp+1);
 await put({...tx,receipt:"limit",games:21,match:stamp+1,credits:150},false);
 await request(owner,"PUT",path,g);
-const second={...tx,receipt:"game2",source:"cvb/test-duel/res",games:2,credits:130,match:stamp+1};
-await request(owner,"PUT",room+"/cvb/test-duel/res",{...result,mode:"cardvault",startedAt:stamp+1,players:[{...result.players[0],reward:30},result.players[1]]});
+const second={...tx,receipt:"game2",games:2,credits:160,match:stamp+1};
 await put(second,false);
 await request(owner,"PUT",path+"/gameAt",Date.now()-50000);
-await put({...second,credits:120},false);
-const duel=await put(second);
-const party={...duel,action:"nightparty",partyAt:{".sv":"timestamp"},party:stamp,credits:250,receipt:"np"};
-await put(party,false);
-await request(owner,"PUT",room+"/np",{phase:"winner",roster:{[a.localId]:true,[b.localId]:true},started:stamp,ended:Date.now(),winner:a.localId,played:{[a.localId]:2}});
-await put({...party,credits:260},false);
-const won=await put(party);
-const pack={...won,action:"pack",item:"normal",receipt:"pack1",credits:100};
-await put({...pack,credits:101},false);
-await put({...pack,item:"premium"},false);
-await put(pack);
-await put({...pack,credits:250,receipt:"refund"},false);
+await put({...second,credits:150},false);
+await put(second);
+await put({...second,receipt:"invalid",credits:500,action:"unavailable"},false);
+await request(a,"PATCH",room,{gameType:"unavailable"},false);
+await request(a,"PATCH",room+"/player1",{vote:"unavailable"},false);
 await request(a,"DELETE","rewardSeats/"+a.localId);
 await request(b,"DELETE","rewardSeats/"+b.localId);
 await request(owner,"DELETE",room);

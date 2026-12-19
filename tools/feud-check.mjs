@@ -1,9 +1,9 @@
 // Anime Feud library check: node tools/feud-check.mjs   (exit code 1 on any error)
-// Validates every pack in js/feud/packs/ and prints what each series / mix can play.
-import { buildLibrary, eligible, poolInfo, norm, stem, boardFor, pairsFor, FEUD_RULES } from "../js/feud/engine.js";
-import { PACKS } from "../js/feud/packs/index.js";
-import { CHARS } from "../js/draft/data.js";
-import { TRAITS, TRAIT_INFO, ANCHORS, parseTraits } from "../js/feud/packs/traits.js";
+// Validates every pack in js/modes/feud/packs/ and prints what each series / mix can play.
+import { buildLibrary, eligible, poolInfo, norm, stem, boardFor, pairsFor, FEUD_RULES } from "../js/modes/feud/engine.js";
+import { PACKS } from "../js/modes/feud/packs/index.js";
+import { CHARS } from "../js/modes/draft/data.js";
+import { TRAITS, TRAIT_INFO, ANCHORS, parseTraits } from "../js/modes/feud/packs/traits.js";
 
 const lib = buildLibrary(PACKS);
 const errors = lib.issues.filter(i => i.level === "error").map(i => `${i.pack}/${i.board || "-"}: ${i.msg}`);

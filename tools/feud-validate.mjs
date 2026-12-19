@@ -1,7 +1,7 @@
 // Anime Feud answer validation: legitimate spellings must be accepted, wrong or vague ones must not.
 // Run: node tools/feud-validate.mjs   (exit code 1 on any failure)
-import { buildLibrary, boardFor, matchText, fairAnswer } from "../js/feud/engine.js";
-import { PACKS } from "../js/feud/packs/index.js";
+import { buildLibrary, boardFor, matchText, fairAnswer } from "../js/modes/feud/engine.js";
+import { PACKS } from "../js/modes/feud/packs/index.js";
 
 const lib = buildLibrary(PACKS);
 let ok = 0, bad = 0;

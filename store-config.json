@@ -16,9 +16,5 @@
     "bg_fxwater": 650,
     "sf_fxflame": 750,
     "bg_fxflame": 900
-  },
-  "packs": {
-    "normal": 150,
-    "premium": 400
   }
 }

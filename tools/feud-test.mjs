@@ -1,7 +1,7 @@
 // Anime Feud rules + rotation tests: node tools/feud-test.mjs
 import { buildLibrary, eligible, boardFor, qText, matchText, matchChar, pickQuestion, remember, trimHist, digest, scoreCandidate, balanceTeams,
-    newMatch, act, actorOf, advance, needsQuestion, stateBoard, startTeam, poolInfo, faceOffOf, teamPick, pairsFor, pickPair, duelPoints, guessTeam, leaders, seatsOf, kindLabel, FEUD_RULES as R } from "../js/feud/engine.js";
-import { PACKS } from "../js/feud/packs/index.js";
+    newMatch, act, actorOf, advance, needsQuestion, stateBoard, startTeam, poolInfo, faceOffOf, teamPick, pairsFor, pickPair, duelPoints, guessTeam, leaders, seatsOf, kindLabel, FEUD_RULES as R } from "../js/modes/feud/engine.js";
+import { PACKS } from "../js/modes/feud/packs/index.js";
 
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log("  ✘", m); } };
@@ -234,7 +234,7 @@ t(duelPoints(1) === 30 && duelPoints(4) === 20 && duelPoints(6) === 10, "closer 
 const pp = pickPair(lib, eL.find(c => c.g === "x-smartest"), scOP, rnd);
 t(pp && pp.a !== pp.b && (pp.w === "a" ? byId[pp.a].p > byId[pp.b].p : byId[pp.b].p > byId[pp.a].p), "pickPair: two characters, the right winner, random sides");
 t(eligible(lib, "likely", ["no-such-series"]).length === 0 && eligible(lib, "likely", ["gachiakuta"]).length >= 20, "a series with no boards has no duels; Gachiakuta has rating and personality duels");
-{   // personality duels from the trait scores (js/feud/packs/traits.js)
+{   // personality duels from the trait scores (js/modes/feud/packs/traits.js)
     const K = lib.boards["x-kindest"], byK = new Map(K.ans.map(a => [a.c, a]));
     t(K.kind === "traits" && K.trait.key === "K" && kindLabel(K).includes("trait"), "personality boards are trait boards, labelled as editors' trait scores");
     const kp = pairsFor(K, ["demonslayer"]);

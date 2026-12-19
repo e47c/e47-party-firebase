@@ -1,5 +1,5 @@
 // One shared vector library per document. All artwork and IDs are local constants.
-import { SKIN_TIERS, tierInfo } from "./vault/shop.js?v=19";
+import { SKIN_TIERS, tierInfo } from "./shop/shop.js";
 
 const svgNS = "http://www.w3.org/2000/svg";
 const range = (n, fn) => Array.from({ length: n }, (_,i) => fn(i)).join("");

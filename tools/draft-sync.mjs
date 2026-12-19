@@ -3,7 +3,7 @@
 // Run: node tools/draft-sync.mjs   (also runs weekly from .github/workflows/draft-sync.yml)
 // Live matches never call AniList: each match freezes the rarity of every drawn character in its state.
 import fs from "fs";
-import { CHARS } from "../js/draft/data.js";
+import { CHARS } from "../js/modes/draft/data.js";
 
 const OUT = new URL("../data/draft-pop.json", import.meta.url);
 const IMG = "https://s4.anilist.co/file/anilistcdn/character/large/";

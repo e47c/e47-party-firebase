@@ -18,23 +18,18 @@ import {
     signInAnonymously
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
-import { audio } from "./audio.js?v=4";
+import { audio } from "./audio.js?v=14";
 import { ambient, titleCard, shake, ring, burstText, countUp, flyClone, motionOK, setReduced, isReduced } from "./fx.js";
-import { profile, avatarEl, seatCard, passCard, styleName, styleTitle, initGallery, setProfileHooks, renderProfileCard } from "./profile.js?v=20";
-import * as WARD from "./wardrobe.js?v=16";
-import * as SLOT from "./cardslot.js?v=11";
+import { profile, avatarEl, seatCard, passCard, styleName, styleTitle, initGallery, setProfileHooks, renderProfileCard } from "./profile.js?v=22";
+import * as WARD from "./wardrobe.js?v=18";
+import * as SLOT from "./cardslot.js?v=12";
 import { showResults, closeResults } from "./results.js?v=17";
-import * as DRAFT from "./draft/draft.js?v=9";
-import * as FEUD from "./feud/feud.js?v=9";
-import { srvNow } from "./feud/common.js?v=4";
-import * as LIKELY from "./feud/likely.js?v=4";
-import * as SKETCH from "./sketch/sketch.js?v=9";
-import * as VAULT from "./vault/vault.js?v=24";
-import * as SHOP from "./vault/shoppage.js?v=16";
-import * as CV from "./cardvault/cardvault.js?v=22";
-import * as NP from "./party/party.js?v=14";
-import { resultOf, resultToDb, resultFromDb } from "./vault/result.js?v=6";
-import { stageMeta, normalizeSettings, teamPatch } from "./party/stages.js?v=16";
+import { srvNow } from "./modes/feud/common.js?v=4";
+import * as CREDITS from "./shop/credits.js";
+import * as SHOP from "./shop/shoppage.js";
+import { MODES, MODE_OF_KEY, modes, buildTiles, mountModes } from "./modes/registry.js";
+import { resultOf, resultToDb, resultFromDb } from "./modes/result.js";
+let modeContext;
 import { initCine, cineHook, cineHas } from "./cine/engine.js?v=15";
 import { hand as cineHand } from "./cine/hands.js?v=11";
 import * as CK from "./cine/kit.js?v=11";
@@ -108,7 +103,7 @@ try {
         "Firebase UID:",
         user.uid
     );
-    await VAULT.bank.connect({ db, uid: user.uid, ref, get, onValue, runTransaction, serverTimestamp })
+    await CREDITS.bank.connect({ db, uid: user.uid, ref, get, onValue, runTransaction, serverTimestamp })
         .catch(e => console.error("Credits unavailable", e));
 
 }
@@ -766,16 +761,10 @@ document.addEventListener("pointerdown", () => {
    im = interrogation tension · uno = arena battle drums. Starts after the first tap (autoplay rules). */
 function musicWanted(d) {
     if (gwSpectating(d)) return d.status === "finished" ? "lobby" : "gw";
-    if (d && d.gameType === "cardvault" && (!d.status || d.status === "waiting")) { const b = CV.duelWanted(d), bn = b && (d.cvb || {})[b]; return bn && bn.st === "live" ? "clash" : "lobby"; }
     if (!d || !d.status || d.status === "waiting" || !inMatch(d)) return "lobby";
-    if (d.gameType === "imposter") return "im";
-    if (d.gameType === "headbanz") return "case";
-    if (d.gameType === "uno") return d.uno && d.uno.phase === "over" ? "lobby" : "uno";
-    if (d.gameType === "draft") return d.draft && d.draft.phase === "over" ? "lobby" : "hb";
-    if (d.gameType === "feud") return d.feud && d.feud.phase === "over" ? "lobby" : "show";
-    if (d.gameType === "likely") return d.likely && d.likely.phase === "over" ? "lobby" : "clash";
-    if (d.gameType === "sketch") return d.sketch && d.sketch.phase === "over" ? "lobby" : "sketch";
-    return d.status === "finished" ? "lobby" : "gw";
+    const mode = MODES[d.gameType];
+    if (!mode || d.status === "finished" || d[mode.id]?.phase === "over") return "lobby";
+    return mode.music || "lobby";
 }
 function musicSync(d) { audio.music.play(musicWanted(d)); }
 window.toggleMusic = function () { audio.set({ musicOn: !audio.settings.musicOn }); sfx("toggle"); };
@@ -973,7 +962,7 @@ function updatePresenceBanner(data) {
     const seats = inMatch(data) && data.status !== "waiting" ? matchSeats(data) : [];
     const gone = seats.filter(i => data["player" + i] && !data["player" + i].left && i !== me && pres["p" + i] === false);
     const key = gone.join(",");
-    const multi = data.gameType === "headbanz" || data.gameType === "imposter" || data.gameType === "uno" || data.gameType === "sketch" || data.gameType === "cardvault";
+    const multi = data.gameType === "headbanz" || data.gameType === "imposter" || data.gameType === "uno" || data.gameType === "sketch";
     const names = gone.map(i => data["player" + i].name).join(", ");
     $("oppBannerText").textContent = multi
         ? names + (gone.length > 1 ? " lost connection" : " lost connection") + ". The round keeps going; they can rejoin with the same link."
@@ -998,16 +987,16 @@ let rematchSize = 24;
    HELPERS
 ========================================= */
 
-const SCENE_OF = { home: "home", lobby: "lobby", secret: "gw", game: "gw", gwSpec: "gw", result: "gw", hb: "case", im: "im", uno: "uno", draft: "hb", feud: "hb", likely: "uno", sketch: "sketch", cardvault: "uno", arcadeVault: "lobby", party: "lobby" };
+const SCENE_OF = { home: "home", lobby: "lobby", secret: "gw", game: "gw", gwSpec: "gw", result: "gw", hb: "case", im: "im", uno: "uno", draft: "hb", feud: "hb", likely: "uno", sketch: "sketch" };
 let currentScreen = "home";
 function showOnly(id) {
-    document.querySelectorAll("#home,#lobby,#secret,#game,#gwSpec,#hb,#im,#uno,#draft,#feud,#likely,#sketch,#cardvault,#arcadeVault,#party,#result").forEach(el => el.classList.add("hidden"));
+    document.querySelectorAll("#home,#lobby,#secret,#game,#gwSpec,#hb,#im,#uno,#draft,#feud,#likely,#sketch,#result,[data-mode-screen]").forEach(el => el.classList.add("hidden"));
     const element = document.getElementById(id);
     element.classList.remove("hidden");
     if (currentScreen !== id) {
         if (motionOK() && /^(home|lobby)$/.test(id) && /^(home|lobby)$/.test(currentScreen)) { const w = document.createElement("div"); w.className = "crt-wipe"; document.body.appendChild(w); setTimeout(() => w.remove(), 600); }
         currentScreen = id;
-        const scene = SCENE_OF[id] || "lobby";
+        const scene = SCENE_OF[id] || MODES[id]?.effect || "lobby";
         document.body.dataset.scene = scene;
         ambient.set(scene, scene === "uno" ? undefined : null);
         if (motionOK() && element.animate) element.animate([{ opacity: 0, transform: "translateY(14px) scale(.995)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.9,.3,1)" });
@@ -1182,37 +1171,18 @@ const HB_Q = "query($id:Int,$search:String,$page:Int){Media(id:$id,search:$searc
 /* Lobby settings panel: shows the room's mode. Only the series tiles allowed by that mode are visible. */
 function applyModeUI(t) {
     homeMode = t;
-    const multi = t === "hb" || t === "im";
-    document.body.classList.toggle("hb-mode", multi || t === "uno" || t === "dr" || t === "fd" || t === "ml" || t === "sk" || t === "cv" || t === "np");
+    const active = MODES[MODE_OF_KEY[t]];
+    document.body.classList.toggle("hb-mode", t !== "gw");
     document.body.classList.toggle("uno-mode", t === "uno");
-    $("sizeField").classList.toggle("hidden", t !== "gw");
-    $("diffField").classList.toggle("hidden", !multi);
-    $("hbRoundsBox").classList.toggle("hidden", t !== "hb");
-    $("imBox").classList.toggle("hidden", t !== "im");
-    $("unoBox").classList.toggle("hidden", t !== "uno");
-    $("draftBox").classList.toggle("hidden", t !== "dr");
-    $("feudBox").classList.toggle("hidden", t !== "fd");
-    $("likelyBox").classList.toggle("hidden", t !== "ml");
-    $("sketchBox").classList.toggle("hidden", t !== "sk");
-    $("cardvaultBox").classList.toggle("hidden", t !== "cv");
-    $("partyBox").classList.toggle("hidden", t !== "np");
-    $("animePoll").classList.toggle("hidden", t === "cv" || t === "np");      // Anime TCG duels use decks, Night Party stages pick their own series      // Anime TCG duels use decks, not series
-    const picked = document.querySelectorAll("#animePoll input:checked").length, chaos = unoDeckType(currentRoomData) === "chaos";
-    $("modeHint").textContent = {
-        gw: "Classic board: characters are drawn from every series you tick.",
-        hb: "Characters are drawn at random from every series you tick.",
-        im: "The secret character comes from one of the series you tick.",
-        uno: chaos ? "Chaos deck: pick 4 to 8 series (" + picked + "/8). Each one becomes a colour: red, green, yellow, dark blue, then pink, orange, purple, light blue."
-                   : "Classic deck: pick exactly 4 series (" + picked + "/4). They become red, green, yellow and dark blue.",
-        dr: currentRoomData ? DRAFT.draftHint(currentRoomData) : "",
-        fd: currentRoomData ? FEUD.feudHint(currentRoomData) : "",
-        ml: currentRoomData ? LIKELY.likelyHint(currentRoomData) : "",
-        sk: currentRoomData ? SKETCH.sketchHint(currentRoomData) : "",
-        cv: currentRoomData ? CV.cvHint(currentRoomData) : "",
-        np: "Every stage picks its own series in the Night Party setup."
-    }[t] || "";
+    $("diffField").classList.toggle("hidden", !active?.settings.includes("difficulty"));
+    for (const mode of modes) {
+        if (mode.settingsBox) $(mode.settingsBox)?.classList.toggle("hidden", t !== mode.key);
+    }
+    $("animePoll").classList.toggle("hidden", active?.series === false);
+    const picked = document.querySelectorAll("#animePoll input:checked").length;
+    $("modeHint").textContent = active?.hint?.(currentRoomData, modeContext, picked) || "";
 }
-window.setGameType = function (t) { pickMode(MODE_OF_KEY[t] || "classic"); };
+window.setGameType = key => { if (MODE_OF_KEY[key]) pickMode(MODE_OF_KEY[key]); };
 
 window.setDiff = function (d) {
     homeDiff = d;
@@ -3270,52 +3240,14 @@ function unoSightStrip(u, me, show) {
    ===================================================================== */
 const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8];          // the squad: up to 8 players per room
 const ROOM_MAX = SLOTS.length;
-const MODE_OF_KEY = { gw: "classic", hb: "headbanz", im: "imposter", uno: "uno", dr: "draft", fd: "feud", ml: "likely", sk: "sketch", cv: "cardvault", np: "party" };
-const MODES = {
-    classic:  { key: "gw",  name: "Guess Who", tag: "CASE FILE", kanji: "探", min: 2, max: 8, seats: "1v1 · rest spectate", short: "1v1", color: "#f0c869", sub: "Hide. Ask. Accuse.", blurb: "1v1 deduction duel. Hide a character, ask yes/no questions, accuse first.",
-        art: ["images/anime/naruto/na2.jpg", "images/special/onepiece_ultimate.jpg", "images/anime/bleach/bc6.jpg"] },
-    headbanz: { key: "hb",  name: "Headbanz", tag: "INVESTIGATION", kanji: "証", min: 2, max: 8, color: "#e0a64a", sub: "Read the room. Read yourself.", blurb: "Everyone sees your character but you. Ask, deduce, name yourself first.",
-        art: ["images/anime/dragonball/db7.jpg", "images/anime/jjk/jk12.jpg", "images/special/demonslayer_ultimate.jpg"] },
-    imposter: { key: "im",  name: "Imposter", tag: "SUSPICION", kanji: "偽", min: 3, max: 8, color: "#ff2a44", sub: "Someone here is lying.", blurb: "All but one know the character. Give clues, vote, unmask the fake.",
-        art: ["images/anime/naruto/na23.jpg", "images/anime/jjk/jk6.jpg", "images/anime/demonslayer/ds15.jpg"] },
-    uno:      { key: "uno", name: "Anime UNO", tag: "ARENA CLASH", kanji: "札", min: 2, max: 8, color: "#d9a441", sub: "Every anime a colour. No mercy.", blurb: "Classic: 4 anime, 4 colours. Chaos: up to 8. Stack +2s, special moves.",
-        art: ["images/character73.jpg", "images/special/jojo_ultimate.jpg", "images/anime/naruto/na9.jpg"] },
-    draft:    { key: "dr",  name: "Anime Draft", tag: "TEAM BUILDER", kanji: "選", min: 2, max: 8, color: "#fbf6ee", sub: "Six roles. One dream team.", blurb: "Draft or bid for random characters and fill six roles. Build: the roles clash one by one. Auction: role scores + rarity.",
-        art: ["images/character36.jpg", "images/anime/jjk/jk19.jpg", "images/anime/aot/aot1.jpg"] },
-    feud:     { key: "fd",  name: "Anime Feud", tag: "GAME SHOW", kanji: "闘", min: 2, max: 8, seats: "Team vs Team", short: "Teams", color: "#4aa8ff", sub: "Top answers. Three strikes. Steal it.", blurb: "Buzz in, play or pass, uncover the hidden board of top answers. Team vs Team.",
-        art: ["images/anime/demonslayer/ds17.jpg", "images/anime/jjk/jk22.jpg", "images/anime/dragonball/db4.jpg"] },
-    likely:   { key: "ml",  name: "Most Likely", tag: "HOT TAKES", kanji: "論", min: 2, max: 8, seats: "teams or FFA", short: "Teams / FFA", color: "#ff6a2a", sub: "Two picks. One argument.", blurb: "Two close characters, one question: who is MORE likely? Team vs Team or Free For All.",
-        art: ["images/anime/dragonball/db10.jpg", "images/anime/aot/aot6.jpg", "images/anime/dragonball/db12.jpg"] },
-    sketch:   { key: "sk",  name: "Anime Sketch", tag: "DRAW & GUESS", kanji: "描", min: 2, max: 8, seats: "everyone draws in turn", short: "FFA", color: "#38d39f", sub: "Draw it. Guess it. Fast.", blurb: "Take turns drawing while everyone races to guess, or all draw one word and rate each other.",
-        art: ["images/anime/naruto/na7.jpg", "images/anime/bleach/bc5.jpg", "images/anime/jjk/jk9.jpg"] },
-    cardvault: { key: "cv", name: "Anime TCG", tag: "CARD DUELS", kanji: "札", min: 1, max: 8, seats: "everyone, own deck", short: "Own pace", color: "#b38bff", sub: "Collect. Build. Duel.", blurb: "Open booster packs, fill your binder, build a 20-card deck and duel anyone in the room, 1v1 or free-for-all.",
-        art: ["images/anime/jjk/jk12.jpg", "images/anime/dragonball/db7.jpg", "images/anime/naruto/na23.jpg"] },
-    party:    { key: "np", name: "Night Party", tag: "TOURNAMENT", kanji: "宴", min: 2, max: 8, seats: "a tournament of the modes", short: "Tournament", color: "#ff9f43", sub: "Many games. One champion.", blurb: "Chain the other modes into a tournament: placements score points on a live race track, the winner takes the reward.",
-        art: ["images/special/onepiece_ultimate.jpg", "images/anime/naruto/na9.jpg", "images/anime/jjk/jk19.jpg"] }
-};
-/* the mode art shows only each series' main protagonists and main villains */
-const RULES = {
-    classic: ["Two players duel 1v1 (with more people in the room, the host picks the duelists and everyone else spectates). Both secretly pick a character from the same board.", "On your turn, ask one yes/no question out loud, then flip down every character it rules out.", "Press END TURN when you are done. Think you know it? Press ACCUSE and tap their character.", "A right accusation wins. A wrong one hands the win to your opponent."],
-    headbanz: ["Everyone gets a character card that all the others can see, except you.", "Take turns asking yes/no questions about your own card; the others answer.", "Guess your character whenever you like. Three wrong guesses and you sit out the round.", "2 to 8 players, everyone at once. Points per round follow the guessing order: with N players the 1st right guess scores N, the next N-1 and so on (8 players: 8, 7, 6 ... 1). Giving up or three strikes scores 0."],
-    imposter: ["Everyone sees the same secret character, except one imposter.", "Two clue rounds: on your call, say one clue out loud. Never say the name.", "Then vote. Catch the imposter and the crew scores; if they slip away, they score big.", "A caught imposter can still steal points by naming the character."],
-    uno: ["Classic deck: pick exactly 4 anime (red, green, yellow, dark blue). Chaos deck: pick 4 to 8 (adds pink, orange, purple, light blue). Match the colour, or the attribute or action of the top card.", "Skip, Reverse, Wild and Wild +4 work like classic UNO. Draw-2s stack: answer a +2 with a +2 to pass on +4, +6, +8... or take the whole stack.", "Specials: Freeze (next player loses 2 turns), Swap Hands, Ultimate (+5) and Future Sight (see the next player's hand, then play one more card). The host picks whether a played special is gone for good or goes back into the draw pile.", "No UNO call: down to one card, just keep playing. Empty your hand to take the next place; the round goes on until every place is decided."],
-    draft: ["Tick the series for the character pool. One series uses its own six roles (Haki, Domain Expansion, Nen...); two or more use the six Mixed roles. The Classic roles switch (Captain, Vice Captain, Tank, Duelist, Healer, Support) replaces either.", "Build: two sides, 1v1 up to 4v4, named after their players. Both sides pick at the same time: you see your pull and your opponent's (name, series, rarity; stats sealed) and put yours in a free role before the pick timer runs out (then it goes to your first free role, top to bottom). One reroll per side. Their roles only show as locked.", "The clash: both teams are revealed, then the roles fight one by one, top to bottom. The higher stat in that role wins it (equal = draw). Most roles wins; tied on roles, the higher stat total wins; tied again, it's a draw (rematch).", "Auction: everyone starts with $25. A random character is revealed; in turn, bid at least $1 more than the last bid or pass. The last bidder standing wins it and puts it in a free role.", "Auction score = the six role scores + a rarity bonus per character (Common +0, Rare +2, Epic +4, Legendary +6, Mythical +8). The results show every number."],
-    feud: ["Two teams (Team Crimson and Team Gold) and a hidden board of 5 to 8 ranked answers. Every round opens with a face-off: one player per team at the buzzers (they rotate), first to buzz answers.", "Top answer = control. Otherwise the other face-off player answers, and the higher answer wins control. The team in control chooses PLAY (answer the rest of the board) or PASS (the other team must play it).", "The playing team answers in turn; a wrong answer or running out of time is a strike. Three strikes and the other team gets ONE answer to steal the whole pot. Clearing the board banks it.", "One series ticked = questions about that series; two or more = an Anime Mix answered only from the ticked series. A tie after the last round plays one sudden-death question. Boards are Anime Arcade curated answers, not real survey results."],
-    likely: ["Each duel shows two characters who are close on the question (who is smarter, lazier, more loyal...). Pick the one who is MORE likely.", "Team vs Team: both teams vote at the same moment; a team's pick is its majority (a split team goes with whoever voted first). Free For All: every player votes alone and keeps their own score.", "Everyone who picks the more likely character scores: 30 for a photo finish, 20 for a close call, 10 otherwise. Votes stay hidden until the reveal.", "One series ticked = that series' characters; two or more = an Anime Mix. A tie at the top after the last duel goes to up to three sudden-death duels. The right answer is our editors' pick (Anime Arcade curated rankings), not a survey result."],
-    party: ["The host builds the night in the lobby: a tournament name, a reward (\"winner picks the next anime we watch\"), and a path of stages. Each stage is one of the other modes with its own rules and a weight (x1, x1.5, x2 or custom); the same mode can come back with different rules. Templates save a path for later.", "Everyone plays the stages in a row. Free-for-all modes seat everyone; team modes split the room into two balanced teams; 1v1 modes (Guess Who) run as a bracket inside the stage while the others watch.", "Only placements count: 1st gets 10 points down to 1 for last (shared places share their points), times the stage weight. A live race track shows everyone's pool after every stage.", "After the last stage the top pool wins the reward. A tie at the top plays sudden death: only the tied players, one round of a fast mode, until one is left. Every game still pays its normal coins; the winner gets +100 and everyone +10 per stage."],
-    cardvault: ["Pick ANIME TCG in the lobby like any mode: its panel has an Enter Anime TCG button that opens your own Anime TCG page (Packs Store, Collection, Decks, Duel). Everyone enters on their own, nobody is locked into one screen, and ‹ Lobby takes you back with the room intact (the host keeps picking modes from there).", "Packs Store: open per-series booster packs (one card per character, Common to Mythic) with coins or shards. Collection: your binder, one page per series; complete a series for a gold edge and its card sleeve, and trade cards with friends in the room.", "Decks: 20 cards, at most 1 copy of each character, plus up to 6 Action cards (2 of each) that unlock as you level up. Everyone starts with a free Starter Deck; the builder shows the ATK curve, warnings, a test hand and Auto-build. Your active deck is the one you bring to duels.", "Duel: challenge one player (1v1, 8000 life) or several (free-for-all, 6000 life). Each turn: draw, summon one character in Attack or Defense (Legendary and Mythic need a tribute), set or play Action cards, then attack. ATK beats DEF, abilities trigger on summon, attack or destruction, and the defender can answer with one Counter. A player at 0 life is out; the last one standing wins. New to it? Rookie Training (Duel tab) teaches it in six short lessons, and Practice vs Bot is always free."],
-    sketch: ["Every round, each player draws once. On your turn you privately pick one of 3 random anime words (characters, objects or weapons, in any mix) and draw it; no letters or numbers. Drawer: Ctrl+Z undoes your last stroke.", "Everyone else types guesses in the chat. A right guess (one typo is fine on longer words) is never shown to the others, and neither is a guess that is close: you just score. First right guess +100, second +75, third +50, everyone after +25. The drawer gets +25 for each player who gets it.", "Stuck? After 20 s without a right guess a letter is revealed, then another every 15 s (1 letter for short words, 2 for medium, 3 for long). The turn ends when everyone has it or time runs out.", "One series ticked = words from that series; two or more = an Anime Mix. People who join during a match watch, and can join from the next round. Highest total after the last round wins.", "Contest (pick it under Game type): every round, everyone gets the same word and draws it at the same time on their own sheet; press Done to finish early. Then the drawings are shown big, one at a time and without names (15 s each, sooner once everyone has rated it): give every other drawing 1 to 5 stars (not your own); you can still change a star on an earlier one until rating ends. Names and stars are revealed with the results; the stars you receive are your points, and the highest total after the last round wins."]
-};
 function showRules(t) {
     const M = MODES[t] || MODES.classic;
-    uiConfirm({ title: M.name + ": how to play", text: RULES[t].map((r, i) => (i + 1) + ".  " + r).join("\n\n"), ok: "Got it", cancel: "", info: true });
+    uiConfirm({ title: M.name + ": how to play", text: M.rules.map((r, i) => (i + 1) + ".  " + r).join("\n\n"), ok: "Got it", cancel: "", info: true });
 }
 window.showRules = () => showRules(currentRoomData && MODES[currentRoomData.gameType] ? currentRoomData.gameType : "classic");
 const pNode = (d, i) => (d && d["player" + i]) || null;
 const activeSlots = d => d ? SLOTS.filter(i => d["player" + i] && !d["player" + i].left) : [];
-/* who a NEW match deals in: everyone in the room, or only the slots in rooms/<code>/seatsOnly when a Night Party
-   stage sets it (one bracket match, a sudden death). Not set = everyone, exactly as before. Cleared with the match. */
-const dealSlots = d => { const act = activeSlots(d), only = arr(d && d.seatsOnly).map(Number); return only.length ? act.filter(i => only.includes(i)) : act; };
+const dealSlots = activeSlots;
 function hostSlot(d) { const act = activeSlots(d), h = Number(d && d.host) || 1; return act.includes(h) ? h : (act[0] || h); }
 const amHost = () => !!currentRoomData && hostSlot(currentRoomData) === Number(myPlayer);
 const pName = (d, i) => (pNode(d, i) || {}).name || "Player " + i;
@@ -3339,30 +3271,12 @@ function gwDuelists(d) {
 const gwSpectating = d => !!d && (d.gameType || "classic") === "classic" && !!d.status && d.status !== "waiting" && !!(d.gw && d.gw.seats) && !gwSeats(d).includes(Number(myPlayer));
 function matchSeats(d) {
     if (!d) return [];
-    switch (d.gameType) {
-        case "uno": return arr(d.uno && d.uno.seats).map(Number);
-        case "headbanz": return arr(d.hb && d.hb.players).map(Number);
-        case "imposter": return arr(d.im && d.im.players).map(Number);
-        case "draft": return DRAFT.draftSeats(d);
-        case "feud": return FEUD.feudSeats(d);
-        case "likely": return LIKELY.likelySeats(d);
-        case "sketch": return SKETCH.sketchSeats(d);
-        case "cardvault": return [];
-        default: return gwSeats(d);
-    }
+    return MODES[d.gameType]?.players(d, modeContext) || [];
 }
 function inMatch(d) { if (!d || !d.status || d.status === "waiting") return false; return matchSeats(d).includes(Number(myPlayer)); }
 function matchOver(d) {
     if (!d || !d.status || d.status === "waiting") return true;
-    if (d.gameType === "uno") return !d.uno || d.uno.phase === "over";
-    if (d.gameType === "headbanz") return !d.hb || d.hb.phase === "match";
-    if (d.gameType === "imposter") return !d.im || d.im.phase === "match";
-    if (d.gameType === "draft") return DRAFT.draftOver(d);
-    if (d.gameType === "feud") return FEUD.feudOver(d);
-    if (d.gameType === "likely") return LIKELY.likelyOver(d);
-    if (d.gameType === "sketch") return SKETCH.sketchOver(d);
-    if (d.gameType === "cardvault") return true;
-    return d.status === "finished";
+    return MODES[d.gameType]?.over(d, modeContext) ?? true;
 }
 let vxKey = "", introSeen = null;
 
@@ -3502,9 +3416,9 @@ const PREF_KEY = "gw_lobby_prefs";
 function lobbyPrefs() {
     let p = {}; try { p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}") || {}; } catch (e) {}
     const gameType = MODES[p.gameType] ? p.gameType : "classic";
-    return { gameType, animes: fixSeries(gameType, arr(p.animes).length ? arr(p.animes) : ["onepiece"], p.unoDeck), boardSize: [24, 48, 96].includes(Number(p.boardSize)) ? Number(p.boardSize) : 24, difficulty: ["easy", "normal", "hard"].includes(p.difficulty) ? p.difficulty : "normal", rounds: [3, 5, 7, 10].includes(Number(p.rounds)) ? Number(p.rounds) : 5, laps: Number(p.laps) === 2 ? 2 : 1, unoDeck: p.unoDeck === "chaos" ? "chaos" : "classic", unoSp: p.unoSp === "reuse" ? "reuse" : "once", ...DRAFT.draftPrefs(p), ...FEUD.feudPrefs(p), ...LIKELY.likelyPrefs(p), ...SKETCH.sketchPrefs(p), ...CV.cvPrefs(p) };
+    return { gameType, animes: fixSeries(gameType, arr(p.animes).length ? arr(p.animes) : ["onepiece"], p.unoDeck), boardSize: [24, 48, 96].includes(Number(p.boardSize)) ? Number(p.boardSize) : 24, difficulty: ["easy", "normal", "hard"].includes(p.difficulty) ? p.difficulty : "normal", rounds: [3, 5, 7, 10].includes(Number(p.rounds)) ? Number(p.rounds) : 5, laps: Number(p.laps) === 2 ? 2 : 1, unoDeck: p.unoDeck === "chaos" ? "chaos" : "classic", unoSp: p.unoSp === "reuse" ? "reuse" : "once", ...Object.assign({}, ...modes.map(m => m.prefs?.(p, modeContext))) };
 }
-function saveLobbyPrefs(d) { try { localStorage.setItem(PREF_KEY, JSON.stringify({ gameType: d.gameType, animes: arr(d.animes), boardSize: d.boardSize, difficulty: d.difficulty, rounds: d.rounds, laps: d.laps, unoDeck: unoDeckType(d), unoSp: unoSpType(d), ...DRAFT.draftPrefsOf(d), ...FEUD.feudPrefsOf(d), ...LIKELY.likelyPrefsOf(d), ...SKETCH.sketchPrefsOf(d), ...CV.cvPrefsOf(d) })); } catch (e) {} }
+function saveLobbyPrefs(d) { try { localStorage.setItem(PREF_KEY, JSON.stringify({ gameType: d.gameType, animes: arr(d.animes), boardSize: d.boardSize, difficulty: d.difficulty, rounds: d.rounds, laps: d.laps, unoDeck: unoDeckType(d), unoSp: unoSpType(d), ...Object.assign({}, ...modes.map(m => m.savePrefs?.(d, modeContext))) })); } catch (e) {} }
 function busy(sel, on, label) {
     const b = document.querySelector(sel); if (!b) return;
     if (on) { b.dataset.label = b.dataset.label || b.innerHTML; b.disabled = true; b.textContent = label; b.setAttribute("aria-busy", "true"); }
@@ -3512,16 +3426,13 @@ function busy(sel, on, label) {
 }
 let creating = false;
 const accessDenied = err => /permission[_ ]denied/i.test(err?.code || err?.message || "");
-/* o.vault = HOST PARTY from inside the Anime TCG (main menu): the room starts on ANIME TCG and the player lands on
-   its Anime TCG page. Every other way of hosting (the red Host a party button, the guide) lands in the lobby, whatever mode
-   the room starts on (the last one used). */
-window.createRoom = async function (o = {}) {
+window.createRoom = async function () {
     if (creating || joining) return;
     if (needName(() => createRoom(o))) return;
     if (!user) { toast("Still connecting to the server. Try again in a moment."); return; }
     creating = true; sfx("click"); busy("#home .home-cta > .btn", true, "Creating…");
     try {
-        const pref = Object.assign(lobbyPrefs(), o.vault ? { gameType: "cardvault" } : {});
+        const pref = lobbyPrefs();
         const initial = Object.assign({ mode, host: 1, status: "waiting", turn: 1, createdAt: Date.now() }, pref,
             { player1: Object.assign({ uid: user.uid, ready: false }, profile.public()) });
         for (let t = 0; t < 5; t++) {
@@ -3532,7 +3443,6 @@ window.createRoom = async function (o = {}) {
             } catch (e) { if (!accessDenied(e)) throw e; }
         }
         if (!room) throw new Error("Couldn't reserve a room code. Try again.");
-        if (o.vault) VAULT.arriveInVault(); else VAULT.landInLobby();
         saveSession(); sfx("join"); openLobby();
     } catch (e) { console.error(e); toast("Could not create the room: " + (e.message || e)); room = ""; myPlayer = null; }
     finally { creating = false; busy("#home .home-cta > .btn", false); }
@@ -3601,8 +3511,6 @@ function pickMode(t) {
         sfx("vote"); return;
     }
     if (d.gameType === t) return;
-    const liveCv = d.gameType === "cardvault" ? CV.cvDuels(d).filter(b => b.st === "live" || b.st === "invite").length : 0;
-    if (liveCv) { uiConfirm({ title: "Close Anime TCG?", text: liveCv + " card duel" + (liveCv > 1 ? "s are" : " is") + " still going (or waiting for an answer). Switching the mode stops " + (liveCv > 1 ? "them" : "it") + " with no coins.", ok: "Switch mode" }).then(ok => { if (ok) { sfx("pick"); lobbySet({ gameType: t, animes: fixSeries(t, arr(d.animes), unoDeckType(d)) }); } }); return; }
     sfx("pick");
     lobbySet({ gameType: t, animes: fixSeries(t, arr(d.animes), unoDeckType(d)) });
 }
@@ -3618,29 +3526,17 @@ window.kickPlayer = async function (i) {
     update(ref(db, "rooms/" + room), { ["player" + i]: null, ["presence/p" + i]: null, ["packs/p" + i]: null, ["emote/p" + i]: null, ["feudHist/p" + i]: null }).catch(() => toast("Couldn't remove that player."));
 };
 function modeReq(d) {
-    const t = MODES[d.gameType] ? d.gameType : "classic", M = MODES[t], n = dealSlots(d).length, keys = arr(d.animes);
+    const M = MODES[d.gameType], n = dealSlots(d).length, keys = arr(d.animes);
+    if (!M) return { ok: false, msg: "Choose an available game." };
     if (n < M.min) return { ok: false, msg: M.name + " needs " + (M.min === M.max ? "exactly " + M.min : M.min + " to " + M.max) + " players. " + n + " here, invite " + (M.min - n === 1 ? "one more" : (M.min - n) + " more") + "." };
     if (n > M.max) return { ok: false, msg: M.name + " seats up to " + M.max + " players (" + n + " here). Pick another mode." };
-    if (t === "cardvault") return CV.cvReq(d);
-    if (t === "party") return NP.npReq(d);
-    if (!keys.length) return { ok: false, msg: "Pick at least one series." };
-    if (t === "draft") return DRAFT.draftReq(d);
-    if (t === "feud") return FEUD.feudReq(d);
-    if (t === "likely") return LIKELY.likelyReq(d);
-    if (t === "sketch") return SKETCH.sketchReq(d);
-    if (t === "classic") { const tot = keys.reduce((s, k) => s + (ANIME_LIBRARY[k] || []).length, 0), size = Number(d.boardSize) || 24; if (tot < size) return { ok: false, msg: "Those series only have " + tot + " pictures. Tick more series or pick a smaller board." }; }
-    if (t === "classic" && n > 2 && gwDuelists(d).length !== 2) return { ok: false, msg: "Guess Who is a 1v1 duel: pick the 2 duelists (" + gwDuelists(d).length + "/2). Everyone else spectates." };
-    if (t === "uno") {
-        const deck = unoDeckType(d), [lo, hi] = UNO_DECK_RANGE[deck];
-        if (keys.length < lo || keys.length > hi) return { ok: false, msg: deck === "chaos" ? "Chaos deck needs 4 to 8 series (" + keys.length + " ticked)." : "Classic deck needs exactly 4 series (" + keys.length + "/4 ticked)." };
-        if (!d.uno || !d.uno.cards || d.uno.key !== unoDeckKey(keys)) return { ok: false, wait: true, msg: amHost() ? "Forging the deck… " + (unoDeckPct || 1) + "%" : "The host is forging the deck…" };
-    }
-    if (t === "headbanz" || t === "imposter") {
-        const packs = d.packs || {}, missing = dealSlots(d).filter(i => Number(packs["p" + i]) < 100 || packs["p" + i] == null);
-        if (missing.length) return { ok: false, wait: true, msg: "Loading characters for " + missing.map(i => pName(d, i)).join(", ") + "…" };
-    }
-    const extra = t === "headbanz" ? " · " + (d.rounds || 5) + " rounds, everyone at once" : t === "imposter" ? " · " + n * (Number(d.laps) || 1) + " rounds" : t === "classic" ? " · " + (d.boardSize || 24) + " cards" + (n > 2 ? " · " + gwDuelists(d).map(i => pName(d, i)).join(" vs ") + ", " + (n - 2) + " spectating" : "") : " · " + (unoDeckType(d) === "chaos" ? "Chaos" : "Classic") + " deck · " + (unoSpType(d) === "reuse" ? "reusable specials · " : "") + arr(d.uno && d.uno.anime).join(" · ");
-    return { ok: true, msg: M.name + extra };
+    if (M.series !== false && !keys.length) return { ok: false, msg: "Pick at least one series." };
+    return M.check?.(d, modeContext, keys, n) || { ok: true, msg: M.name };
+}
+function checkCharacters(d) {
+    const packs = d.packs || {}, missing = dealSlots(d).filter(i => Number(packs["p" + i]) < 100 || packs["p" + i] == null);
+    if (missing.length) return { ok: false, wait: true, msg: "Loading characters for " + missing.map(i => pName(d, i)).join(", ") + "…" };
+    return null;
 }
 let modeCardsBuilt = false, seatSig = "";
 const seatSeen = new Set(), readySeen = new Set();
@@ -3649,9 +3545,9 @@ const modePlayers = M => (M.min === M.max ? M.min : M.min + "–" + M.max) + " p
 function buildModeCards() {
     if (modeCardsBuilt) return; modeCardsBuilt = true;
     const box = $("lobbyModes");
-    Object.entries(MODES).forEach(([t, M]) => {
-        const b = hbEl("button", "mtab lm"); b.type = "button"; b.dataset.mode = t; b.style.setProperty("--i", Object.keys(MODES).indexOf(t));
-        const art = hbEl("span", "mt-art"); (t === "likely" ? [M.art[0], M.art[2]] : [M.art[0]]).forEach(src => art.appendChild(makeImg(src)));
+    buildTiles(box, (t, M, index) => {
+        const b = hbEl("button", "mtab lm"); b.type = "button"; b.dataset.mode = t; b.style.setProperty("--i", index);
+        const art = hbEl("span", "mt-art"); (M.tileArt || [0]).forEach(i => art.appendChild(makeImg(M.art[i])));
         b.append(art, hbEl("span", "mt-deco"), hbEl("span", "mt-kanji", M.kanji), hbEl("span", "mt-tag", M.tag), hbEl("b", "mt-name", M.name), hbEl("small", "mt-pl mc-players", modePlayers(M)), hbEl("span", "mc-votes"));
         b.append(hbEl("span", "mc-sel", "SELECTED"), hbEl("span", "mc-brk"), hbEl("span", "mc-curs"));
         b.setAttribute("aria-label", M.name);
@@ -3661,21 +3557,20 @@ function buildModeCards() {
     });
 }
 /* the menu's "Pick your game": one card per mode (each with its own skin, css/menu.css) and the How to Play panel for the picked one.
-   The panel shows the same rules as the in-room rules sheet (RULES), each with a short headline so they read at a glance. */
-const GUIDE = {
-    classic:  { fmt: "1v1 duel", steps: ["Pick a secret", "Ask yes or no", "End turn or accuse", "Right wins, wrong loses"] },
-    headbanz: { fmt: "Everyone at once", steps: ["A card you can't see", "Ask about yourself", "Guess when you're sure", "Fastest scores most"] },
-    imposter: { fmt: "One of you is fake", steps: ["One imposter", "Two clue rounds", "Vote them out", "The last-second steal"] },
-    uno:      { fmt: "Free for all", steps: ["Match colour or action", "Stack the +2s", "Unleash specials", "Empty your hand"] },
-    draft:    { fmt: "Build or Auction", steps: ["Pick the pool", "Build: pick at the same time", "Build: roles clash one by one", "Auction: outbid them"] },
-    feud:     { fmt: "Team vs Team", steps: ["Face-off at the buzzer", "Play or pass", "Three strikes, then steal", "Single anime or a Mix"] },
-    likely:   { fmt: "Teams or Free For All", steps: ["Two close picks", "Vote at the same time", "Closer call, bigger score", "Single anime or a Mix"] },
-    sketch:   { fmt: "Everyone draws in turn", steps: ["Pick a word, draw it", "Guess fast, score more", "Letters when you're stuck", "Everyone draws each round"] },
-    party:    { fmt: "Tournament", steps: ["Build the path", "Play stage by stage", "Placements score points", "The champion takes the reward"] },
-    cardvault: { fmt: "Collect, build, duel", steps: ["Your own TCG page", "Open booster packs", "Build a 20-card deck", "Duel 1v1 or free-for-all"] }
-};
+   The panel shows the same rules as the in-room rules sheet, each with a short headline so they read at a glance. */
 const NUMWORD = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 const MODE_PICK_KEY = "aap_mode_pick";
+// Discard preferences for uninstalled modes without resetting the other lobby settings.
+try {
+    if (!MODES[localStorage.getItem(MODE_PICK_KEY)]) localStorage.removeItem(MODE_PICK_KEY);
+    const prefs = JSON.parse(localStorage.getItem(PREF_KEY));
+    if (prefs && typeof prefs === "object") {
+        const keep = new Set(["gameType", ...modes.flatMap(m => m.settings)]);
+        for (const key of Object.keys(prefs)) if (!keep.has(key)) delete prefs[key];
+        if (!MODES[prefs.gameType]) delete prefs.gameType;
+        localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+    }
+} catch {}
 window.hostMode = function (t) {        // "Host a <mode> party": the new room opens on that mode
     if (!MODES[t]) return;
     try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}") || {}; p.gameType = t; localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {}
@@ -3688,12 +3583,11 @@ function buildHomeModes() {
     $("factModes").textContent = String(keys.length);
     $("homeCount").textContent = NUMWORD[keys.length] || String(keys.length);
     let cur = "classic"; try { const k = localStorage.getItem(MODE_PICK_KEY); if (MODES[k]) cur = k; } catch (e) {}
-    keys.forEach((t, i) => {
-        const M = MODES[t], G = GUIDE[t] || { fmt: "" };
+    buildTiles(box, (t, M, i) => {
         const b = hbEl("button", "mtab"); b.type = "button"; b.id = "mtab-" + t; b.dataset.mode = t;
         b.style.setProperty("--i", i);
         b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "modeGuide");
-        const art = hbEl("span", "mt-art"); (t === "likely" ? [M.art[0], M.art[2]] : [M.art[0]]).forEach(src => art.appendChild(makeImg(src)));
+        const art = hbEl("span", "mt-art"); (M.tileArt || [0]).forEach(i => art.appendChild(makeImg(M.art[i])));
         b.append(art, hbEl("span", "mt-deco"), hbEl("span", "mt-kanji", M.kanji), hbEl("span", "mt-tag", M.tag), hbEl("b", "mt-name", M.name), hbEl("small", "mt-pl", M.min + "–" + M.max + " players"));
         b.setAttribute("aria-label", M.name + ", " + M.min + " to " + M.max + " players");
         b.onmouseenter = () => sfx("hover");
@@ -3701,7 +3595,7 @@ function buildHomeModes() {
         box.appendChild(b);
     });
     box.addEventListener("keydown", e => {          // arrows move between the games (a tablist)
-        const tabs = [...box.querySelectorAll(".mtab")], i = tabs.indexOf(document.activeElement); if (i < 0) return;
+        const tabs = [...box.querySelectorAll(".mtab[data-mode]")], i = tabs.indexOf(document.activeElement); if (i < 0) return;
         const n = e.key === "ArrowRight" || e.key === "ArrowDown" ? i + 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
         if (n == null) return;
         e.preventDefault(); const tb = tabs[(n + tabs.length) % tabs.length]; tb.focus(); tb.click();
@@ -3709,9 +3603,10 @@ function buildHomeModes() {
     pickGuide(cur, false);
 }
 function pickGuide(t, animate) {
-    const M = MODES[t], G = GUIDE[t] || { fmt: "", steps: [] }, box = $("modeGuide"); if (!M || !box) return;
+    const M = MODES[t], box = $("modeGuide"); if (!M || !box) return;
+    const G = M.guide;
     try { localStorage.setItem(MODE_PICK_KEY, t); } catch (e) {}
-    document.querySelectorAll("#homeModes .mtab").forEach(b => { const on = b.dataset.mode === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on && animate && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: motionOK() ? "smooth" : "auto" }); });
+    document.querySelectorAll("#homeModes .mtab[data-mode]").forEach(b => { const on = b.dataset.mode === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on && animate && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest", behavior: motionOK() ? "smooth" : "auto" }); });
     box.dataset.mode = t; box.setAttribute("aria-labelledby", "mtab-" + t);
     box.innerHTML = "";
     const art = hbEl("div", "g-art"); art.setAttribute("aria-hidden", "true");
@@ -3722,16 +3617,14 @@ function pickGuide(t, animate) {
     const chips = hbEl("div", "g-chips"); [M.min + "–" + M.max + " players", G.fmt].filter(Boolean).forEach(c => chips.appendChild(hbEl("span", null, c)));
     head.append(hbEl("span", "g-tag", M.tag), hbEl("h3", "g-name", M.name), hbEl("p", "g-sub", M.sub), chips);
     const ol = hbEl("ol", "g-steps");
-    (RULES[t] || []).forEach((r, i) => {
+    (MODES[t].rules || []).forEach((r, i) => {
         const li = hbEl("li", "g-step"), num = hbEl("span", "g-num"); num.appendChild(hbEl("span", null, String(i + 1)));
         const tx = hbEl("div"); tx.append(hbEl("h4", null, G.steps[i] || "Step " + (i + 1)), hbEl("p", null, r));
         li.append(num, tx); ol.appendChild(li);
     });
     const foot = hbEl("div", "g-foot");
     const go = hbEl("button", "btn", "Host " + (/^[aeiou]/i.test(M.name) ? "an " : "a ") + M.name + " party"); go.type = "button"; go.onclick = () => { sfx("click"); window.hostMode(t); };
-    if (t === "party") { go.textContent = "Host a Night Party"; foot.append(go, hbEl("small", null, "Opens a room on Night Party. Build the path in the lobby while your friends join with the room code.")); }
-    else if (t === "cardvault") foot.append(go, hbEl("small", null, "Opens a room on Anime TCG: everyone gets their own TCG page, and the Duel tab lists your friends to duel. The ANIME TCG button under Host a party opens it without a room."));
-    else foot.append(go, hbEl("small", null, "Opens a room on " + M.name + ". Everyone else joins with the room code, and the host can still switch games in the lobby."));
+    foot.append(go, hbEl("small", null, "Opens a room on " + M.name + ". Everyone else joins with the room code, and the host can still switch games in the lobby."));
     main.append(head, ol, foot);
     box.append(art, main);
     box.classList.remove("swap"); if (animate && motionOK()) { void box.offsetWidth; box.classList.add("swap"); }
@@ -3746,7 +3639,7 @@ window.insertCoin = function () {
     const btn = document.querySelector("#home .home-cta > .btn"), coin = $("coinFly");
     if (creating || (btn && btn.disabled)) return;
     sfx("coin");
-    const cr = $("credit"); cr.classList.remove("pop"); void cr.offsetWidth; cr.classList.add("pop");      // CREDIT = the AAP Coin balance (vault.js keeps it live); hosting is free
+    const cr = $("credit"); cr.classList.remove("pop"); void cr.offsetWidth; cr.classList.add("pop");      // CREDIT = the AAP Coin balance (credits.js keeps it live); hosting is free
     if (!motionOK()) return createRoom();
     coin.classList.remove("go"); void coin.offsetWidth; coin.classList.add("go");
     setTimeout(() => { btn.classList.remove("fed"); void btn.offsetWidth; btn.classList.add("fed"); }, 330);
@@ -3787,11 +3680,10 @@ function lobbyRefresh() { if (currentRoomData && !$("lobby").classList.contains(
 let lobbyCountSeen = 0;
 /* the lobby wears the picked mode (css/lobby.css): its backdrop crossfades, the panels, seats and buttons restyle,
    and the ambient particles switch to that mode's own. Purely visual. */
-const LOBBY_FX = { classic: "gw", headbanz: "case", imposter: "im", uno: "uno", draft: "gw", feud: "gw", likely: "uno", sketch: "sketch", cardvault: "uno", party: "uno" };
 let lobbyThemeCur = "";
 function lobbyTheme(t) {
     const lb = $("lobby"), bg = $("lobbyBg"); if (!lb || !bg) return;
-    if (currentScreen === "lobby") ambient.set(LOBBY_FX[t] || "lobby", null);
+    if (currentScreen === "lobby") ambient.set(MODES[t]?.effect || "lobby", null);
     if (lobbyThemeCur === t && bg.childElementCount) return;
     const first = !lobbyThemeCur; lobbyThemeCur = t; lb.dataset.mode = t;
     const layer = document.createElement("i"); layer.dataset.mode = t; bg.appendChild(layer);
@@ -3813,14 +3705,13 @@ function lobbyRender(d) {
     if (spectating) { const G = MODES[d.gameType] || MODES.classic; lm.innerHTML = ""; lm.style.setProperty("--mc", G.color); lm.append(hbEl("span", "lm-k", G.kanji), hbEl("b", null, G.name + " match in progress"), hbEl("span", null, "You're in the room. You'll be dealt into the next match.")); }
     // seats
     const duelists = t === "classic" && act.length > 2 ? gwDuelists(d) : null;
-    const vloc = t === "cardvault" ? (d.vloc || {}) : {}, cvBusy = t === "cardvault" ? act.map(i => !!CV.busyIn(d, i)) : [];
-    const sig = JSON.stringify([act.map(i => { const p = d["player" + i]; return [i, p.name, p.av && (p.av.u || p.av.g || (p.av.d || "").length), p.col, p.fr, p.sf, p.bg, p.ts, p.uc, p.ttl, p.lvl, p.lr, p.vote, pres["p" + i], packs["p" + i]]; }), hostSlot(d), me, t, spectating, duelists, vloc, cvBusy]);
+    const sig = JSON.stringify([act.map(i => { const p = d["player" + i]; return [i, p.name, p.av && (p.av.u || p.av.g || (p.av.d || "").length), p.col, p.fr, p.sf, p.bg, p.ts, p.uc, p.ttl, p.lvl, p.lr, p.vote, pres["p" + i], packs["p" + i]]; }), hostSlot(d), me, t, spectating, duelists]);
     if (sig !== seatSig) {
         seatSig = sig;
         const box = $("lobbySeats"), firstPaint = !seatSeen.size; box.innerHTML = "";
         act.forEach(i => {
             const p = d["player" + i], isHost = i === hostSlot(d), off = pres["p" + i] === false, col = p.col || HB_COLORS[(i - 1) % HB_COLORS.length];
-            const s = seatCard(p, { slot: i, me: i === me, col, cls: (off ? "off" : "") + (p.lr && t !== "cardvault" ? " rdy" : "") + (isHost ? " hosting" : "") + (seatSeen.has(p.uid) ? "" : " enter") });
+            const s = seatCard(p, { slot: i, me: i === me, col, cls: (off ? "off" : "") + (p.lr ? " rdy" : "") + (isHost ? " hosting" : "") + (seatSeen.has(p.uid) ? "" : " enter") });
             if (!seatSeen.has(p.uid) && !firstPaint && i !== me && !spectating) newChallenger(p, col);
             seatSeen.add(p.uid);
             s.dataset.emote = "p" + i;
@@ -3828,13 +3719,12 @@ function lobbyRender(d) {
             if (isHost) tags.appendChild(hbEl("span", "tag host", "👑 HOST"));
             if (i === me) tags.appendChild(hbEl("span", "tag you", "YOU"));
             if (duelists) tags.appendChild(duelists.includes(i) ? hbEl("span", "tag duel", "⚔ DUELIST") : hbEl("span", "tag spec", "👁 SPECTATOR"));
-            if (t === "cardvault" && !off) { const bz = CV.busyIn(d, i), lc = bz && bz.st === "live" ? "b" : vloc["p" + i] || "l"; if (lc !== "l") tags.appendChild(hbEl("span", "tag vt-loc loc-" + lc, lc === "b" ? "⚔ BATTLING" : "IN VAULT")); }
             if (off) tags.appendChild(hbEl("span", "tag off", "OFFLINE"));
             else if ((t === "headbanz" || t === "imposter") && Number(packs["p" + i]) < 100) tags.appendChild(hbEl("span", "tag dl", "⬇ " + (Number(packs["p" + i]) || 0) + "%"));
-            else if (p.lr && t !== "cardvault") tags.appendChild(hbEl("span", "tag rdy", "✔ READY"));
+            else if (p.lr) tags.appendChild(hbEl("span", "tag rdy", "✔ READY"));
             if (p.vote && MODES[p.vote]) { const v = hbEl("span", "tag vote", MODES[p.vote].kanji + " " + MODES[p.vote].name); v.style.setProperty("--mc", MODES[p.vote].color); tags.appendChild(v); }
             s.appendChild(tags);
-            if (p.lr && !off && t !== "cardvault") { const r = hbEl("div", "seat-ready" + (readySeen.has(p.uid) ? "" : " stamp"), "READY!"); s.appendChild(r); if (!readySeen.has(p.uid) && !firstPaint) sfx("stamp"); readySeen.add(p.uid); } else readySeen.delete(p.uid);
+            if (p.lr && !off) { const r = hbEl("div", "seat-ready" + (readySeen.has(p.uid) ? "" : " stamp"), "READY!"); s.appendChild(r); if (!readySeen.has(p.uid) && !firstPaint) sfx("stamp"); readySeen.add(p.uid); } else readySeen.delete(p.uid);
             if (host && i !== me && !spectating) { const k = hbEl("button", "seat-kick", "✕"); k.setAttribute("aria-label", "Remove " + (p.name || "player")); k.onclick = () => kickPlayer(i); s.appendChild(k); }
             box.appendChild(s);
         });
@@ -3845,7 +3735,7 @@ function lobbyRender(d) {
     }
     // modes
     buildModeCards();
-    document.querySelectorAll("#lobbyModes .lm").forEach(b => {
+    document.querySelectorAll("#lobbyModes .lm[data-mode]").forEach(b => {
         const mt = b.dataset.mode, MM = MODES[mt], fits = act.length >= MM.min && act.length <= MM.max;
         b.classList.toggle("selected", mt === t); b.classList.toggle("unfit", !fits); b.disabled = spectating;
         b.setAttribute("aria-pressed", String(mt === t));
@@ -3870,27 +3760,20 @@ function lobbyRender(d) {
     homeLaps = Number(d.laps) || 1; document.querySelectorAll(".lapbtn").forEach(b => { b.classList.toggle("selected", Number(b.dataset.l) === homeLaps); b.disabled = lock; });
     document.querySelectorAll(".unobtn").forEach(b => { b.classList.toggle("selected", b.dataset.k === unoDeckType(d)); b.disabled = lock; });
     document.querySelectorAll(".unospbtn").forEach(b => { b.classList.toggle("selected", b.dataset.k === unoSpType(d)); b.disabled = lock; });
-    if (t === "draft") DRAFT.draftLobby(d, lock);
-    if (t === "feud") FEUD.feudLobby(d, lock);
-    if (t === "likely") LIKELY.likelyLobby(d, lock);
-    if (t === "sketch") SKETCH.sketchLobby(d, lock);
-    if (t === "cardvault") CV.cvLobby(d, lock);
-    if (t === "party") NP.partyLobby(d, lock);
+    M.lobby?.(d, lock, modeContext);
     gwDuelRenderPick(d, lock || t !== "classic");
     applyModeUI(M.key);   // again, so the 4/4 counter reflects the boxes just ticked
     // background prep for the chosen mode
     if (!spectating) modePrep(d);
     // status + start
     const req = modeReq(d), meNode = pNode(d, me) || {};
-    $("lobbyStatus").textContent = spectating ? "Hang tight: the current match has to finish first." : t === "cardvault" ? "ANIME TCG is open: press Enter Anime TCG for your own page. Challenge each other from its Duel tab." : req.ok ? (host ? "Ready: " + req.msg + ". Hit START when your squad is set." : "Ready: " + req.msg + ". Waiting for " + pName(d, hostSlot(d)) + " to start.") : req.msg;
+    $("lobbyStatus").textContent = spectating ? "Hang tight: the current match has to finish first." : req.ok ? (host ? "Ready: " + req.msg + ". Hit START when your squad is set." : "Ready: " + req.msg + ". Waiting for " + pName(d, hostSlot(d)) + " to start.") : req.msg;
     $("lobbyStatus").classList.toggle("ok", req.ok && !spectating);
     const sb = $("startButton");
-    const vaultMode = t === "cardvault";
-    sb.classList.toggle("hidden", !host || spectating || vaultMode);
-    $("vaultEnterBtn").classList.toggle("hidden", !vaultMode || spectating);
+    sb.classList.toggle("hidden", !host || spectating);
     sb.disabled = !req.ok; sb.textContent = req.ok ? "START " + M.name.toUpperCase() : req.wait ? "PREPARING…" : "START";
     sb.style.setProperty("--mc", M.color);
-    const rb = $("readyBtn"); rb.classList.toggle("hidden", spectating || vaultMode); rb.classList.toggle("on", !!meNode.lr); rb.textContent = meNode.lr ? "✔ Ready" : "I'm ready";
+    const rb = $("readyBtn"); rb.classList.toggle("hidden", spectating); rb.classList.toggle("on", !!meNode.lr); rb.textContent = meNode.lr ? "✔ Ready" : "I'm ready";
 }
 $("animePoll").addEventListener("change", e => {
     const inp = e.target; if (!inp || inp.type !== "checkbox") return;
@@ -3914,91 +3797,15 @@ window.startGame = async function () {
         setTimeout(() => { if (currentRoomData === d && d.status === "waiting") lobbyRefresh(); }, 800);
     }
 };
-/* START for the room's mode (the lobby button and modeLaunch both come here) */
 function startMode(d) {
-    if (d.gameType === "party") return NP.npStart();
-    if (d.gameType === "headbanz") return hbStart();
-    if (d.gameType === "imposter") return imBegin("first");
-    if (d.gameType === "uno") return unoStart();
-    if (d.gameType === "draft") return DRAFT.draftStart();
-    if (d.gameType === "feud") return FEUD.feudStart();
-    if (d.gameType === "likely") return LIKELY.likelyStart();
-    if (d.gameType === "sketch") return SKETCH.sketchStart();
-    return gwStart();
+    return MODES[d.gameType]?.start(modeContext, d);
 }
 /* what a mode needs ready before it can start, run on every client that has the room (idempotent): Headbanz and
    Imposter download their pictures on every player's device, the host forges the UNO deck */
 function modePrep(d) {
-    const t = d.gameType, keys = arr(d.animes);
-    if (t === "headbanz" || t === "imposter") hbPrefetch(keys);
-    const [ulo, uhi] = UNO_DECK_RANGE[unoDeckType(d)];
-    if (t === "uno" && amHost() && keys.length >= ulo && keys.length <= uhi && keys.every(k => UNO_DECKS[k]) && !(d.uno && d.uno.cards && d.uno.key === unoDeckKey(keys))) unoPrepDeck(keys);
+    MODES[d.gameType]?.prepare?.(d, modeContext, arr(d.animes));
 }
 
-/* ---------- driving a mode from code (the Night Party controller) ----------
-   start  modeLaunch(mode, settings, { seats, teams }): host only, room in the lobby. Writes the mode, its settings (the
-          same room keys the lobby UI writes, normalised by party/stages.js), who is dealt in (seatsOnly) and an optional
-          team split; waits for the mode's own preparation; then starts it exactly like START.
-          -> { ok: true, matchId, seats } or { ok: false, error } (nothing half-started: the seat list is cleared on failure).
-   end    modeOver(d) + modeResult(d): the standard tie-aware result (vault/result.js), built from the room state the
-          host sees; the host also stores it in rooms/<code>/lastResult as before.
-   abort  modeAbort(): everyone back to the lobby, the match thrown away (the lobby reset every mode already uses). */
-function waitRoom(test, ms) {
-    return new Promise(res => {
-        const t0 = Date.now();
-        const tick = () => {
-            let v = null; try { v = currentRoomData && room ? test(currentRoomData) : null; } catch (e) { console.error(e); }
-            if (v) return res(v);
-            if (!room || exiting || Date.now() - t0 > ms) return res(null);
-            setTimeout(tick, 150);
-        };
-        tick();
-    });
-}
-async function modeLaunch(mode, settings, o = {}) {
-    const d = currentRoomData;
-    if (!d || !room || !amHost()) return { ok: false, error: "Only the host can start a stage." };
-    if (d.status && d.status !== "waiting") return { ok: false, error: "A match is still running." };
-    const meta = stageMeta(mode); if (!meta) return { ok: false, error: "That mode can't be a stage." };
-    const s = normalizeSettings(mode, settings);
-    s.animes = fixSeries(mode, s.animes, s.unoDeck);
-    const act = activeSlots(d), seats = o.seats ? arr(o.seats).map(Number).filter((i, k, a) => act.includes(i) && a.indexOf(i) === k) : act;
-    if (seats.length < 2) return { ok: false, error: "Not enough players here for this stage." };
-    if (meta.oneVone && !meta.ffa && seats.length !== 2) return { ok: false, error: meta.name + " is a 1v1: give it exactly 2 players." };
-    const only = o.seats ? seats : null;
-    const patch = Object.assign({ gameType: mode, seatsOnly: only }, s);
-    if (mode === "classic") patch.gwDuel = seats;
-    const tp = o.teams ? teamPatch(mode, o.teams) : null; if (tp) patch[tp.key] = tp.map;
-    const fail = async error => { try { await update(ref(db, "rooms/" + room), { seatsOnly: null }); } catch (e) {} return { ok: false, error }; };
-    try { await update(ref(db, "rooms/" + room), patch); } catch (e) { return fail("Couldn't save the stage settings."); }
-    const sameSeats = d2 => JSON.stringify(arr(d2.seatsOnly).map(Number)) === JSON.stringify(only || []);
-    let req = null;
-    const ready = await waitRoom(d2 => {
-        if (d2.gameType !== mode || !sameSeats(d2)) return null;
-        modePrep(d2); req = modeReq(d2);
-        return req.ok || !req.wait ? req : null;
-    }, o.prepMs || 60000);
-    if (!ready) return fail(req && req.msg ? req.msg : "The mode didn't get ready in time.");
-    if (!ready.ok) return fail(ready.msg);
-    const before = Number(currentRoomData.matchId) || 0;
-    try { await startMode(currentRoomData); } catch (e) { console.error(e); }
-    const started = await waitRoom(d2 => d2.status && d2.status !== "waiting" && Number(d2.matchId) && Number(d2.matchId) !== before ? d2 : null, o.startMs || 20000);
-    if (!started) return fail("The mode didn't start.");
-    return { ok: true, matchId: Number(started.matchId), seats: matchSeats(started) };
-}
-async function modeAbort() {
-    const d = currentRoomData; if (!d || !room || !amHost()) return false;
-    if (!d.status || d.status === "waiting") { if (d.seatsOnly) await update(ref(db, "rooms/" + room), { seatsOnly: null }).catch(() => {}); return true; }
-    try { await update(ref(db, "rooms/" + room), lobbyResetPatch(d)); return true; } catch (e) { console.error(e); return false; }
-}
-const modeOver = (d = currentRoomData) => !!d && !!d.status && d.status !== "waiting" && matchOver(d);
-const modeResult = (d = currentRoomData) => (d ? resultNow(d) : null);
-/* warm up a mode before it is launched, on every device (Headbanz / Imposter pictures) */
-function modePrepFor(mode, settings) {
-    const s = normalizeSettings(mode, settings); if (!s) return;
-    if (mode === "headbanz" || mode === "imposter") hbPrefetch(fixSeries(mode, s.animes));
-}
-window.AAP_MODES = { launch: modeLaunch, abort: modeAbort, over: modeOver, result: modeResult, prep: () => currentRoomData && modePrep(currentRoomData), prepFor: modePrepFor, seats: d => matchSeats(d || currentRoomData), deal: d => dealSlots(d || currentRoomData) };
 async function gwStart() {
     const d = currentRoomData, seats = gwDuelists(d), keys = arr(d.animes), size = Number(d.boardSize) || 24;
     if (seats.length !== 2) { toast("Pick the 2 duelists first."); return; }
@@ -4009,11 +3816,12 @@ async function gwStart() {
     try { await update(ref(db, "rooms/" + room), upd); } catch (e) { console.error(e); toast("Could not start: " + (e.message || e)); }
 }
 function lobbyResetPatch(d, exclude) {
-    const upd = { status: "waiting", board: null, gw: null, guess: null, revealed: null, private: null, winner: null, result: null, guessedCharacter: null, finishedAt: null, hb: null, im: null, draft: null, feud: null, likely: null, sketch: null, sketchInk: null, sketchChat: null, cv: null, turn: 1, matchId: null, seatsOnly: null };
+    const upd = { status: "waiting", board: null, gw: null, guess: null, revealed: null, private: null, winner: null, result: null, guessedCharacter: null, finishedAt: null, hb: null, im: null, draft: null, feud: null, likely: null, sketch: null, sketchInk: null, sketchChat: null, turn: 1, matchId: null };
+    Object.assign(upd, MODES[d.gameType]?.clear?.(d));
     if (d.uno) upd.uno = d.uno.cards ? { cards: d.uno.cards, anime: d.uno.anime || null, phase: "lobby", n: 0, key: d.uno.key || null, missing: d.uno.missing || null } : null;
     SLOTS.forEach(i => {
         const p = d["player" + i]; if (!p || i === exclude) return;
-        if (p.left) { upd["player" + i] = null; upd["presence/p" + i] = null; upd["packs/p" + i] = null; upd["emote/p" + i] = null; upd["feudHist/p" + i] = null; upd["cvDeck/p" + i] = null; upd["binder/p" + i] = null; upd["vloc/p" + i] = null; }
+        if (p.left) { upd["player" + i] = null; upd["presence/p" + i] = null; upd["packs/p" + i] = null; upd["emote/p" + i] = null; upd["feudHist/p" + i] = null; }
         else { upd["player" + i + "/ready"] = false; upd["player" + i + "/lr"] = false; }
     });
     return upd;
@@ -4028,7 +3836,7 @@ window.backToLobby = async function (skipConfirm) {
 
 /* ---------- leave / close ---------- */
 function goHome(notice) {
-    exiting = true; VAULT.roomSync(null);
+    exiting = true;
     try { localStorage.removeItem(gwPickKey()); } catch (e) {}
     const unarmed = stopPresence(true);
     if (roomUnsubs.length) { roomUnsubs.forEach(f => { try { f(); } catch (e) {} }); roomUnsubs = []; }
@@ -4044,7 +3852,6 @@ function softHome(notice) {
     room = ""; myPlayer = null; currentRoomData = null; listeningRoom = "";
     try { closeAllOverlays(); resetMatchState(); } catch (e) {}
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
-    try { CV.cvSync(null); NP.npSync(null); } catch (e) {}
     document.body.classList.remove("is-host", "hb-mode", "uno-mode");
     showOnly("home"); exiting = false;
     if (notice) toast(notice);
@@ -4073,7 +3880,7 @@ window.leaveRoom = async function () {
     goHome("You left the room.");
 };
 window.exitGame = window.leaveRoom;          // older buttons
-/* Close room (host only, from the lobby, the in-game menu or the Anime TCG page). The room is DELETED from the database:
+/* Close room (host only, from the lobby, the in-game menu). The room is DELETED from the database:
    every client's listener sees it vanish and goes to the main menu ("The host closed the room."), and the code stops
    working. Guests leaving cancel their own "offline" flag before the page unloads (goHome); a moment later the host
    deletes once more, so nothing a departing client still wrote can leave part of the room behind. Each step is
@@ -4117,9 +3924,6 @@ function listenToRoom() {
         document.body.classList.toggle("is-host", amHost());
         applyTheme(); updatePresenceBanner(d); winSoundPreload(d.animes); musicSync(d); emotesSync(d);
         resultSync(d);       // before rendering: a render error must never swallow a finished match
-        VAULT.roomSync(d);   // card trades + the collection binder friends browse
-        CV.cvSync(d);        // Anime TCG card duels: my deck, coins for finished duels, the challenge strip
-        NP.npSync(d);        // Night Party: prep, host takeover, the end-of-night bonus, the HUD chip
         hostDuties(d);
         route(d);
     }, err => {
@@ -4164,12 +3968,11 @@ function listenToRoom() {
 }
 /* ---------- the standard match result (every mode, A1) ----------
    When a match reaches its final state the host stores ONE result object in rooms/<code>/lastResult
-   (built by vault/result.js from the room's own state); every client then reports that same object to
-   the bank (vault.js). If the host doesn't write it within 5 s (left, offline), a client reports its own copy,
+   (built by modes/result.js from the room's own state); every client then reports that same object to
+   the bank (credits.js). If the host doesn't write it within 5 s (left, offline), a client reports its own copy,
    built from the same state. Reports are per match key; whatever pays for it must be idempotent. */
 let resultSeen = "", resultTimer = 0, resultWriting = "";
-const resultX = { draftStandings: s => DRAFT.standings(s, DRAFT.draftDb()) };
-function resultNow(d) { try { return resultOf(d, resultX); } catch (e) { console.error("result", e); return null; } }
+function resultNow(d) { try { return resultOf(d); } catch (e) { console.error("result", e); return null; } }
 function resultSync(d) {
     const r = resultNow(d);
     if (!r) { clearTimeout(resultTimer); resultTimer = 0; return; }
@@ -4191,32 +3994,22 @@ function resultEmit(r) {
     resultSeen = r.key; clearTimeout(resultTimer); resultTimer = 0;
     window.__aapResults = (window.__aapResults || []).concat([r]).slice(-20);
     console.info("[AAP result]", r.key, r);
-    const cvUsed = currentRoomData && currentRoomData.cv ? Object.values((currentRoomData.cv.used || {})["p" + myPlayer] || {}).map(Number) : [];
-    VAULT.reportResult(r, { me: Number(myPlayer), room, uid: (user && user.uid) || "", cvUsed });
+    CREDITS.reportResult(r, { me: Number(myPlayer), room, uid: user?.uid || "" });
     document.dispatchEvent(new CustomEvent("aap:result", { detail: r }));
 }
 
-/* an Anime TCG duel's result (one per challenge, built by the host into rooms/<code>/cvb/<bid>/res) */
-function duelReport(r, cvUsed) {
-    window.__aapResults = (window.__aapResults || []).concat([r]).slice(-20);
-    console.info("[AAP result]", r.key, r);
-    VAULT.reportResult(r, { me: Number(myPlayer), room, uid: (user && user.uid) || "", cvUsed: cvUsed || [] });
-    document.dispatchEvent(new CustomEvent("aap:result", { detail: r }));
-}
 let guardKey = "";
 function hostDuties(d) {
     if (!amHost() || exiting) return;
     const me = Number(myPlayer);
     if (Number(d.host) !== me) update(ref(db, "rooms/" + room), { host: me }).catch(() => {});     // hosting moved to me
-    NP.npDuties(d);      // Night Party controller (stages, brackets, results), in the lobby and during its matches
     if (!d.status || d.status === "waiting") {
         const gone = SLOTS.filter(i => d["player" + i] && d["player" + i].left);
-        if (gone.length) { const upd = {}; gone.forEach(i => { upd["player" + i] = null; upd["presence/p" + i] = null; upd["packs/p" + i] = null; upd["emote/p" + i] = null; upd["vloc/p" + i] = null; }); update(ref(db, "rooms/" + room), upd).catch(() => {}); }
-        CV.cvDuties(d);      // Anime TCG: start accepted challenges, resolve duel rounds, expire and clear old ones
+        if (gone.length) { const upd = {}; gone.forEach(i => { upd["player" + i] = null; upd["presence/p" + i] = null; upd["packs/p" + i] = null; upd["emote/p" + i] = null; }); update(ref(db, "rooms/" + room), upd).catch(() => {}); }
         return;
     }
     if (matchOver(d)) return;
-    const t = d.gameType || "classic", live = matchSeats(d).filter(i => d["player" + i] && !d["player" + i].left), min = t === "imposter" ? 3 : 2;
+    const t = d.gameType || "classic", live = matchSeats(d).filter(i => d["player" + i] && !d["player" + i].left), min = MODES[t]?.min ?? 2;
     if (live.length < min) {
         const k = "g" + d.matchId; if (guardKey === k) return; guardKey = k;
         toast("Not enough players left for this match. Back to the lobby.");
@@ -4233,9 +4026,7 @@ function hostDuties(d) {
             const k = "l" + d.matchId + ":" + d.uno.n; if (unoDutyKey !== k) { unoDutyKey = k; setTimeout(() => unoTx(u => unoSkipTurn(u, tp, " left, turn skipped.")), 0); }
         }
     }
-    if (t === "draft") DRAFT.draftDuties(d);
-    if (t === "feud") FEUD.feudDuties(d);
-    if (t === "likely") LIKELY.likelyDuties(d);
+    MODES[t]?.hostTick?.(d, modeContext);
     if (t === "classic" && d.status === "selecting" && gwSeats(d).every(s => pNode(d, s) && pNode(d, s).ready === true)) setTimeout(beginPlaying, 0);
 }
 let unoDutyKey = "";
@@ -4246,7 +4037,7 @@ function resetMatchState() {
     hbRoundKey = ""; hbSig = ""; imSig = ""; specSig = ""; hbSeen = { wrong: 0, order: 0, done: false, phase: "" }; imSeen = { phase: "", round: 0 };
     ["hbPicker", "imPicker", "unoColor", "unoTarget", "unoOver"].forEach(id => $(id).classList.add("hidden"));
     ["unoFx", "unoSight"].forEach(id => { const e = $(id); if (e) e.remove(); });
-    DRAFT.draftReset(); FEUD.feudReset(); LIKELY.likelyReset(); SKETCH.sketchReset(); CV.cvReset();
+    modes.forEach(m => m.reset?.(modeContext));
     $("rematchPanel").classList.add("hidden"); $("oppBanner").classList.add("hidden");
     closeResults(); vxKey = "";
 }
@@ -4261,43 +4052,20 @@ function matchIntro(d) {
 }
 let lastStatus = "";
 function route(d) {
-    const st = d.status || "waiting", spec = gwSpectating(d), drLive = (d.gameType === "draft" && st !== "waiting" && !!d.draft) || (d.gameType === "feud" && st !== "waiting" && !!d.feud) || (d.gameType === "likely" && st !== "waiting" && !!d.likely) || (d.gameType === "sketch" && st !== "waiting" && !!d.sketch) ; // a draft or a feud is watched live by everyone in the room
-    // NIGHT PARTY: between stages (and for anyone not in the running match) everyone is on the tournament screen;
-    // during an intermission a player may open their own Anime TCG page
-    if (NP.npActive(d) && (st === "waiting" || (!inMatch(d) && !spec && !drLive))) {
+    const st = d.status || "waiting", spec = gwSpectating(d), watchLive = MODES[d.gameType]?.watchLive && st !== "waiting" && !!d[d.gameType];
+    if (st === "waiting" || (!inMatch(d) && !spec && !watchLive)) {
         lastStatus = st;
-        if (st === "waiting" && VAULT.vaultWanted(d)) {
-            if ($("arcadeVault").classList.contains("hidden")) { closeOverlay("pause"); showOnly("arcadeVault"); window.scrollTo(0, 0); }
-            VAULT.renderPage(d); return;
-        }
-        if ($("party").classList.contains("hidden")) resetMatchState();
-        NP.showParty(d); return;
-    }
-    if (st === "waiting" || (!inMatch(d) && !spec && !drLive)) {
-        lastStatus = st;
-        // ANIME TCG: no shared screen. Each player sees their own Anime TCG page, their duel, a duel they watch, or the lobby.
-        const bid = st === "waiting" ? CV.duelWanted(d) : null, vault = st === "waiting" && VAULT.vaultWanted(d);
-        if (CV.practicing() && st === "waiting" && (vault || !$("cardvault").classList.contains("hidden"))) { CV.cvLoc(d, "b"); return; }      // Practice vs Bot / Rookie Training: stay on the duel screen
-        if (bid) { CV.cvLoc(d, "b"); CV.showDuel(d, bid); return; }
-        if (vault) {
-            if ($("arcadeVault").classList.contains("hidden")) { closeOverlay("pause"); showOnly("arcadeVault"); window.scrollTo(0, 0); }
-            CV.cvLoc(d, "v"); VAULT.renderPage(d); return;
-        }
-        CV.cvLoc(d, "l");
         if ($("lobby").classList.contains("hidden")) { resetMatchState(); showOnly("lobby"); seatSig = ""; }
         lobbyRender(d); return;
     }
-    if (lastStatus === "waiting" || lastStatus === "") { resetMatchState(); closeOverlay("vaultRw"); closeOverlay("shop"); }
+    if (lastStatus === "waiting" || lastStatus === "") { resetMatchState(); closeOverlay("rewards"); closeOverlay("shop"); }
     lastStatus = st;
     if (spec) { showGwSpec(d); return; }
     matchIntro(d);
-    if (d.gameType === "draft") { DRAFT.showDraft(d); return; }
-    if (d.gameType === "feud") { FEUD.showFeud(d); return; }
-    if (d.gameType === "likely") { LIKELY.showLikely(d); return; }
-    if (d.gameType === "sketch") { SKETCH.showSketch(d); return; }
-    if (d.gameType === "uno") { showUNO(d); return; }
-    if (d.gameType === "headbanz") { showHB(d); return; }
-    if (d.gameType === "imposter") { showIM(d); return; }
+    MODES[d.gameType]?.show(d, modeContext);
+}
+function showGuess(d) {
+    const st = d.status;
     if (st === "selecting") {
         if (!$("result").classList.contains("hidden")) { closeResults(); resultShown = false; }
         if ($("secret").classList.contains("hidden")) showSecretScreen(d);
@@ -4826,31 +4594,25 @@ function secretPower(text) {
     burstText(text, innerWidth / 2, innerHeight * .42, "#7df3ff"); shake(document.querySelector(".screen:not(.hidden)"), 14, 520);
 }
 async function initApp() {
-    DRAFT.initDraft({ db, ref, update, runTransaction, room: () => room, me: () => Number(myPlayer), data: () => currentRoomData, amHost, hostSlot, activeSlots, dealSlots, pName, pPub, avatarEl,
-        sfx, toast, showOnly, uiConfirm, lobbySet, lobbyRefresh, backToLobby: skip => window.backToLobby(skip), loadPacks: hbLoadPacks, HB_SERIES, ring, burstText, shake, countUp, flyClone, srvNow });
-    const feudCtx = { db, ref, update, get, onValue, runTransaction, room: () => room, me: () => Number(myPlayer), uid: () => (user && user.uid) || "", data: () => currentRoomData, amHost, hostSlot, activeSlots, dealSlots, pName, pPub, avatarEl,
-        sfx, toast, showOnly, uiConfirm, lobbySet, backToLobby: skip => window.backToLobby(skip), draftDb: () => DRAFT.draftLoad(), HB_SERIES, burstText, shake, countUp, motionOK };
-    FEUD.initFeud(feudCtx); LIKELY.initLikely(feudCtx); SKETCH.initSketch(feudCtx);
-    NP.initParty({ db, ref, update, room: () => room, me: () => Number(myPlayer), uid: () => (user && user.uid) || "", data: () => currentRoomData, amHost, hostSlot, activeSlots, pName, pPub, avatarEl,
-        sfx, toast, showOnly, uiConfirm, openOverlay, closeOverlay, lobbySet, motionOK, screen: () => currentScreen, modes: window.AAP_MODES,
-        modeInfo: m => { const M = MODES[m] || {}; return { name: M.name || m, color: M.color || "#d9a441", kanji: M.kanji || "?", tag: M.tag || "" }; },
-        seriesFor: m => (m === "classic" ? Object.keys(ANIME_LIBRARY) : m === "uno" ? Object.keys(UNO_DECKS) : Object.keys(HB_SERIES)).map(k => ({ k, label: (HB_SERIES[k] && HB_SERIES[k].label) || UNO_SHORT[k] || k })),
-        vaultReward: (tid, o) => VAULT.nightPartyReward(tid, { ...o, room, me: Number(myPlayer), other: activeSlots(currentRoomData).find(n => n !== Number(myPlayer)), started: currentRoomData.np.started }), openVault: () => VAULT.openVault(), recordNightParty: rec => { const a = profile.recordNightParty(rec); renderProfileCard(); return a; }, achToast });
-    const refresh = () => { if (currentRoomData && !exiting) route(currentRoomData); };
-    CV.initCardVault(Object.assign({}, feudCtx, { activeDeck: () => VAULT.activeDeckCards(), myName: () => profile.get().name, myPub: () => profile.public(), isHolo: id => !!((VAULT.bank.get().cards || {})[id] || {}).h,
-        report: duelReport, refresh, screen: () => currentScreen, inRoom: () => !!room, openVault: tab => VAULT.openVault(tab), flyClone, level: () => profile.level() }));
+    modeContext = {
+        db, ref, update, get, onValue, runTransaction, room: () => room, me: () => Number(myPlayer),
+        uid: () => user?.uid || "", data: () => currentRoomData, amHost, hostSlot, activeSlots, dealSlots,
+        pName, pPub, avatarEl, sfx, toast, showOnly, uiConfirm, lobbySet, lobbyRefresh, motionOK,
+        backToLobby: skip => window.backToLobby(skip), draftDb: MODES.draft.loadCharacters,
+        HB_SERIES, loadPacks: hbLoadPacks, ring, burstText, shake, countUp, flyClone, srvNow,
+        startGuess: gwStart, guessSeats: gwSeats, showGuess, gwDuelists, seriesSize: k => ANIME_LIBRARY[k]?.length || 0,
+        startHeadbanz: hbStart, showHeadbanz: showHB, checkCharacters, hbPrefetch,
+        UNO_DECK_RANGE, UNO_DECKS, unoDeckType, unoSpType, unoDeckKey, unoPrepDeck, deckPercent: () => unoDeckPct || 1,
+        startImposter: () => imBegin("first"), showImposter: showIM, startUno: unoStart, showUno: showUNO
+    };
+    await mountModes(modeContext);
     $("homeTitle").addEventListener("click", () => { const lg = $("homeTitle"); lg.classList.remove("zap"); void lg.offsetWidth; lg.classList.add("zap"); clearTimeout(logoTimer); logoTimer = setTimeout(() => { logoTaps = 0; }, 900); if (++logoTaps >= 5) { logoTaps = 0; secretPower(["PLUS ULTRA!", "DATTEBAYO!", "BANKAI!", "KAMEHAMEHA!", "DOMAIN EXPANSION!"][(Math.random() * 5) | 0]); } else sfx("tick"); });
     initGallery(ANIME_LIBRARY, Object.fromEntries(Object.keys(HB_SERIES).map(k => [k, HB_SERIES[k].label])));
     setProfileHooks({ sfx: sfx, toast: toast, onAchievement: achToast });
-    VAULT.initVault({ openOverlay, closeOverlay, sfx, toast, inRoom: () => !!room, hasName: () => !!profile.get().name, uiConfirm, avatarEl, styleName, styleTitle,
-        setLook: look => { const P = profile.get(); if (["sf", "bg", "ts", "uc", "vtn"].some(k => (P[k] || "") !== (look[k] || ""))) profile.update(look); },
-        profilePub: () => profile.public(), profileName: () => profile.get().name, startPractice: () => CV.startPractice(), hostMode: t => window.hostMode(t), setGameType: t => window.setGameType(t),
-        amHost: () => amHost(), db, ref, update, runTransaction, room: () => room, me: () => Number(myPlayer), pName, activeSlots,
-        seatCard, roomData: () => currentRoomData, roomCode: () => room, refresh, showOnly,
-        passCard, level: () => profile.level(),
-        crinkle: v => audio.crinkle(v), hostParty: () => window.createRoom({ vault: true }), joinParty: code => { $("joinCode").value = code; window.joinRoom(); } });
+    CREDITS.initCredits({ openOverlay, closeOverlay, sfx, toast, inRoom: () => !!room, hasName: () => !!profile.get().name,
+        setLook: look => { const P = profile.get(); if (["sf", "bg", "ts", "uc"].some(k => (P[k] || "") !== (look[k] || ""))) profile.update(look); } });
     SHOP.initShop({ sfx, toast, uiConfirm, openOverlay, closeOverlay, passCard, avatarEl, profilePub: () => profile.public(), level: () => profile.level(), inRoom: () => !!room,
-        setLook: look => { const P = profile.get(); if (["sf", "bg", "ts", "uc", "vtn"].some(k => (P[k] || "") !== (look[k] || ""))) profile.update(look); } });
+        setLook: look => { const P = profile.get(); if (["sf", "bg", "ts", "uc"].some(k => (P[k] || "") !== (look[k] || ""))) profile.update(look); } });
     WARD.initWardrobe({ sfx, toast, closeOverlay, openShop: where => SHOP.openShop(where), uid: () => (user && user.uid) || "" });
     SLOT.initCardSlot({ sfx, open: () => window.openProfile() });
     bindSettings(); syncDock(); renderProfileCard(); buildHomeModes();
@@ -4863,7 +4625,7 @@ async function initApp() {
     if (window.__splashDone || !$("boot")) audio.music.play("lobby"); else document.addEventListener("splashdone", () => { if (!room) audio.music.play("lobby"); }, { once: true });
     const boot = $("boot");       // the splash (index.html) leaves once it has played or been skipped, and the app is ready
     if (boot) { boot.classList.add("ready"); const go = () => { boot.classList.add("out"); setTimeout(() => boot.remove(), 650); }; if (window.__splashDone) go(); else document.addEventListener("splashdone", go, { once: true }); }
-    { const daily = () => setTimeout(() => VAULT.maybeShowDaily(), 1600); if (window.__splashDone) daily(); else document.addEventListener("splashdone", daily, { once: true }); }    // once a day, on the home screen
+    { const daily = () => setTimeout(() => CREDITS.maybeShowDaily(), 1600); if (window.__splashDone) daily(); else document.addEventListener("splashdone", daily, { once: true }); }    // once a day, on the home screen
     try { const n = sessionStorage.getItem("gw_notice"); if (n) { sessionStorage.removeItem("gw_notice"); setTimeout(() => toast(n), 400); } } catch (e) {}
     if (!user) { toast("Couldn't reach the game server. Check your connection and reload."); return; }
 

@@ -5,9 +5,8 @@
    player node so everybody sees the same card in every mode.
    ===================================================================== */
 
-import { addFrame, addScene } from "./collection.js?v=1";
-import { tierInfo } from "./vault/shop.js?v=19";
-import { NIGHT_PARTY } from "./party/config.js?v=2";
+import { addFrame, addScene } from "./collection.js?v=2";
+import { tierInfo } from "./shop/shop.js";
 
 const KEY = "gw_profile_v1";
 export const COLORS = ["#e11b1b", "#ff6a1a", "#f2c200", "#2ec4a6", "#3ea6ff", "#7a5cff", "#ff4fa8", "#e8e8f4"];
@@ -44,7 +43,6 @@ export const ACH = [
     { id: "uno_villain", icon: "😈", name: "Villain Arc", desc: "Play a Wild +4." },
     { id: "hype", icon: "📣", name: "Hype Man", desc: "Send 25 reactions." },
     { id: "new_look", icon: "🪞", name: "New Look", desc: "Pick a profile picture." },
-    { id: "np_win", icon: "🏆", name: "Night Party Winner", desc: "Win a Night Party tournament." },
     { id: "secret", icon: "🌀", name: "Ultra Instinct", desc: "Found a hidden technique on the main menu.", hidden: true }
 ];
 const MODE_KEYS = ["gw", "hb", "im", "uno"];
@@ -53,10 +51,14 @@ const MODE_KEYS = ["gw", "hb", "im", "uno"];
 function blank() {
     let legacy = ""; try { legacy = localStorage.getItem("gw_name") || ""; } catch (e) {}
     const c = COLORS[(Math.random() * COLORS.length) | 0];
-    return { v: 1, name: legacy, av: { t: "g", g: GLYPHS[(Math.random() * GLYPHS.length) | 0], c }, col: c, fr: "none", ttl: "rookie", xp: 0, st: {}, ach: {}, em: 0, sf: "", bg: "", ts: "", uc: "", vtn: "", np: { won: 0, played: 0, hist: [] } };
+    return { v: 1, name: legacy, av: { t: "g", g: GLYPHS[(Math.random() * GLYPHS.length) | 0], c }, col: c, fr: "none", ttl: "rookie", xp: 0, st: {}, ach: {}, em: 0, sf: "", bg: "", ts: "", uc: "" };
 }
 let P = blank();
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1) P = Object.assign(blank(), s); } catch (e) {}
+if ("vtn" in P || "np" in P || P.ach?.np_win || P.st?.cardvault || P.st?.party) {
+    delete P.vtn; delete P.np; delete P.ach?.np_win; delete P.st?.cardvault; delete P.st?.party;
+    try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {}
+}
 const subs = new Set();
 function persist() {
     try { localStorage.setItem(KEY, JSON.stringify(P)); localStorage.setItem("gw_name", P.name || ""); } catch (e) {}
@@ -93,18 +95,6 @@ export const profile = {
         persist();
         return { gain, before, after, levelUp: after.lvl > before.lvl, achievements: earned, streak: stAll.s, best: stAll.b, unlocked: unlocksBetween(before.lvl, after.lvl) };
     },
-    /* a finished Night Party, once per tournament id: { id, name, reward, winner (name), date, won } -> the achievement if new */
-    recordNightParty(rec) {
-        const np = P.np && Array.isArray(P.np.hist) ? P.np : (P.np = { won: 0, played: 0, hist: [] });
-        if (!rec || !rec.id || np.hist.some(h => h.id === rec.id)) return null;
-        np.played = (np.played | 0) + 1; if (rec.won) np.won = (np.won | 0) + 1;
-        np.hist.unshift({ id: String(rec.id), name: String(rec.name || "Night Party").slice(0, 60), reward: String(rec.reward || "").slice(0, 140), winner: String(rec.winner || "").slice(0, 40), date: Number(rec.date) || Date.now(), won: !!rec.won });
-        np.hist = np.hist.slice(0, NIGHT_PARTY.historyKeep);
-        const a = rec.won ? this._unlockSilent("np_win") : null;
-        persist();
-        return a;
-    },
-    nightParty() { return P.np && Array.isArray(P.np.hist) ? P.np : { won: 0, played: 0, hist: [] }; },
     _unlockSilent(id) { if (P.ach[id] || !ACH.find(a => a.id === id)) return null; P.ach[id] = Date.now(); return ACH.find(a => a.id === id); }
 };
 
@@ -154,8 +144,8 @@ export function avatarEl(p, { size = 48, cls = "", badge = false } = {}) {
     return el;
 }
 /* The player card exactly as the lobby draws it: the "1P" tag, the picture (with its frame), name, title and level.
-   p.bg (shop background) restyles the whole panel: .sbg[data-bg] in css/vault.css, over the lobby's stripes.
-   Used by the lobby seats (game.js), the Anime TCG Duel tab, so they always match. */
+   p.bg (shop background) restyles the whole panel: .sbg[data-bg] in css/credits.css, over the lobby's stripes.
+   Used by all lobby seats. */
 export function seatCard(p, { slot = 1, me = false, col = "", cls = "", size = 72 } = {}) {
     p = p || {};
     const s = document.createElement("div"), bg = tierInfo(p.bg) ? p.bg : "";
@@ -171,7 +161,7 @@ export function seatCard(p, { slot = 1, me = false, col = "", cls = "", size = 7
     return s;
 }
 /* THE ARCADE PASS: a credit-card-shaped player card (1.586:1). Picture with the equipped FRAME (avatarEl), the
-   equipped BACKGROUND over the whole card (the same .sbg[data-bg] skin CSS as the lobby seats, css/vault.css),
+   equipped BACKGROUND over the whole card (the same .sbg[data-bg] skin CSS as the lobby seats, css/credits.css),
    name with the username style, title with the title skin, level and the XP bar. A golden EMV chip on the right.
    Used on the main menu, as the Wardrobe's live preview and as the Shop's try-on, so all three always match.
    o = { xp: { lvl, into, need, pct }, ids (the home card: #pcName...), tilt, cls, empty (no name yet) } */
@@ -204,7 +194,7 @@ export function passCard(p, o = {}) {
     c.setAttribute("role", "img"); c.setAttribute("aria-label", "Arcade Pass: " + (p.name || "Player") + ", " + (p.ttl || "Rookie") + ", level " + ((xp && xp.lvl) || p.lvl || 1));
     return c;
 }
-/* animated frames and backgrounds pause while scrolled out of view (class fx-off; css/vault.css) */
+/* animated frames and backgrounds pause while scrolled out of view (class fx-off; css/credits.css) */
 let fxIO = null; const fxSeen = new Set();
 
 export function fxWatch(el) {

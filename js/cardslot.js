@@ -8,9 +8,9 @@
      When the Wardrobe closes (Save or Cancel) the card is ejected and slides back onto the menu.
    - Reduced effects: no carry, tilt or slide: a quick fade, the beep, and the Wardrobe opens at once.
    The card on the move is a clone ("ghost") laid over the page; the real pass stays in the layout (hidden), so
-   nothing else on the menu moves. Timings + the hint count: CARD_SLOT in js/vault/config.js.
+   nothing else on the menu moves. Timings + the hint count: CARD_SLOT in js/shop/config.js.
    ===================================================================== */
-import { CARD_SLOT as C } from "./vault/config.js?v=21";
+import { CARD_SLOT as C } from "./shop/config.js";
 
 const $ = id => document.getElementById(id);
 const USES = "aap_slot_uses";

@@ -1,8 +1,8 @@
 // Anime Draft: unit tests for the rules engine (no browser, no Firebase).
 // Run: node tools/draft-test.mjs
 import fs from "fs";
-import { buildDb, charRoles, roleSetFor, newMatch, act, actorOf, pickerOf, standings, autoMove, teamBreakdown, canPass, clashOf, clashTotal, DRAFT_RULES } from "../js/draft/draft.js";
-import { RARITIES, CHARS, ROLESETS } from "../js/draft/data.js";
+import { buildDb, charRoles, roleSetFor, newMatch, act, actorOf, pickerOf, standings, autoMove, teamBreakdown, canPass, clashOf, clashTotal, DRAFT_RULES } from "../js/modes/draft/draft.js";
+import { RARITIES, CHARS, ROLESETS } from "../js/modes/draft/data.js";
 
 let ok = 0, bad = 0;
 const t = (c, m) => { if (c) ok++; else { bad++; console.log("  ✘", m); } };

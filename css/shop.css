@@ -1,7 +1,7 @@
 /* =====================================================================
    THE ARCADE PASS (credit card) · THE SHOP (its own section) · THE WARDROBE (Edit player card)
    The pass is one renderer (profile.js passCard) used on the main menu, in the Wardrobe and in the Shop. Its
-   background skin is the same .sbg[data-bg] CSS as the lobby seats (css/vault.css), so both always match.
+   background skin is the same .sbg[data-bg] CSS as the lobby seats (css/credits.css), so both always match.
    ===================================================================== */
 
 /* ---------- the Arcade Pass ---------- */
@@ -12,7 +12,7 @@
     box-shadow: inset 0 0 0 1px rgba(255,228,160,.42), inset 0 1.5px 0 rgba(255,255,255,.32), inset 0 -2px 0 rgba(0,0,0,.45), 0 2px 0 rgba(0,0,0,.4), 0 22px 44px rgba(0,0,0,.55);
     transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .35s var(--e-out), box-shadow .35s; }
 .pass[data-tilt]:hover { box-shadow: inset 0 0 0 1px rgba(255,236,180,.6), inset 0 1.5px 0 rgba(255,255,255,.4), 0 2px 0 rgba(0,0,0,.4), 0 28px 54px rgba(0,0,0,.6); }
-/* the same skin as the lobby card (tier backgrounds come from css/vault.css), with the seat's stripe motif and edge */
+/* the same skin as the lobby card (tier backgrounds come from css/credits.css), with the seat's stripe motif and edge */
 .pass.sbg { box-shadow: inset 0 0 0 2px var(--sbg-edge, #555), inset 0 1.5px 0 rgba(255,255,255,.28), 0 22px 44px rgba(0,0,0,.55); }
 .pass.sbg::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-linear-gradient(135deg, var(--sbg-stripe, rgba(255,255,255,.04)) 0 10px, transparent 10px 20px); }
 .pass-sheen { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
@@ -157,7 +157,6 @@ body.fx-lite .shop-tile, body.fx-lite .shop-tile:hover, body.fx-lite .shop-tile:
 .sh-tab i { font-style: normal; color: #2ee8c5; }
 .sh-tab.on { color: #032019; background: linear-gradient(180deg, #7cf7e0, #2ee8c5); box-shadow: 0 0 18px rgba(46,232,197,.45); } .sh-tab.on i { color: #032019; }
 .shop-body { max-width: 1180px; margin: 0 auto; }
-.shop-body .vt-card, .shop-body .vt-sct { background: rgba(4,26,22,.82); box-shadow: inset 0 0 0 1px rgba(46,232,197,.22); }
 .sh-minipass { width: 118px; max-width: 100%; }
 .shop-top .shop-credits { grid-area: auto; justify-self: end; }   /* .av-credits names a grid area the Shop header doesn't have */
 .sh-new { display: inline-block; padding: 3px 7px 2px; border-radius: 99px; font: 800 9px/1.1 var(--f-mono); font-style: normal; letter-spacing: .14em; color: #22041a; background: linear-gradient(180deg, #ffb3e2, #ff4fa8); box-shadow: 0 0 12px rgba(255,79,168,.55); }
@@ -286,7 +285,6 @@ body.fx-lite .pass.equipped { animation: none; }
 .wd-sel { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.035); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 .wd-hint { margin: 0; font: 500 12px/1.45 var(--f-ui); color: var(--muted); }
 .wd-sh { display: flex; gap: 12px; align-items: center; }
-.wd-sart { flex: none; }
 .wd-st { display: grid; gap: 3px; min-width: 0; justify-items: start; }
 .wd-sn { font: 700 18px/1.1 var(--f-ui); color: var(--paper); }
 .wd-sg { font: 600 11px/1.2 var(--f-mono); letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
@@ -356,7 +354,6 @@ body.fx-lite .wd-item:hover { transform: none; }
     .ward-preview { width: 46%; max-width: 210px; }
     .wd-sel { flex: 1; min-width: 0; padding: 8px 10px; gap: 5px; max-height: 30dvh; overflow: auto; }
     .wd-sn { font-size: 14px; }
-    .wd-sart { display: none; }
     .wd-facts { grid-template-columns: 1fr; gap: 1px; font-size: 11px; }
     .wd-facts dd { margin-bottom: 3px; }
     .wd-hint { font-size: 11px; }
@@ -380,4 +377,3 @@ body.fx-lite .wd-item:hover { transform: none; }
 .sh-focus small { flex-basis: 100%; font: 700 10px/1 var(--f-mono); letter-spacing: .2em; color: #2ee8c5; }
 .sh-focus b { font: 700 18px/1.1 var(--f-ui); color: #fff; }
 .sh-focus span { flex: 1 1 220px; font: 500 13px/1.35 var(--f-ui); color: var(--muted); }
-.shop-body .vt-sct.hl { box-shadow: inset 0 0 0 2px #2ee8c5, 0 0 22px rgba(46,232,197,.35); }
