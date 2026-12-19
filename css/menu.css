@@ -175,6 +175,14 @@ body[data-scene="home"] .arc-floor { display: none; }
 .home-fire i + i { background: radial-gradient(ellipse 40% 50% at 52% 110%, rgba(255,170,60,.16), transparent 70%); animation-duration: 9s; animation-delay: -3s; }
 @media (hover: hover) and (pointer: fine) {
     #homeTitle .aa-mark { --aa-glow: 51,181,252; }
+    #home .coin-btn:not(:disabled) {
+        --b1: #1084cf; --b2: #08499c; --bd: rgba(139,234,255,.82);
+        --gl: rgba(51,181,252,.42); --gold-bright: #b6f3ff;
+    }
+    #joinArea > .btn.alt {
+        --b1: #abf1ff; --b2: #35b3f5; --t: #06192b; --bd: rgba(236,253,255,.85);
+        --gl: rgba(139,234,255,.5); --gold-bright: #e2faff; --accent-2: #8beaff;
+    }
     body[data-scene="home"]::before {
         background: radial-gradient(ellipse 42% 34% at 24% 20%, rgba(22,155,244,.20), transparent 70%),
             radial-gradient(ellipse 30% 26% at 82% 16%, rgba(139,234,255,.09), transparent 70%),
