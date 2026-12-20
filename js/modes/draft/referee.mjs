@@ -1,6 +1,6 @@
 import {randomInt} from 'node:crypto';
 import {newMatch,act,autoMove,actorOf,standings,clashOf,clashTotal,charRoles,pickerOf,sideOf,sidesOf,buildDb,DRAFT_RULES as R} from './draft.js';
-import {CHARS} from './data.js';
+import {pool as CHARS} from './pool.js';
 import {resultOf,resultToDb} from '../result.js';
 
 const db=buildDb(), rarity=id=>db[id].r, keys=['L','R'];

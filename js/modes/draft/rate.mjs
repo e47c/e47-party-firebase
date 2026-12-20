@@ -1,8 +1,8 @@
 // Offline build only. A new popularity snapshot requires an explicit edition change.
 import {readFileSync, writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {CHARS,ROLESETS,RARITIES,TIERS} from './data.js';
-import {BASIS} from './basis.js';
+import {CHARS as legacy,ROLESETS,RARITIES,TIERS} from './data.js';
+import {expand} from './catalogue.mjs';
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url)));
 const emit = (file, data) => {
     const url = new URL(file, import.meta.url);
@@ -10,6 +10,9 @@ const emit = (file, data) => {
     else writeFileSync(url, data);
 };
 const signals = read('signals.json'), bases = read('role-basis.json'), packs = read('../../../packs.json');
+const additions=read('expansion.json');
+const {roster:CHARS,notes:BASIS,extra,provenance}=expand(additions,packs,signals);
+const originalSize=Object.values(legacy).flat().length;
 for (const role of Object.values(ROLESETS).flat()) assert.ok(bases[role], role);
 const cut = [83,70,57,40], cap = [.03,.12,.30,.55];
 const mean = a => a.reduce((s,v)=>s+v,0)/a.length;
@@ -19,15 +22,13 @@ const max = Math.max(...Object.values(signals).map(x=>x.favourites));
 const grades={}, ratings={}, review=[], counts=[], edges=[], limited=[];
 const ids = new Set(Object.values(CHARS).flat().map(r=>r[0]));
 assert.equal(ids.size,Object.keys(signals).length);
-for (const [series,rows] of Object.entries(CHARS)) {
-    const N=rows.length, tier=TIERS[series], scale=mean([tier.p,tier.s]);
+const changes=[];
+const selectTier=(score,i,N)=>cut.findIndex((t,k)=>score>=t && i<Math.min(k===0?2:N,Math.ceil(cap[k]*N)));
+function ranked(series,rows) {
+    const tier=TIERS[series], scale=mean([tier.p,tier.s]);
     const strongest=rows.map(row=>mean(row.slice(...(series==='deathnote'?[8,14]:[2,10])).sort((a,b)=>b-a).slice(0,3)));
     const favs=rows.map(([id])=>signals[id].favourites);
-    const list=rows.map(([id,name],i)=>{
-        assert.ok(BASIS[id]);
-        if(/few feats|limited feats|thin|unknown|little shown|little combat|unconfirmed|no feats|speculat|unclear/i.test(BASIS[id])){
-            limited.push([series,id,name,BASIS[id].replaceAll('|','/')].join(' | '));
-        }
+    return rows.map(([id,name],i)=>{
         const {plot,favourites}=signals[id];
         const power=round(.65*pct(strongest[i],strongest)+.35*strongest[i]*(.65+.35*scale));
         const story={main:100,major:65,supporting:25}[plot];
@@ -36,13 +37,28 @@ for (const [series,rows] of Object.entries(CHARS)) {
         assert.ok(Number.isFinite(score));
         return {id,name,series,power,plot,story,favourites,fame,score};
     }).sort((a,b)=>b.score-a.score||b.power-a.power||b.favourites-a.favourites||a.id-b.id);
+}
+for (const [series,rows] of Object.entries(CHARS)) {
+    const list=ranked(series,rows), N=rows.length;
+    const prior=ranked(series,legacy[series]);
+    const previous=new Map(prior.map(({id,score},i)=>[id,RARITIES[selectTier(score,i,prior.length)]??RARITIES[4]]));
+    for(const [id,name] of legacy[series]){
+        assert.ok(BASIS[id]);
+        if(/few feats|limited feats|thin|unknown|little shown|little combat|unconfirmed|no feats|speculat|unclear/i.test(BASIS[id])){
+            limited.push([series,id,name,BASIS[id].replaceAll('|','/')].join(' | '));
+        }
+    }
     const histogram=RARITIES.map(()=>0);
     for (const [i,row] of list.entries()) {
         const base=cut.findIndex(t=>row.score>=t);
-        const idx=cut.findIndex((t,k)=>row.score>=t && i<Math.min(k===0?2:N,Math.ceil(cap[k]*N)));
+        const idx=selectTier(row.score,i,N);
         const rank=idx<0?4:idx;
         const near=cut.filter(t=>Math.abs(t-row.score)<=1);
         row.tier=RARITIES[rank].key;
+        const before=previous.get(row.id);
+        if(before && before.key!==row.tier) {
+            changes.push([series,row.name,row.id,before.key,row.tier,before.bonus+' → '+RARITIES[rank].bonus].join(' | '));
+        }
         row.rank=i+1;
         row.review=[...(base!==idx?['cap']:[]),...near.map(t=>'near '+t)].join(', ');
         if(row.review) edges.push([series,row.name,row.score,row.tier,row.review].join(' | '));
@@ -50,7 +66,9 @@ for (const [series,rows] of Object.entries(CHARS)) {
         ratings[row.id]=row;
         grades[row.id]=rank;
     }
-    counts.push([series,N,...histogram.reverse()].join(' | '));
+    histogram.reverse();
+    assert(histogram.every((n,i)=>!i||n<=histogram[i-1]),'Pyramid '+series);
+    counts.push([series,legacy[series].length,extra[series].length,N,...histogram].join(' | '));
     for (const [key,name,aliases,,favourites] of packs.series[series].chars) {
         const id=Number(key.slice(1));
         if (!Number.isSafeInteger(id)||!id||ids.has(id)) continue;
@@ -58,26 +76,51 @@ for (const [series,rows] of Object.entries(CHARS)) {
         review.push({series,id,name,aliases,favourites,reason:'Check identity, continuity, source, version, feats and role scores before inclusion.'});
     }
 }
+const extraGrades={};
+for(const id of Object.keys(additions)){extraGrades[id]=grades[id]; delete grades[id]}
+emit('pool.js','// Generated by rate.mjs. Only Anime Draft consumes this expanded roster.\n'+
+    "import {CHARS as original} from './data.js?v=3';\n"+
+    'const additions = '+JSON.stringify(extra).replaceAll('],[','],\n[')+';\n'+
+    'export const extraGrades = '+JSON.stringify(extraGrades)+';\n'+
+    'export const pool = Object.fromEntries(Object.entries(original).map(([k,rows])=>[k,rows.concat(additions[k])]));\n');
+emit('SOURCES.md',`# Draft 2 expansion notes
+
+All ${provenance.length} additions use identities from the supplied game packs. Parentheses preserve alternate pack spellings. The keys in [expansion.json](expansion.json) are the original pack IDs. The game reads a compiled pool. Citations are for human review only.
+
+Each note identifies the character and the story period used for the rating. Sources include the original manga, anime sites, publisher listings and episode guides. Some profile pages cover several characters. The Yotsuba profiles also use a secondary index keyed to the official Death Note guide. The references document characters and events. Numerical role estimates, story weight and rarity are editorial decisions. A low score for an unshown power means no performance credit for that version. It does not establish that the character could never use it.
+
+Series | Name and pack spelling | Version | Basis | Reference
+---|---|---|---|---
+${provenance.join('\n')}
+`);
 emit('grades.js','// Generated by rate.mjs\nexport const grades = '+JSON.stringify(grades)+';\n');
 emit('ratings.json',JSON.stringify(ratings,null,1)+'\n');
 emit('needs-review.json',JSON.stringify(review,null,1)+'\n');
-emit('REPORT.md',`# Anime Draft 2 · rating edition 1
+emit('REPORT.md',`# Anime Draft 2 · rating edition 2
 
-${Object.keys(ratings).length} inherited cards. [Individual scores and flags](ratings.json) · [Role definitions](role-basis.json) · [Versions and feat notes](basis.js) · [Raw ratings](data.js) · [Intake queue](needs-review.json)
+**${Object.keys(ratings).length} playable cards** · ${originalSize} inherited and ${provenance.length} added. [Expansion notes and sources](SOURCES.md) · [Expansion stats](expansion.json) · [Individual scores and flags](ratings.json) · [Role definitions](role-basis.json) · [Versions and feat notes](basis.js) · [Raw ratings](data.js) · [Intake queue](needs-review.json)
 
-These are editorial game ratings. The franchises do not publish this joint scoring system. The existing feat notes and rankings are the input. They have not been independently reconciled with all 18 Fandom wikis. The intake queue holds ${review.length} distinct additional pack IDs, including possible aliases and crossovers. **No expansion candidates are approved for play yet.** Verify the character, series, form, role evidence and artwork rights before promoting any. The first table after the distribution flags inherited entries whose notes mention uncertain or limited evidence. Major and lead classifications in signals.json are editorial and open to correction.
+These are editorial game ratings. The franchises do not publish this joint scoring system. The existing feat notes and rankings are the input. They have not been independently reconciled with all 18 Fandom wikis. The intake queue holds ${review.length} distinct additional pack IDs, including possible aliases and crossovers. These remaining candidates are excluded from the Draft pool. Verify the character, series, form, role evidence and artwork rights before promoting any. The first table after the distribution flags inherited entries whose notes mention uncertain or limited evidence. Major and lead classifications in signals.json are editorial and open to correction.
 
 ## Method
 
 * Use the documented version for all roles. The 1–100 anchors in data.js range from absent ability (1–10) to the best demonstrated feats (97–100). Existing Mixed multipliers remain unchanged.
 * Power (55%) uses the mean of the three strongest of eight non-Classic stats, or Death Note's six mental stats. Combine 65% within-series percentile of that mean with 35% of the mean times (0.65 + 0.35 × average of the series physical and special multipliers). This gives specialist feats weight without treating every series ceiling as identical.
 * Plot (25%) scores viewpoint leads 100, central allies or antagonists who drive major arcs 65, supporting cast 25.
-* Fame (20%) uses the game's 2026-12-14 AniList snapshot. Average the within-series percentile and 100 × log(1 + favourites) / log(1 + ${max}). Percentiles use tied midranks from 0 to 100. Round components and weighted total to two decimals.
+* Fame (20%) uses the game's 2026-12-14 AniList snapshot for inherited entries and the frozen 2026-10-10 series pack snapshot for additions. Average the within-series percentile and 100 × log(1 + favourites) / log(1 + ${max}). Percentiles use tied midranks from 0 to 100. Round components and weighted total to two decimals.
 * Mythical ≥83, Legendary ≥70, Epic ≥57, Rare ≥40, otherwise Common. Cumulative seats at or above each cutoff are limited to 3%, 12%, 30%, 55% respectively rounded up, with two Mythicals maximum. Resolve equal scores by power, favourites, then lower ID. Overflow goes to the next eligible tier. No minimum quota. Auction bonuses remain 8/6/4/2/0. A revised tier can therefore affect the bonus, never the underlying role score.
 
-Series | Total | Common | Rare | Epic | Legendary | Mythical
----|---:|---:|---:|---:|---:|---:
+Series | Before | Added | Total | Common | Rare | Epic | Legendary | Mythical
+---|---:|---:|---:|---:|---:|---:|---:|---:
 ${counts.join('\n')}
+
+## Tier changes from the original Draft 2 pool
+
+The larger series pools shift relative ranks and increase some tier caps. Applying the same formula to the original and expanded pools changes ${changes.length} inherited tiers. Their role values stay fixed. Only the rarity bonus in Auction is affected.
+
+Series | Character | ID | Previous | Expanded | Auction bonus
+---|---|---:|---|---|---
+${changes.join('\n')}
 
 ## Inherited evidence review
 

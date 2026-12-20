@@ -21,56 +21,12 @@
  },
  {
   "series": "onepiece",
-  "id": 17492,
-  "name": "Bepo",
-  "aliases": [
-   "ベポ"
-  ],
-  "favourites": 456,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 2750,
-  "name": "Tashigi",
-  "aliases": [
-   "Sergeant Tashigi",
-   "Captain-chan",
-   "たしぎ"
-  ],
-  "favourites": 432,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 43093,
-  "name": "Koala",
-  "aliases": [
-   "コアラ"
-  ],
-  "favourites": 427,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
   "id": 5413,
   "name": "Laboon",
   "aliases": [
    "ラブーン"
   ],
   "favourites": 395,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 40273,
-  "name": "Shirahoshi",
-  "aliases": [
-   "Mermaid Princess",
-   "Yowahoshi",
-   "しらほし"
-  ],
-  "favourites": 390,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -87,32 +43,12 @@
  },
  {
   "series": "onepiece",
-  "id": 134006,
-  "name": "Pudding Charlotte",
-  "aliases": [
-   "シャーロット・プリン"
-  ],
-  "favourites": 342,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
   "id": 146411,
   "name": "Xebec Rocks",
   "aliases": [
    "ロックス・D・ジーベック"
   ],
   "favourites": 328,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 172135,
-  "name": "Ulti",
-  "aliases": [
-   "うるティ"
-  ],
-  "favourites": 309,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -128,30 +64,6 @@
  },
  {
   "series": "onepiece",
-  "id": 67345,
-  "name": "Kinemon",
-  "aliases": [
-   "Foxfire",
-   "狐火の錦えもん",
-   "錦えもん"
-  ],
-  "favourites": 298,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 85651,
-  "name": "Rebecca",
-  "aliases": [
-   "The Undefeated Woman",
-   "The Phantom Princess",
-   "レベッカ"
-  ],
-  "favourites": 297,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
   "id": 19271,
   "name": "Hiluluk",
   "aliases": [
@@ -160,17 +72,6 @@
    "Hiluruk"
   ],
   "favourites": 296,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 141930,
-  "name": "Señor Pink",
-  "aliases": [
-   "Senor Pink",
-   "セニョール・ピンク"
-  ],
-  "favourites": 290,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -239,17 +140,6 @@
  },
  {
   "series": "onepiece",
-  "id": 59641,
-  "name": "Monet",
-  "aliases": [
-   "Harpy",
-   "モネ"
-  ],
-  "favourites": 212,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
   "id": 85557,
   "name": "Violet",
   "aliases": [
@@ -257,17 +147,6 @@
    "ヴァイオレット"
   ],
   "favourites": 197,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 126180,
-  "name": "Pedro",
-  "aliases": [
-   "Pedro of the Treetops",
-   "ペドロ"
-  ],
-  "favourites": 196,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -334,18 +213,6 @@
    "クンフージュゴン"
   ],
   "favourites": 185,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 6183,
-  "name": "Kaku",
-  "aliases": [
-   "Yamakaze (山風)",
-   "The Mountain Wind",
-   "カク"
-  ],
-  "favourites": 184,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -452,17 +319,6 @@
  },
  {
   "series": "onepiece",
-  "id": 20292,
-  "name": "Bege Capone",
-  "aliases": [
-   "Gang",
-   "カポネ・ベッジ"
-  ],
-  "favourites": 138,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
   "id": 6496,
   "name": "Chimney",
   "aliases": [
@@ -481,17 +337,6 @@
    "Cat Viper"
   ],
   "favourites": 137,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 4887,
-  "name": "Arlong",
-  "aliases": [
-   "Arlong the Saw",
-   "アーロン"
-  ],
-  "favourites": 134,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -771,18 +616,6 @@
    "X. Drake"
   ],
   "favourites": 91,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 2519,
-  "name": "Kuro",
-  "aliases": [
-   "Kuro of a Hundred Plans",
-   "Klahadore",
-   "Captain Kuro"
-  ],
-  "favourites": 89,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -1413,18 +1246,6 @@
    "Kiri no Raizou"
   ],
   "favourites": 40,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "onepiece",
-  "id": 9321,
-  "name": "Gin",
-  "aliases": [
-   "Ghin",
-   "Gin the Man-Demon",
-   "Cold Hearted Demon"
-  ],
-  "favourites": 39,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -3641,26 +3462,6 @@
  },
  {
   "series": "naruto",
-  "id": 2011,
-  "name": "Iruka Umino",
-  "aliases": [
-   "うみのイルカ"
-  ],
-  "favourites": 696,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
-  "id": 4799,
-  "name": "Akamaru",
-  "aliases": [
-   "赤丸"
-  ],
-  "favourites": 677,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
   "id": 121445,
   "name": "Himawari Uzumaki",
   "aliases": [
@@ -3671,62 +3472,12 @@
  },
  {
   "series": "naruto",
-  "id": 809,
-  "name": "Anko Mitarashi",
-  "aliases": [
-   "みたらしアンコ"
-  ],
-  "favourites": 438,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
   "id": 3735,
   "name": "Genma Shiranui",
   "aliases": [
    "不知火ゲンマ"
   ],
   "favourites": 392,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
-  "id": 3889,
-  "name": "Konohamaru Sarutobi",
-  "aliases": [
-   "猿飛木ノ葉丸"
-  ],
-  "favourites": 369,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
-  "id": 12563,
-  "name": "Hanabi Hyuuga",
-  "aliases": [
-   "日向ハナビ"
-  ],
-  "favourites": 344,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
-  "id": 14082,
-  "name": "Rin Nohara",
-  "aliases": [
-   "のはらリン"
-  ],
-  "favourites": 282,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
-  "id": 4223,
-  "name": "Gamabunta",
-  "aliases": [
-   "ガマブン太"
-  ],
-  "favourites": 248,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -3771,16 +3522,6 @@
  },
  {
   "series": "naruto",
-  "id": 4643,
-  "name": "Shizune",
-  "aliases": [
-   "シズネ"
-  ],
-  "favourites": 191,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
   "id": 16999,
   "name": "Gamakichi",
   "aliases": [
@@ -3798,26 +3539,6 @@
    "ウタカタ"
   ],
   "favourites": 171,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
-  "id": 18056,
-  "name": "Shikaku Nara",
-  "aliases": [
-   "奈良シカク"
-  ],
-  "favourites": 169,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
-  "id": 3052,
-  "name": "Tayuya",
-  "aliases": [
-   "多由也"
-  ],
-  "favourites": 152,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -3896,18 +3617,6 @@
   "name": "Hayate Gekkou",
   "aliases": [
    "月光ハヤテ"
-  ],
-  "favourites": 99,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "naruto",
-  "id": 11813,
-  "name": "Shukaku",
-  "aliases": [
-   "The Demon of the Sand",
-   "Ichibi",
-   "一尾の守鶴"
   ],
   "favourites": 99,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
@@ -7094,38 +6803,6 @@
  },
  {
   "series": "dragonball",
-  "id": 2102,
-  "name": "Chi-Chi",
-  "aliases": [
-   "チチ"
-  ],
-  "favourites": 358,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
-  "id": 2105,
-  "name": "Lunch",
-  "aliases": [
-   "Launch",
-   "Marilynn",
-   "Easy Pickings Lunch (頂きランチ)"
-  ],
-  "favourites": 342,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
-  "id": 3168,
-  "name": "Pan",
-  "aliases": [
-   "パン"
-  ],
-  "favourites": 290,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
   "id": 6127,
   "name": "Shen Long",
   "aliases": [
@@ -7148,79 +6825,12 @@
  },
  {
   "series": "dragonball",
-  "id": 6106,
-  "name": "Mr. Popo",
-  "aliases": [
-   "ミスター・ポポ"
-  ],
-  "favourites": 211,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
-  "id": 2143,
-  "name": "Mai",
-  "aliases": [
-   "マイ"
-  ],
-  "favourites": 158,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
   "id": 132369,
   "name": "Cheelai",
   "aliases": [
    "チライ"
   ],
   "favourites": 144,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
-  "id": 4850,
-  "name": "Kita no Kaiou",
-  "aliases": [
-   "King Kai",
-   "North Kai",
-   "North Kai King"
-  ],
-  "favourites": 143,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
-  "id": 677,
-  "name": "Pu'ar",
-  "aliases": [
-   "Puar",
-   "Pu'erh",
-   "Squeaker"
-  ],
-  "favourites": 139,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
-  "id": 7309,
-  "name": "Karin",
-  "aliases": [
-   "Korin",
-   "Cat Hermit",
-   "Balzar"
-  ],
-  "favourites": 124,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
-  "id": 2108,
-  "name": "Oolong",
-  "aliases": [
-   "Oolon",
-   "ウーロン"
-  ],
-  "favourites": 117,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -7286,17 +6896,6 @@
    "ギネ"
   ],
   "favourites": 57,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "dragonball",
-  "id": 2141,
-  "name": "Pilaf",
-  "aliases": [
-   "Emperor Pilaf",
-   "ピラフ"
-  ],
-  "favourites": 56,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -10638,36 +10237,6 @@
  },
  {
   "series": "jjk",
-  "id": 203015,
-  "name": "Riko Amanai",
-  "aliases": [
-   "天内理子"
-  ],
-  "favourites": 351,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
-  "id": 189238,
-  "name": "Kiyotaka Ijichi",
-  "aliases": [
-   "伊地知潔高"
-  ],
-  "favourites": 173,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
-  "id": 210846,
-  "name": "Akari Nitta",
-  "aliases": [
-   "新田明"
-  ],
-  "favourites": 152,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
   "id": 193479,
   "name": "Tsumiki Fushiguro",
   "aliases": [
@@ -10710,17 +10279,6 @@
  },
  {
   "series": "jjk",
-  "id": 281725,
-  "name": "Yuu Haibara",
-  "aliases": [
-   "Yu Haibara",
-   "灰原雄"
-  ],
-  "favourites": 59,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
   "id": 303313,
   "name": "Shiu Kong",
   "aliases": [
@@ -10743,32 +10301,12 @@
  },
  {
   "series": "jjk",
-  "id": 255175,
-  "name": "Misato Kuroi",
-  "aliases": [
-   "黒井美里"
-  ],
-  "favourites": 37,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
   "id": 306283,
   "name": "Yuuko Ozawa",
   "aliases": [
    "小沢優子"
   ],
   "favourites": 37,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
-  "id": 209694,
-  "name": "Haruta Shigemo",
-  "aliases": [
-   "重面春太"
-  ],
-  "favourites": 35,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -10803,16 +10341,6 @@
  },
  {
   "series": "jjk",
-  "id": 306194,
-  "name": "Reggie Star",
-  "aliases": [
-   "レジィ・スター"
-  ],
-  "favourites": 26,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
   "id": 210064,
   "name": "Sam",
   "aliases": [
@@ -10833,18 +10361,6 @@
  },
  {
   "series": "jjk",
-  "id": 217291,
-  "name": "Tengen",
-  "aliases": [
-   "Star",
-   "Master Tengen",
-   "天元"
-  ],
-  "favourites": 21,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
   "id": 306240,
   "name": "Remi",
   "aliases": [
@@ -10861,17 +10377,6 @@
    "沙織"
   ],
   "favourites": 18,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
-  "id": 210831,
-  "name": "Esou",
-  "aliases": [
-   "Eso",
-   "壊相"
-  ],
-  "favourites": 17,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -10906,32 +10411,12 @@
  },
  {
   "series": "jjk",
-  "id": 306243,
-  "name": "Iori Hazenoki",
-  "aliases": [
-   "黄櫨折"
-  ],
-  "favourites": 13,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
   "id": 320325,
   "name": "Arata Nitta",
   "aliases": [
    "新田新"
   ],
   "favourites": 12,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jjk",
-  "id": 210832,
-  "name": "Kechizu",
-  "aliases": [
-   "血塗"
-  ],
-  "favourites": 11,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -12406,36 +11891,6 @@
  },
  {
   "series": "demonslayer",
-  "id": 138990,
-  "name": "Hotaru Haganezuka",
-  "aliases": [
-   "鋼鐵塚蛍"
-  ],
-  "favourites": 925,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "demonslayer",
-  "id": 141692,
-  "name": "Kumo Oni Haha",
-  "aliases": [
-   "蜘蛛鬼「母」"
-  ],
-  "favourites": 438,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "demonslayer",
-  "id": 145288,
-  "name": "Aoi Kanzaki",
-  "aliases": [
-   "神崎アオイ"
-  ],
-  "favourites": 341,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "demonslayer",
   "id": 137810,
   "name": "Matsuemon Tennouji",
   "aliases": [
@@ -12456,16 +11911,6 @@
    "うこぎ"
   ],
   "favourites": 230,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "demonslayer",
-  "id": 193380,
-  "name": "Senjurou Rengoku",
-  "aliases": [
-   "煉獄千寿郎"
-  ],
-  "favourites": 207,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -12491,16 +11936,6 @@
  },
  {
   "series": "demonslayer",
-  "id": 141690,
-  "name": "Kumo Oni Ane",
-  "aliases": [
-   "蜘蛛鬼「姉」"
-  ],
-  "favourites": 146,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "demonslayer",
   "id": 145286,
   "name": "Naho Takada",
   "aliases": [
@@ -12517,16 +11952,6 @@
    "寺内きよ"
   ],
   "favourites": 96,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "demonslayer",
-  "id": 193379,
-  "name": "Shinjurou Rengoku",
-  "aliases": [
-   "煉獄槇寿郎"
-  ],
-  "favourites": 92,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -12561,33 +11986,12 @@
  },
  {
   "series": "demonslayer",
-  "id": 221375,
-  "name": "Amane Ubuyashiki",
-  "aliases": [
-   "Amane Himorogi",
-   "産屋敷あまね"
-  ],
-  "favourites": 76,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "demonslayer",
   "id": 246713,
   "name": "Koyuki",
   "aliases": [
    "恋雪"
   ],
   "favourites": 76,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "demonslayer",
-  "id": 171768,
-  "name": "Kotetsu",
-  "aliases": [
-   "小鉄"
-  ],
-  "favourites": 67,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -13356,27 +12760,6 @@
  },
  {
   "series": "bleach",
-  "id": 3100,
-  "name": "Nemu Kurotsuchi",
-  "aliases": [
-   "No.7",
-   "涅ネム"
-  ],
-  "favourites": 721,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 39609,
-  "name": "Riruka Dokugamine",
-  "aliases": [
-   "毒ヶ峰リルカ"
-  ],
-  "favourites": 688,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
   "id": 1090,
   "name": "Kuukaku Shiba",
   "aliases": [
@@ -13387,42 +12770,12 @@
  },
  {
   "series": "bleach",
-  "id": 3911,
-  "name": "Yumichika Ayasegawa",
-  "aliases": [
-   "綾瀬川弓親"
-  ],
-  "favourites": 250,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 3095,
-  "name": "Nanao Ise",
-  "aliases": [
-   "伊勢七緒"
-  ],
-  "favourites": 239,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
   "id": 1094,
   "name": "Tatsuki Arisawa",
   "aliases": [
    "有沢竜貴"
   ],
   "favourites": 209,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 7059,
-  "name": "Isane Kotetsu",
-  "aliases": [
-   "虎徹勇音"
-  ],
-  "favourites": 191,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -13443,26 +12796,6 @@
    "山田花太郎"
   ],
   "favourites": 175,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 22849,
-  "name": "Masaki Kurosaki",
-  "aliases": [
-   "黒崎真咲"
-  ],
-  "favourites": 147,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 2342,
-  "name": "Mashiro Kuna",
-  "aliases": [
-   "久南白"
-  ],
-  "favourites": 142,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -13497,16 +12830,6 @@
  },
  {
   "series": "bleach",
-  "id": 1091,
-  "name": "Ganju Shiba",
-  "aliases": [
-   "志波岩鷲"
-  ],
-  "favourites": 95,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
   "id": 48557,
   "name": "Ikumi Unagiya",
   "aliases": [
@@ -13523,17 +12846,6 @@
    "花天狂骨"
   ],
   "favourites": 86,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 74357,
-  "name": "Kirio Hikifune",
-  "aliases": [
-   "Grain King",
-   "曳舟桐生"
-  ],
-  "favourites": 81,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -13627,16 +12939,6 @@
    "ミニーニャ・マカロン"
   ],
   "favourites": 62,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 41126,
-  "name": "Yukio Hans Vorarlberna",
-  "aliases": [
-   "雪绪･ハンス･フォラルルベルナ"
-  ],
-  "favourites": 59,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -13885,16 +13187,6 @@
  },
  {
   "series": "bleach",
-  "id": 5176,
-  "name": "Kiyone Kotetsu",
-  "aliases": [
-   "虎徹清音"
-  ],
-  "favourites": 23,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
   "id": 24528,
   "name": "Zabimaru (Female)",
   "aliases": [
@@ -13944,16 +13236,6 @@
    "アーロニーロ・アルルエリ"
   ],
   "favourites": 21,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 18461,
-  "name": "Tetsuzaemon Iba",
-  "aliases": [
-   "射場鉄左衛門"
-  ],
-  "favourites": 20,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -14437,16 +13719,6 @@
   "aliases": [
    "Sushigawara",
    "獅子河原萌笑"
-  ],
-  "favourites": 6,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "bleach",
-  "id": 57685,
-  "name": "Ryuunosuke Yuki",
-  "aliases": [
-   "行木竜之介"
   ],
   "favourites": 6,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
@@ -16027,27 +15299,6 @@
  },
  {
   "series": "aot",
-  "id": 86017,
-  "name": "Hitch Dreyse",
-  "aliases": [
-   "ヒッチ・ドリス"
-  ],
-  "favourites": 537,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
-  "id": 62479,
-  "name": "Marco Bott",
-  "aliases": [
-   "Marco Bodt",
-   "マルコ・ボット"
-  ],
-  "favourites": 515,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
   "id": 62475,
   "name": "Carla Yeager",
   "aliases": [
@@ -16058,85 +15309,12 @@
  },
  {
   "series": "aot",
-  "id": 133218,
-  "name": "Niccolo",
-  "aliases": [
-   "Nicolo",
-   "Nikoro",
-   "ニコロ"
-  ],
-  "favourites": 349,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
-  "id": 71457,
-  "name": "Marlo Freudenberg",
-  "aliases": [
-   "マルロ・フロイデンベルク"
-  ],
-  "favourites": 134,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
-  "id": 127573,
-  "name": "Moblit Berner",
-  "aliases": [
-   "モブリット・バーナー"
-  ],
-  "favourites": 119,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
-  "id": 131440,
-  "name": "Eren Krueger",
-  "aliases": [
-   "The Owl",
-   "エレン・クルーガー"
-  ],
-  "favourites": 108,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
-  "id": 126849,
-  "name": "Nifa",
-  "aliases": [
-   "ニファ"
-  ],
-  "favourites": 55,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
   "id": 125664,
   "name": "Zofia",
   "aliases": [
    "ゾフィア"
   ],
   "favourites": 53,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
-  "id": 132738,
-  "name": "Kaya",
-  "aliases": [
-   "カヤ"
-  ],
-  "favourites": 51,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
-  "id": 83181,
-  "name": "Mina Carolina",
-  "aliases": [
-   "ミーナ・カロライナ"
-  ],
-  "favourites": 50,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -16209,16 +15387,6 @@
    "リーネ"
   ],
   "favourites": 21,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "aot",
-  "id": 62483,
-  "name": "Thomas Wagner",
-  "aliases": [
-   "トーマス・ワグナー"
-  ],
-  "favourites": 20,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -17425,103 +16593,12 @@
  },
  {
   "series": "mha",
-  "id": 89248,
-  "name": "Mei Hatsume",
-  "aliases": [
-   "発目明"
-  ],
-  "favourites": 1380,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 127427,
-  "name": "Nemuri Kayama",
-  "aliases": [
-   "R-Rated Hero: Midnight",
-   "Juu-hachi Kin Hero: Midnight (18禁ヒーロー ミッドナイト_",
-   "香山睡"
-  ],
-  "favourites": 1045,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 89900,
-  "name": "Tooru Hagakure",
-  "aliases": [
-   "Toru",
-   "Stealth Hero: Invisible Girl (ステルスヒーロー インビジブルガール)",
-   "葉隠透"
-  ],
-  "favourites": 585,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 89244,
-  "name": "Minoru Mineta",
-  "aliases": [
-   "Fresh-Picked Hero: Grape Juice ",
-   "峰田実"
-  ],
-  "favourites": 468,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 126734,
-  "name": "Camie Utsushimi",
-  "aliases": [
-   "現見ケミィ"
-  ],
-  "favourites": 442,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 89896,
-  "name": "Mashirao Ojiro",
-  "aliases": [
-   "Martial Arts Hero: Tailman",
-   "Butou Hero: Tailman (武闘ヒーローテイルマン)",
-   "尾白猿夫"
-  ],
-  "favourites": 305,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
   "id": 226254,
   "name": "Rody Soul",
   "aliases": [
    "ロディ・ソウル"
   ],
   "favourites": 271,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 89901,
-  "name": "Kouji Kouda",
-  "aliases": [
-   "Koji Koda",
-   "Petting Hero: Anima",
-   "Fureai Hero: Anima (ふれあいヒーロー アニマ)"
-  ],
-  "favourites": 249,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 129756,
-  "name": "Manami Aiba",
-  "aliases": [
-   "La Brava (ラブラバ)",
-   "Honey",
-   "相場愛美"
-  ],
-  "favourites": 234,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -17546,18 +16623,6 @@
  },
  {
   "series": "mha",
-  "id": 149180,
-  "name": "Kinoko  Komori",
-  "aliases": [
-   "Shemage",
-   "シーメイジ",
-   "小森希乃子"
-  ],
-  "favourites": 182,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
   "id": 160442,
   "name": "Moe Kamiji",
   "aliases": [
@@ -17569,17 +16634,6 @@
  },
  {
   "series": "mha",
-  "id": 149179,
-  "name": "Setsuna Tokage",
-  "aliases": [
-   "Lizardy (リザーディ)",
-   "取蔭切奈"
-  ],
-  "favourites": 154,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
   "id": 136897,
   "name": "Inko Midoriya",
   "aliases": [
@@ -17587,18 +16641,6 @@
    "绿谷引子"
   ],
   "favourites": 152,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 142169,
-  "name": "Emi Fukukado",
-  "aliases": [
-   "Ms.ミスジョーク",
-   "Ms. Joke",
-   "福門笑"
-  ],
-  "favourites": 149,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -17633,30 +16675,6 @@
    "知床知子"
   ],
   "favourites": 135,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 143537,
-  "name": "Shino Sousaki",
-  "aliases": [
-   "Shino Sosaki",
-   "Mandalay",
-   "送崎信乃"
-  ],
-  "favourites": 127,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "mha",
-  "id": 127426,
-  "name": "Ibara Shiozaki",
-  "aliases": [
-   "Vine (ヴァイン)",
-   "Maria (マリア)",
-   "塩崎茨"
-  ],
-  "favourites": 126,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -19755,26 +18773,6 @@
  },
  {
   "series": "hxh",
-  "id": 6088,
-  "name": "Menchi",
-  "aliases": [
-   "メンチ"
-  ],
-  "favourites": 322,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
-  "id": 24279,
-  "name": "Ponzu",
-  "aliases": [
-   "ポンズ"
-  ],
-  "favourites": 271,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
   "id": 209939,
   "name": "Nanika",
   "aliases": [
@@ -19791,16 +18789,6 @@
    "ミト・フリークス"
   ],
   "favourites": 150,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
-  "id": 17564,
-  "name": "Neon Nostrade",
-  "aliases": [
-   "ネオン＝ノストラード"
-  ],
-  "favourites": 134,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -19838,32 +18826,12 @@
  },
  {
   "series": "hxh",
-  "id": 33376,
-  "name": "Pokkle",
-  "aliases": [
-   "ポックル"
-  ],
-  "favourites": 84,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
   "id": 33378,
   "name": "Baise",
   "aliases": [
    "ヴェーゼ"
   ],
   "favourites": 79,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
-  "id": 22522,
-  "name": "Tonpa",
-  "aliases": [
-   "トンパ"
-  ],
-  "favourites": 65,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -20001,16 +18969,6 @@
  },
  {
   "series": "hxh",
-  "id": 33380,
-  "name": "Basho",
-  "aliases": [
-   "バショウ"
-  ],
-  "favourites": 25,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
   "id": 49757,
   "name": "Senchou",
   "aliases": [
@@ -20022,33 +18980,12 @@
  },
  {
   "series": "hxh",
-  "id": 63099,
-  "name": "Kastro",
-  "aliases": [
-   "カストロ"
-  ],
-  "favourites": 23,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
   "id": 83377,
   "name": "Peggy",
   "aliases": [
    "ペギー"
   ],
   "favourites": 23,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
-  "id": 55725,
-  "name": "Mizaistom Nana",
-  "aliases": [
-   "Ox",
-   "ミザイストム=ナナ"
-  ],
-  "favourites": 21,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -20126,16 +19063,6 @@
  },
  {
   "series": "hxh",
-  "id": 33379,
-  "name": "Squala",
-  "aliases": [
-   "スクワラ"
-  ],
-  "favourites": 14,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
   "id": 33308,
   "name": "Dwun",
   "aliases": [
@@ -20163,16 +19090,6 @@
    "イズナビ"
   ],
   "favourites": 13,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "hxh",
-  "id": 33299,
-  "name": "Goreinu",
-  "aliases": [
-   "ゴレイヌ"
-  ],
-  "favourites": 12,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -20841,16 +19758,6 @@
  },
  {
   "series": "deathnote",
-  "id": 30944,
-  "name": "Lind L. Tailor",
-  "aliases": [
-   "リンド・L・テイラ"
-  ],
-  "favourites": 12,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "deathnote",
   "id": 84527,
   "name": "Yumi Aizawa",
   "aliases": [
@@ -20895,46 +19802,6 @@
  },
  {
   "series": "deathnote",
-  "id": 1931,
-  "name": "Masahiko Kida",
-  "aliases": [
-   "樹多正彦"
-  ],
-  "favourites": 5,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "deathnote",
-  "id": 84503,
-  "name": "Suguru Shimura",
-  "aliases": [
-   "卓志村"
-  ],
-  "favourites": 5,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "deathnote",
-  "id": 84507,
-  "name": "Takeshi Ooi",
-  "aliases": [
-   "尾々井剛"
-  ],
-  "favourites": 5,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "deathnote",
-  "id": 84505,
-  "name": "Eiichi Takahashi",
-  "aliases": [
-   "鷹橋鋭"
-  ],
-  "favourites": 4,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "deathnote",
   "id": 84517,
   "name": "Larry Conners",
   "aliases": [
@@ -20953,79 +19820,6 @@
    "ドワイト・ゴードン"
   ],
   "favourites": 3,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "deathnote",
-  "id": 84513,
-  "name": "Kiichiro Osoreda",
-  "aliases": [
-   "恐田奇一郎"
-  ],
-  "favourites": 3,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "chainsaw",
-  "id": 174271,
-  "name": "Nyaako",
-  "aliases": [
-   "Meowy",
-   "ニャーコ"
-  ],
-  "favourites": 440,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "chainsaw",
-  "id": 174263,
-  "name": "Hirokazu Arai ",
-  "aliases": [
-   "荒井ヒロカズ"
-  ],
-  "favourites": 28,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "chainsaw",
-  "id": 289200,
-  "name": "Tomato no Akuma",
-  "aliases": [
-   "Tomato Devil",
-   "トマトの悪魔"
-  ],
-  "favourites": 10,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "chainsaw",
-  "id": 174266,
-  "name": "Nomo",
-  "aliases": [
-   "野茂"
-  ],
-  "favourites": 10,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "chainsaw",
-  "id": 174267,
-  "name": "Madoka",
-  "aliases": [
-   "円"
-  ],
-  "favourites": 7,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "chainsaw",
-  "id": 174275,
-  "name": "Hiru no Akuma",
-  "aliases": [
-   "Leech Devil",
-   "ヒルの悪魔"
-  ],
-  "favourites": 7,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -21158,17 +19952,6 @@
   "aliases": [
    "Denji's Father",
    "デンジの父"
-  ],
-  "favourites": 2,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "chainsaw",
-  "id": 174276,
-  "name": "Taifuu no Akuma",
-  "aliases": [
-   "Typhoon Devil",
-   "台風の悪魔"
   ],
   "favourites": 2,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
@@ -21685,27 +20468,6 @@
  },
  {
   "series": "blackclover",
-  "id": 124443,
-  "name": "Lily Aquaria",
-  "aliases": [
-   "Sister Lily",
-   "リリー・アクアリア"
-  ],
-  "favourites": 303,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
-  "id": 124460,
-  "name": "Sekke Bronzazza",
-  "aliases": [
-   "セッケ・ブロンザッザ"
-  ],
-  "favourites": 119,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
   "id": 192588,
   "name": "Licita",
   "aliases": [
@@ -21749,37 +20511,6 @@
  },
  {
   "series": "blackclover",
-  "id": 124993,
-  "name": "Kahono",
-  "aliases": [
-   "カホノ"
-  ],
-  "favourites": 61,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
-  "id": 124454,
-  "name": "Marx Francois",
-  "aliases": [
-   "マルクス・フランソワ"
-  ],
-  "favourites": 58,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
-  "id": 124989,
-  "name": "Majo Ou",
-  "aliases": [
-   "Witch queen",
-   "魔女王"
-  ],
-  "favourites": 55,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
   "id": 124972,
   "name": "Acier Silva",
   "aliases": [
@@ -21787,39 +20518,6 @@
    "アシエ・シルヴァ"
   ],
   "favourites": 53,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
-  "id": 124524,
-  "name": "Kirsch Vermillion",
-  "aliases": [
-   "キルシュ・ヴァーミリオン"
-  ],
-  "favourites": 45,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
-  "id": 174451,
-  "name": "Patry",
-  "aliases": [
-   "Patolli",
-   "Patori",
-   "Licht"
-  ],
-  "favourites": 43,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
-  "id": 174446,
-  "name": "Undine",
-  "aliases": [
-   "Spirit of Water",
-   "ウンディーネ"
-  ],
-  "favourites": 40,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -21840,16 +20538,6 @@
    "マリー・アドレイ"
   ],
   "favourites": 37,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
-  "id": 124994,
-  "name": "Kiato",
-  "aliases": [
-   "キアト"
-  ],
-  "favourites": 36,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -21882,17 +20570,6 @@
    "ザラ・イデアーレ"
   ],
   "favourites": 28,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "blackclover",
-  "id": 124995,
-  "name": "Ladros",
-  "aliases": [
-   "Radorosu",
-   "ラドロス"
-  ],
-  "favourites": 26,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -22870,38 +21547,6 @@
  },
  {
   "series": "jojo",
-  "id": 90167,
-  "name": "Reimi  Sugimoto",
-  "aliases": [
-   "杉本鈴美"
-  ],
-  "favourites": 628,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
-  "id": 24819,
-  "name": "Mikitaka Hasekura",
-  "aliases": [
-   "Nu Mikitakazo Nshi",
-   "支倉 未起隆"
-  ],
-  "favourites": 455,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
-  "id": 130139,
-  "name": "Tonio Trussardi",
-  "aliases": [
-   "Antonio Volpe",
-   "トニオ・トラサルディー"
-  ],
-  "favourites": 312,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
   "id": 21962,
   "name": "Suzie Q",
   "aliases": [
@@ -22919,18 +21564,6 @@
    "エリナ・ペンドルトン"
   ],
   "favourites": 235,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
-  "id": 42156,
-  "name": "Shigekiyo Yanguu",
-  "aliases": [
-   "Shigechi (重ちー)",
-   "Fatty",
-   "矢安宮重清"
-  ],
-  "favourites": 201,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -22956,33 +21589,12 @@
  },
  {
   "series": "jojo",
-  "id": 131540,
-  "name": "Mariah",
-  "aliases": [
-   "Maraia",
-   "マライア"
-  ],
-  "favourites": 144,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
   "id": 21957,
   "name": "Smokey Brown",
   "aliases": [
    "スモーキー・ブラウン"
   ],
   "favourites": 135,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
-  "id": 130133,
-  "name": "Hayato Kawajiri",
-  "aliases": [
-   "川尻早人"
-  ],
-  "favourites": 134,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -22997,18 +21609,6 @@
  },
  {
   "series": "jojo",
-  "id": 79703,
-  "name": "Boingo",
-  "aliases": [
-   "Mondatta",
-   "Voing",
-   "ボインゴ"
-  ],
-  "favourites": 111,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
   "id": 142968,
   "name": "Coco Jumbo",
   "aliases": [
@@ -23016,17 +21616,6 @@
    "ココ・ジャンボ"
   ],
   "favourites": 110,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
-  "id": 130132,
-  "name": "Yuuya Fungami",
-  "aliases": [
-   "Yuya Fungami",
-   "噴上裕也"
-  ],
-  "favourites": 105,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -23050,26 +21639,6 @@
    "アン"
   ],
   "favourites": 86,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
-  "id": 130608,
-  "name": "Gwess",
-  "aliases": [
-   "グェス"
-  ],
-  "favourites": 83,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "jojo",
-  "id": 130153,
-  "name": "Melone",
-  "aliases": [
-   "メローネ"
-  ],
-  "favourites": 80,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -24751,26 +23320,6 @@
  },
  {
   "series": "rezero",
-  "id": 181313,
-  "name": "Patrasche",
-  "aliases": [
-   "パトラッシュ"
-  ],
-  "favourites": 488,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
-  "id": 141858,
-  "name": "Petra Leyte",
-  "aliases": [
-   "ペトラ・レイテ"
-  ],
-  "favourites": 438,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
   "id": 174072,
   "name": "Ryuuzu Meyer",
   "aliases": [
@@ -24779,48 +23328,6 @@
    "Bilma"
   ],
   "favourites": 164,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
-  "id": 182088,
-  "name": "Kenichi Natsuki",
-  "aliases": [
-   "菜月賢一"
-  ],
-  "favourites": 95,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
-  "id": 183732,
-  "name": "Fortuna",
-  "aliases": [
-   "Mother Fortuna",
-   "フォルトナ"
-  ],
-  "favourites": 91,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
-  "id": 183731,
-  "name": "Liliana Masquerade",
-  "aliases": [
-   "Diva",
-   "リリアナ・マスカレード"
-  ],
-  "favourites": 83,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
-  "id": 182087,
-  "name": "Naoko Natsuki",
-  "aliases": [
-   "菜月菜穂子"
-  ],
-  "favourites": 80,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -24843,26 +23350,6 @@
    "シルフィ"
   ],
   "favourites": 34,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
-  "id": 203919,
-  "name": "Hetaro Pearlbaton",
-  "aliases": [
-   "ヘータロー・パールバトン"
-  ],
-  "favourites": 32,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
-  "id": 187763,
-  "name": "Tivey Pearlbaton",
-  "aliases": [
-   "ティビー・パールバトン"
-  ],
-  "favourites": 29,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -24906,16 +23393,6 @@
    "アーチ"
   ],
   "favourites": 21,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "rezero",
-  "id": 205259,
-  "name": "Schult",
-  "aliases": [
-   "シュルト"
-  ],
-  "favourites": 13,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -25485,26 +23962,6 @@
  },
  {
   "series": "fireforce",
-  "id": 191538,
-  "name": "Ritsu",
-  "aliases": [
-   "リツ"
-  ],
-  "favourites": 58,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
-  "id": 171895,
-  "name": "Asako Hague",
-  "aliases": [
-   "アサコ・アーグ"
-  ],
-  "favourites": 56,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
   "id": 174550,
   "name": "Mari Kusakabe",
   "aliases": [
@@ -25513,17 +23970,6 @@
    "日下部万里"
   ],
   "favourites": 51,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
-  "id": 174745,
-  "name": "Pan Ko Paat",
-  "aliases": [
-   "パーン",
-   "パート・コ・パーン"
-  ],
-  "favourites": 36,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -25539,33 +23985,12 @@
  },
  {
   "series": "fireforce",
-  "id": 150321,
-  "name": "Yuu",
-  "aliases": [
-   "ユウ"
-  ],
-  "favourites": 29,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
   "id": 195425,
   "name": "Orochi ",
   "aliases": [
    "オロチ"
   ],
   "favourites": 29,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
-  "id": 193747,
-  "name": "Scop",
-  "aliases": [
-   "Schop",
-   "スコップ"
-  ],
-  "favourites": 27,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -25578,16 +24003,6 @@
    "人形使い"
   ],
   "favourites": 25,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
-  "id": 160042,
-  "name": "Yona",
-  "aliases": [
-   "ヨナ"
-  ],
-  "favourites": 19,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -25613,16 +24028,6 @@
  },
  {
   "series": "fireforce",
-  "id": 194520,
-  "name": "Takigi Oze",
-  "aliases": [
-   "尾瀬滝義"
-  ],
-  "favourites": 17,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
   "id": 195427,
   "name": "Amon Hajiki",
   "aliases": [
@@ -25640,16 +24045,6 @@
    "メラメラ"
   ],
   "favourites": 16,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
-  "id": 171894,
-  "name": "Souichirou Hague",
-  "aliases": [
-   "蒼一郎・アーグ"
-  ],
-  "favourites": 14,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -25769,16 +24164,6 @@
  },
  {
   "series": "fireforce",
-  "id": 171899,
-  "name": "Mirage",
-  "aliases": [
-   "ミラージユ"
-  ],
-  "favourites": 3,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
   "id": 174549,
   "name": "Raffles III",
   "aliases": [
@@ -25818,16 +24203,6 @@
    "フェアリー"
   ],
   "favourites": 3,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "fireforce",
-  "id": 171897,
-  "name": "Flail",
-  "aliases": [
-   "フレイル"
-  ],
-  "favourites": 2,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -26093,49 +24468,6 @@
  },
  {
   "series": "frieren",
-  "id": 319598,
-  "name": "Stoltz",
-  "aliases": [
-   "シュトルツ"
-  ],
-  "favourites": 66,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "frieren",
-  "id": 326830,
-  "name": "Voll Jii",
-  "aliases": [
-   "Old Man Voll",
-   "フォル爺"
-  ],
-  "favourites": 48,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "frieren",
-  "id": 318147,
-  "name": "Granat Hakushaku",
-  "aliases": [
-   "Graf Granat",
-   "グラナト伯爵"
-  ],
-  "favourites": 27,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "frieren",
-  "id": 319599,
-  "name": "Tsurugi no Sato no Satoosa",
-  "aliases": [
-   "Chief of Sword Village",
-   "剣の里の里長"
-  ],
-  "favourites": 27,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "frieren",
   "id": 315641,
   "name": "Neko",
   "aliases": [
@@ -26167,16 +24499,6 @@
  },
  {
   "series": "frieren",
-  "id": 327299,
-  "name": "Lernen",
-  "aliases": [
-   "レルネン"
-  ],
-  "favourites": 11,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "frieren",
   "id": 393045,
   "name": "Yun",
   "aliases": [
@@ -26192,17 +24514,6 @@
   "aliases": [
    "Demon Child",
    "悪魔の子"
-  ],
-  "favourites": 9,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "frieren",
-  "id": 326423,
-  "name": "Senshi Gorilla",
-  "aliases": [
-   "Warrior Gorilla",
-   "戦士ゴリラ"
   ],
   "favourites": 9,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
@@ -27361,53 +25672,12 @@
  },
  {
   "series": "gachiakuta",
-  "id": 298961,
-  "name": "August Stilza",
-  "aliases": [
-   "オーガスト・スティルザ"
-  ],
-  "favourites": 230,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "gachiakuta",
-  "id": 298950,
-  "name": "Tomme Mima",
-  "aliases": [
-   "トウム・ミマ"
-  ],
-  "favourites": 73,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "gachiakuta",
-  "id": 266434,
-  "name": "Chiwa",
-  "aliases": [
-   "チワ"
-  ],
-  "favourites": 18,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "gachiakuta",
   "id": 298956,
   "name": "Gob",
   "aliases": [
    "ゴブ"
   ],
   "favourites": 17,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "gachiakuta",
-  "id": 298963,
-  "name": "Alice Stilza",
-  "aliases": [
-   "Old Lady",
-   "スティルザアリス"
-  ],
-  "favourites": 14,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
  },
  {
@@ -27726,56 +25996,6 @@
   "name": "Mister",
   "aliases": [
    "おじさん"
-  ],
-  "favourites": 0,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "windbreaker",
-  "id": 332989,
-  "name": "Yuuto Kusumi",
-  "aliases": [
-   "楠見結斗"
-  ],
-  "favourites": 9,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "windbreaker",
-  "id": 332990,
-  "name": "Takeshi Enomoto",
-  "aliases": [
-   "榎本健史"
-  ],
-  "favourites": 6,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "windbreaker",
-  "id": 332261,
-  "name": "Jien Yanagita",
-  "aliases": [
-   "柳田慈円"
-  ],
-  "favourites": 3,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "windbreaker",
-  "id": 332259,
-  "name": "Youdai Matsumoto",
-  "aliases": [
-   "松本陽大"
-  ],
-  "favourites": 1,
-  "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."
- },
- {
-  "series": "windbreaker",
-  "id": 366447,
-  "name": "Hansuke Tone",
-  "aliases": [
-   "利根帆介"
   ],
   "favourites": 0,
   "reason": "Check identity, continuity, source, version, feats and role scores before inclusion."

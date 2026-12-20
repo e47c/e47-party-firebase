@@ -1,6 +1,7 @@
 import { grades } from "./grades.js";
+import { pool as draftPool, extraGrades } from "./pool.js";
 // Draft 2. The local referee owns the match. Browser uses the same catalogue for presentation.
-import { CHARS, ROLESETS, ROLE_ICONS, RARITIES, TIERS, DRAFT_VERSION } from "./data.js?v=3";
+import { ROLESETS, ROLE_ICONS, RARITIES, TIERS, DRAFT_VERSION } from "./data.js?v=3";
 
 /* tunable rules: see README "Anime Draft" for which ones are still open for balancing */
 export const DRAFT_RULES = {
@@ -30,7 +31,11 @@ export function draftLoad() {
     dbP = Promise.all([
         fetch("data/draft-pop.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null),
         loadPacks().catch(() => null)
-    ]).then(([pop, packs]) => { DB = buildDb(pop, packs); return DB; });
+    ]).then(([pop, packs]) => {
+        DB = buildDb(pop, packs);
+        // Feud uses this loader for its original aliases. Keep Draft-only IDs private.
+        return Object.fromEntries(Object.entries(DB).filter(([id]) => !Object.hasOwn(extraGrades, id)));
+    });
     return dbP;
 }
 // pop: data/draft-pop.json (weekly AniList sync). packs: packs.json (Headbanz' AniList download), the fallback.
@@ -38,7 +43,7 @@ export function buildDb(pop, packs) {
     const fromPacks = {};
     if (packs && packs.series) Object.values(packs.series).forEach(sr => (sr.chars || []).forEach(c => { fromPacks[String(c[0]).slice(1)] = [Number(c[4]) || 0, c[3] || ""]; }));
     const db = {};
-    Object.entries(CHARS).forEach(([key, rows]) => rows.forEach(r => {
+    Object.entries(draftPool).forEach(([key, rows]) => rows.forEach(r => {
         if (db[r[0]]) return;
         const p = (pop && pop.chars && pop.chars[r[0]]) || fromPacks[r[0]] || [0, ""];
         db[r[0]] = { id: r[0], n: r[1], s: key, v: r.slice(2), f: Number(p[0]) || 0, img: p[1] ? (/^http/.test(p[1]) ? p[1] : IMG + p[1]) : "" };
@@ -47,7 +52,7 @@ export function buildDb(pop, packs) {
     return db;
 }
 export function rankRarity(db) {
-    for (const c of Object.values(db)) c.r = grades[c.id];
+    for (const c of Object.values(db)) c.r = grades[c.id] ?? extraGrades[c.id];
     return db;
 }
 
@@ -263,7 +268,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const dType = d => d && d.draftType === "auction" ? "auction" : "build";
 const dFmt = d => [1, 2, 3, 4].includes(Number(d && d.draftFmt)) ? Number(d.draftFmt) : 1;
 const dClassic = d => !!d && d.draftRoles === "classic";
-const dSeries = d => arr(d && d.animes).filter(k => CHARS[k]);
+const dSeries = d => arr(d && d.animes).filter(k => Object.hasOwn(draftPool, k));
 const label = k => (X.HB_SERIES[k] || { label: k }).label;
 export const draftPrefs = p => ({ draftType: p.draftType === "auction" ? "auction" : "build", draftFmt: [1, 2, 3, 4].includes(Number(p.draftFmt)) ? Number(p.draftFmt) : 1, draftRoles: p.draftRoles === "classic" ? "classic" : "auto" });
 export const draftPrefsOf = d => ({ draftType: dType(d), draftFmt: dFmt(d), draftRoles: dClassic(d) ? "classic" : "auto" });
@@ -304,7 +309,7 @@ export function draftHint(d) {
     return n === 1 ? "One series ticked: its own six roles. Tick two or more for the Mixed roles." : n > 1 ? n + " series ticked: the six Mixed roles. Characters only come from the series you tick." : "Tick the series for the character pool.";
 }
 export function draftReq(d) {
-    const keys = dSeries(d), act = X.dealSlots(d), type = dType(d), N = dFmt(d), pool = keys.reduce((n, k) => n + CHARS[k].length, 0);
+    const keys = dSeries(d), act = X.dealSlots(d), type = dType(d), N = dFmt(d), pool = keys.reduce((n, k) => n + draftPool[k].length, 0);
     if (!keys.length) return { ok: false, msg: "Tick at least one series." };
     let extra = "";
     if (type === "build") {
@@ -363,8 +368,8 @@ async function request(move) {
 async function prepare(d) {
     if(!registration) registration=request({k:'register'}).catch(e=>{registration=null;throw e});
     assets??=import('./arena.js').then(async mod=>{
-        const db=await draftLoad();
-        arena=mod.createArena({X,db,label,move,start:draftStart});
+        await draftLoad();
+        arena=mod.createArena({X,db:DB,label,move,start:draftStart});
         return arena;
     });
     const [ui]=await Promise.all([assets,registration]);

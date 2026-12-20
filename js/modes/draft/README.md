@@ -33,6 +33,7 @@ From the repository root, run these tests. The last command needs the local emul
 
 ```sh
 node js/modes/draft/rate.mjs --check
+node js/modes/draft/pool-test.mjs
 node tools/draft-check.mjs
 node tools/draft-test.mjs
 node tools/modes-test.mjs
@@ -40,4 +41,4 @@ node js/modes/draft/referee-test.mjs
 node js/modes/draft/rules-test.mjs
 ```
 
-Run rate.mjs without --check only when intentionally regenerating the published rating files. Frozen scores are independent of the weekly popularity refresh. The shared roster and role values remain unchanged while references are pending. The local card gallery uses supplied portraits. The ten short Opus cues were synthesized for Draft 2.
+Run rate.mjs without --check only when intentionally regenerating the published rating files. Frozen scores are independent of the weekly popularity refresh. The shared roster keeps its 831 entries and original role values. Only Draft uses the expanded 1,000-card pool. See [the rating report](REPORT.md) and [expansion references](SOURCES.md) for sources, scope and review flags. The local card gallery uses supplied portraits. The ten short Opus cues were synthesized for Draft 2.

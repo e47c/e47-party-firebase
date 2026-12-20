@@ -3,20 +3,36 @@
 <title>Frame gallery · Anime Draft 2</title>
 <link rel="icon" href="data:,">
 <style>
-body{margin:0;min-width:1200px;background:radial-gradient(ellipse at 50% 32%,#38261a,transparent 70%),#0c090b;color:#ffedd3;min-height:100vh;display:grid;place-items:center;text-align:center}
-main{width:min(92vw,1660px)}
-h1{font:normal clamp(56px,5.5vw,100px)/1 Impact;margin:12px 0 4.8vw;text-transform:uppercase}
-h1 span{color:#e3b561}
-header,footer{font:600 13px 'Segoe UI';color:#e6be81;letter-spacing:.27em;text-transform:uppercase}
-section{display:grid;grid-template-columns:repeat(5,1fr);gap:2.25vw}
-footer{margin:4vw 0 0;border-top:1px solid #bd995557;padding-top:2vw;letter-spacing:.12em}
+body{
+    margin:0;min-width:1200px;min-height:100vh;display:grid;place-items:center;text-align:center;
+    background:radial-gradient(ellipse at 50% 15%,#39291c7a,transparent 52%),radial-gradient(ellipse at 73% 46%,#30151e6b,transparent 50%),#07080e;
+    color:#fff0d9;font:600 13px/1.35 'Segoe UI',Arial,sans-serif;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.4;
+    background:radial-gradient(1px 1px at 23% 70%,#ffeac4,transparent),radial-gradient(1.4px 1.4px at 70% 10%,#efaf56,transparent),radial-gradient(1px 1px at 50% 60%,#fff0d0,transparent);
+    background-size:203px 137px,229px 181px,173px 313px;mask:linear-gradient(#0006,#000 50%,#0005)}
+main{width:min(92vw,171vh,1840px)}
+h1{font:normal clamp(48px,7.6vh,110px)/1 Impact,'Arial Narrow',sans-serif;margin:1.8vh 0 0;text-transform:uppercase;letter-spacing:.024em}
+h1 span{background:linear-gradient(#fff8da,#ffdd92 38%,#d6a04c 68%,#edbd73);color:transparent;background-clip:text}
+header,footer{display:flex;align-items:center;justify-content:center;gap:20px;color:#e5c18b;letter-spacing:.27em;text-transform:uppercase;font-size:clamp(11px,1.45vh,20px)}
+header::before,header::after,footer::before,footer::after{content:"";width:14%;height:1px;background:linear-gradient(90deg,transparent,#e6b876a8)}
+header::after,footer::after{transform:scaleX(-1)}
+section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3.45%;margin:clamp(65px,11.2vh,164px) auto clamp(58px,10vh,140px)}
+footer{color:#c7b9a9;letter-spacing:.13em}
 </style>
-<main><header>Anime Draft 2　 /　 Collector's gallery</header><h1>Five tiers <span>of rarity</span></h1>
-<section></section><footer>Hover or focus a card to inspect its Classic scores</footer></main>
+<main><header>Anime Draft 2　 /　 Collector’s gallery</header><h1>Five tiers <span>of rarity</span></h1>
+<section aria-label="Rarity samples"></section><footer>Hover or focus a card to inspect its Classic scores</footer></main>
 <script type="module">
 import {buildDb,charRoles,roleNames} from './draft.js?v=9';
 import {preload,card} from './cards.js';
-const db=buildDb(), chars=[1900,6,305,85,40].map(id=>db[id]);
+import {portraits} from './portraits.js';
+const db=buildDb();
+const labels={naruto:'Naruto',bleach:'Bleach',onepiece:'One Piece',aot:'Attack on Titan',jjk:'Jujutsu Kaisen',dragonball:'Dragon Ball',demonslayer:'Demon Slayer'};
+const chars=[726,1900,6,85,40].map((id,i)=>db[id]?.r===4-i?db[id]:
+    Object.values(db).find(c=>c.r===4-i&&portraits[c.id]));
 await preload(chars);
-chars.forEach(c=>document.querySelector('section').append(card(c,{naruto:'Naruto',bleach:'Bleach',onepiece:'One Piece'}[c.s],charRoles(c,'classic',false).map((v,i)=>[roleNames('classic')[i],v.score]),matchMedia('(prefers-reduced-motion:reduce)').matches)));
+for(const c of chars){
+    const stats=charRoles(c,'classic',false).map((v,i)=>[roleNames('classic')[i],v.score]);
+    document.querySelector('section').append(card(c,labels[c.s],stats,matchMedia('(prefers-reduced-motion:reduce)').matches));
+}
 </script></html>

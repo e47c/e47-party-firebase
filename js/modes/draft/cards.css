@@ -1,62 +1,119 @@
-.d2-card {
-    position:relative; width:100%; aspect-ratio: .685; flex:none; container-type:inline-size;
-    font-family:'Segoe UI',Arial,sans-serif; user-select:none; outline-offset:6px;
-    --cut:inset(0 round 3%); --edge:#bfc4c9; --shine:#ccd2da; --shade:#656b74;
-    --rim:linear-gradient(132deg,#a4abb4,#575e66 38%,#b4b8bc 85%,#555962);
+.d2-card{
+    --edge:#9ba5b4;--shine:#e1e7f0;--shade:#3b4552;--depth:#131a24;--cut:inset(0 round 4%);
+    position:relative;flex:none;width:100%;aspect-ratio:24/35;isolation:isolate;container-type:inline-size;
+    user-select:none;font:600 14px/1 "Segoe UI",Arial,sans-serif;outline-offset:8px
 }
-.d2-card.rare {
-    --cut:polygon(8% 0,92% 0,100% 6%,100% 94%,92% 100%,8% 100%,0 94%,0 6%);
-    --edge:#54baff;--shine:#bcefff;--shade:#0c448b;
+/* Reserve room for the crests, even when the next pull is plain steel. */
+.d2-stage .d2-hand{gap:3.1vw}
+.d2-stage .d2-hand>div{width:min(19.9vw,30vh)}
+.d2-stage .d2-hand>.d2-rival{width:min(17vw,26vh)}
+.d2-stage .d2-hand>div>small{margin-bottom:4.9vh;position:relative;z-index:2;text-shadow:0 1px 4px #100900,0 0 6px #100900}
+.d2-stage .d2-lot{margin-block:1.8vh 1.3vh}
+.d2-battle .d2-hand{margin-top:1.6vh}
+.d2-battle .d2-counter,.d2-auction .d2-counter{position:relative;margin-top:2vh;text-shadow:0 2px 6px #100900}
+.d2-card.rare{--edge:#298eff;--shine:#b6eeff;--shade:#1648a2;--depth:#041736;--cut:inset(0 round 2%)}
+.d2-card.epic{--edge:#b542ff;--shine:#f2c5ff;--shade:#781ca2;--depth:#23093a}
+.d2-card.legendary{--edge:#ffae19;--shine:#ffecad;--shade:#a8540a;--depth:#2f1504}
+.d2-card.mythical{--edge:#ff113e;--shine:#ffc2d5;--shade:#931023;--depth:#370516}
+.d2-card:is(:hover,:focus-visible){z-index:6}
+.d2-card:focus-visible{outline:2px solid var(--shine)}
+.d2-face,.d2-plate,.d2-art,.d2-art img,.d2-foil,.d2-decoration,.d2-aura,.d2-current{position:absolute;inset:0;display:block}
+.d2-face{isolation:isolate;transition:transform .19s cubic-bezier(.23,.7,.22,1);border-radius:4%;box-shadow:0 12px 20px #000b}
+.d2-plate{overflow:hidden;border-radius:4%;background:var(--depth);clip-path:var(--cut)}
+.d2-decoration,.d2-current{width:100%;height:100%;overflow:visible;pointer-events:none}
+.d2-decoration{z-index:3}
+.d2-aura{z-index:-1;pointer-events:none;color:var(--edge);border-radius:6%}
+.d2-card.rare .d2-aura{box-shadow:0 0 2cqw #52bdff77,0 0 12cqw #156aff80}
+.d2-card:is(.epic,.legendary,.mythical) .d2-aura{
+    box-shadow:0 0 2cqw var(--shine),0 0 6cqw var(--edge),0 0 14cqw var(--shade),0 0 28cqw var(--shade)
 }
-.d2-card.epic {
-    --cut:polygon(0 4%,5% 4%,5% 0,95% 0,95% 4%,100% 4%,100% 96%,95% 96%,95% 100%,5% 100%,5% 96%,0 96%);
-    --edge:#bd79ff;--shine:#ffd2ff;--shade:#6d2aab;
+.d2-aura::before,.d2-aura::after{content:"";position:absolute;inset:-18% -21%;pointer-events:none}
+.common .d2-aura,.rare .d2-aura::before,.rare .d2-aura::after{display:none}
+.d2-aura::before{
+    background:repeating-conic-gradient(from 21deg,transparent 0deg 2deg,currentColor 2.2deg,transparent 3deg 5deg,currentColor 6.5deg,transparent 8deg 12deg);
+    mask:radial-gradient(ellipse,#000 36%,transparent 72%);opacity:.44;animation:d2-pulse 3.6s ease-in-out infinite alternate
 }
-.d2-card.legendary {
-    --cut:polygon(0 9%,8% 9%,8% 4%,39% 4%,50% 0,61% 4%,92% 4%,92% 9%,100% 9%,100% 91%,92% 91%,92% 96%,61% 96%,50% 100%,39% 96%,8% 96%,8% 91%,0 91%);
-    --edge:#ffc34c;--shine:#fff6bf;--shade:#ac5309;
+.epic .d2-aura::before{background:repeating-conic-gradient(from 8deg,transparent 0 7deg,currentColor 8deg,transparent 9deg 15deg)}
+.d2-aura::after{
+    background:radial-gradient(ellipse,transparent 41%,currentColor 48%,transparent 70%);opacity:.37;
+    animation:d2-breathe 3.1s ease-in-out alternate infinite
 }
-.d2-card.mythical {
-    --cut:polygon(0 0,16% 4%,37% 4%,50% 0,63% 4%,84% 4%,100% 0,96% 13%,100% 21%,100% 79%,96% 87%,100% 100%,81% 96%,64% 96%,50% 100%,36% 96%,19% 96%,0 100%,4% 87%,0 79%,0 21%,4% 13%);
-    --edge:#ff345e;--shine:#ffb5d4;--shade:#991538;
-    --rim:conic-gradient(from 20deg,#ff99e1,#e60635,#fffbfe,#72fcff,#b11846,#ff244f,#fcf3fa,#ff1653,#ff99e1);
+.legendary .d2-aura::before{inset:-18% -21%;opacity:.48}
+.mythical .d2-aura::after{opacity:.7;animation-duration:1.7s}
+.d2-current{opacity:.74;animation:d2-breathe 2.9s ease-in-out alternate infinite;filter:drop-shadow(0 0 3px var(--edge))}
+.legendary .d2-current{opacity:.48;animation-delay:-1.7s}
+.mythical .d2-current{animation:d2-charge 2.3s ease-in-out infinite}
+.d2-art{overflow:hidden;background:repeating-linear-gradient(130deg,#ffffff09 0 1px,transparent 1px 6px),radial-gradient(ellipse at 50% 27%,var(--shade,#795729),#121019 77%)}
+.d2-art img{object-fit:cover;object-position:50% 24%;width:100%;height:100%;color:transparent}
+.d2-plate>.d2-art{inset:2% 2.7% 12%;border-radius:3%}
+.d2-plate>.d2-art::after{
+    position:absolute;inset:0;content:"";box-shadow:inset 0 0 4cqw 1cqw var(--shade);
+    background:linear-gradient(180deg,#06050e63,transparent 19%,transparent 59%,#0807108c 76%,#080610fc 96%)
 }
-.d2-card.rare,.d2-card.epic,.d2-card.legendary {--rim:linear-gradient(123deg,var(--edge),var(--shine) 11%,var(--shade) 39%,var(--edge) 68%,var(--shine) 78%,var(--shade));}
-.d2-card:not(.common)::before {content:"";position:absolute;inset:7%;box-shadow:0 0 11cqw 1cqw var(--edge);opacity:.35}
-.d2-card.rare::before{opacity:.18}
-.d2-card:is(.mythical,.legendary)::before{opacity:.58}
-.d2-face,.d2-plate,.d2-art,.d2-art img,.d2-foil {display:block;position:absolute;inset:0}
-.d2-face {background:var(--rim);clip-path:var(--cut);transition:transform .16s ease-out;overflow:hidden}
-.d2-plate {inset:1.6%;background:#11101a;clip-path:var(--cut);overflow:hidden}
-.d2-art {overflow:hidden;background:repeating-linear-gradient(130deg,#ffffff09 0 1px,transparent 1px 6px),radial-gradient(ellipse at 50% 27%,var(--shade,#795729),#121019 77%)}
-.d2-art img {object-fit:cover;object-position:50% 27%;width:100%;height:100%;color:transparent}
-.d2-monogram {position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(45deg);font:bold italic 26cqw Georgia;color:var(--shine,#dfc589);border:double .13em currentColor;padding:.28em;opacity:.74;letter-spacing:-.08em}
-.d2-plate::before {content:"";position:absolute;z-index:1;inset:3.7% 4%;border:1px solid var(--shine);opacity:.6;clip-path:var(--cut);pointer-events:none}
-.d2-label {position:absolute;inset:auto 0 0;height:58%;background:linear-gradient(transparent,#080710da 37%,#08070ef7 68%);color:white;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding:0 5% 9%;box-sizing:border-box;gap:2cqw;text-align:center}
-.d2-label small {font:bold 4cqw/1.15 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.18em;color:var(--shine)}
-.d2-label strong {font:normal 9.8cqw/1 Impact,'Arial Narrow',sans-serif;text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 4px #000}
-.d2-label span {color:var(--edge);letter-spacing:.13em;font:700 5.5cqw/1 Georgia}
-.d2-rank {position:absolute;top:4%;left:50%;transform:translateX(-50%);color:var(--shine);background:#080710ef;border-block:1px solid var(--edge);padding:2.5% 10%;clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%);letter-spacing:.18em;text-transform:uppercase;font:800 4.5cqw/1 'Segoe UI',sans-serif}
-.d2-corner {position:absolute;z-index:2;inset:2% auto auto 3%;width:23%;aspect-ratio:1;background:linear-gradient(135deg,var(--shade),var(--shine) 35%,var(--edge),var(--shade));clip-path:polygon(0 0,100% 0,80% 12%,34% 12%,52% 30%,74% 18%,65% 41%,45% 44%,42% 66%,18% 75%,30% 52%,12% 34%,12% 80%,0 100%)}
-.legendary .d2-corner {inset:4% auto auto 3%;clip-path:polygon(0 0,98% 0,78% 17%,39% 17%,56% 56%,17% 39%,17% 78%,0 98%)}
-.mythical .d2-corner {inset:0 auto auto 0;width:38%;height:44%;clip-path:polygon(0 0,36% 19%,21% 18%,69% 48%,25% 31%,32% 53%,7% 74%,27% 52%,19% 29%,0 22%,13% 23%);background:linear-gradient(60deg,#fd3156,#fff 43%,#fd3057 51%,#d9feff)}
-.d2-card .d2-corner.c1 {left:auto;right:2%;transform:scaleX(-1)}
-.d2-card .d2-corner.c2 {top:auto;bottom:2%;transform:scaleY(-1)}
-.d2-card .d2-corner.c3 {inset:auto 2% 2% auto;transform:rotate(180deg)}
-.legendary .d2-face::before {content:"";position:absolute;inset:-25%;background:conic-gradient(transparent 35%,#fffce8 40%,transparent 47% 86%,#fff 90%,transparent);animation:d2-orbit 4s linear infinite}
-.d2-foil {pointer-events:none}
-.rare .d2-foil {background:linear-gradient(115deg,transparent 30%,#cef4ff72 50%,transparent 65%);animation:d2-sweep 5s ease-in-out infinite}
-.epic .d2-foil,.mythical .d2-foil {inset:-10% -60%;background:repeating-linear-gradient(126deg,transparent 0 12%,#835bff87 16%,#79fff791 19%,#fff9cb40 24%,#ff48aa7a 29%,transparent 35% 43%);opacity:.65;transform:translateX(var(--shift,0));transition:transform .17s;mix-blend-mode:screen}
-.mythical .d2-foil {animation:d2-holo 4.5s ease-in-out alternate infinite;opacity:.88;z-index:1}
-.d2-mote {position:absolute;bottom:9%;left:calc(8% + var(--i)*9%);width:1.4%;aspect-ratio:1;background:var(--shine);box-shadow:0 0 5px 1px var(--edge);opacity:0;animation:d2-rise 3s ease-in infinite;animation-delay:calc(var(--i)*-.73s);z-index:1}
-.epic .d2-mote{animation-duration:5s;bottom:24%}
-.d2-stats {position:absolute;z-index:3;inset:16% 6% auto;background:#080710ed;border:1px solid var(--edge);padding:5%;color:white;font:bold 4.6cqw/1.2 'Segoe UI',sans-serif;opacity:0;transition:opacity .22s;text-align:center;pointer-events:none}
-.d2-stats div {display:flex;text-align:left;justify-content:space-between;padding-block:2%}
-.d2-stats b {color:var(--shine)}
-.d2-card:is(:hover,:focus-visible) .d2-stats {opacity:1}
-.d2-card.quiet *, .d2-card.quiet *::before {animation:none!important;transition:none!important}
-@keyframes d2-rise{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translate(2cqw,-86cqw) rotate(135deg)}}
+.d2-monogram{
+    position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:grid;place-items:center;width:56%;aspect-ratio:1;
+    font:italic bold 25cqw Georgia;color:var(--shine,#dfc589);letter-spacing:-.06em
+}
+.d2-monogram::before,.d2-monogram::after{content:"";position:absolute;inset:0;border:double 1.75cqw currentColor;transform:rotate(45deg);opacity:.58}
+.d2-monogram::after{inset:6%;border:1px solid currentColor}
+.d2-label{
+    position:absolute;inset:auto 2% 1%;height:41%;
+    background:linear-gradient(180deg,transparent,#08070ccc 26%,#08070cfa 57%,var(--depth)),repeating-linear-gradient(135deg,transparent 0 3px,#ffffff07 3px 4px);
+    color:white;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 5% 18%;box-sizing:border-box;gap:2.2cqw
+}
+.d2-card .d2-label small{
+    display:block;font:700 clamp(8px,4.35cqw,18px)/1.12 "Segoe UI",Arial,sans-serif;
+    text-transform:uppercase;letter-spacing:.16em;color:var(--shine);white-space:normal;margin:0;text-shadow:0 1px 4px #000
+}
+.d2-label strong{max-width:100%;font:normal 10.7cqw/1.04 Impact,'Arial Narrow',sans-serif;letter-spacing:.012em;text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 6px black;overflow-wrap:anywhere}
+.d2-label strong.wide{font-size:8.65cqw}
+.d2-label strong.long{font-size:7.45cqw}
+.d2-rank{position:absolute;z-index:4;left:0;right:0;top:1.75%;color:white;text-shadow:0 1px 2px #000,0 0 6px var(--shade);text-align:center;text-transform:uppercase;letter-spacing:.16em;text-indent:.16em;font:900 5.17cqw/1.18 'Segoe UI',Arial,sans-serif;pointer-events:none}
+.d2-foil{pointer-events:none}
+.rare .d2-foil{background:linear-gradient(119deg,transparent 39%,#bedcff64 49%,#a9e2ff14 52%,#d1f5ff34 55%,transparent 58%);animation:d2-sweep 5.2s ease-in-out infinite}
+.epic .d2-foil,.mythical .d2-foil{
+    inset:-9% -62%;background:repeating-linear-gradient(124deg,transparent 0 9%,#682aff9c 14%,#9dceff86 18%,#94fcff80 20%,#ffdd8052 23%,#ee3cff94 29%,transparent 33% 41%);
+    opacity:.38;transform:translateX(var(--shift,0px));transition:transform .2s;mix-blend-mode:screen
+}
+.mythical .d2-foil{z-index:1;opacity:.52;mask:linear-gradient(to bottom,#000,#0007 37%,#000 63%,#0002 78%);animation:d2-holo 5s ease-in-out alternate infinite}
+.legendary .d2-plate::after,.mythical .d2-plate::after{
+    content:"";position:absolute;inset:-20%;pointer-events:none;
+    background:conic-gradient(transparent 28%,var(--edge) 32%,#ffffda 34%,transparent 41% 73%,var(--edge) 78%,white 81%,transparent 89%);
+    animation:d2-orbit 6.2s linear infinite;mix-blend-mode:screen
+}
+.legendary .d2-plate,.mythical .d2-plate{isolation:isolate}
+.legendary .d2-plate::before,.mythical .d2-plate::before{
+    content:"";z-index:2;position:absolute;inset:0;border:3.8cqw solid transparent;
+    background:conic-gradient(transparent,var(--edge),transparent) border-box;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;opacity:.28
+}
+.legendary .d2-plate::after,.mythical .d2-plate::after{opacity:.12}
+.d2-card.legendary .d2-decoration{filter:drop-shadow(0 0 1px #fce2a5)}
+.d2-mote{position:absolute;pointer-events:none;left:var(--x);bottom:3%;width:var(--size);height:var(--size);border-radius:50%;background:var(--shine);color:var(--edge);box-shadow:0 0 3px white,0 0 8px 2px currentColor;animation:d2-rise 4s linear infinite;animation-delay:var(--delay)}
+.epic .d2-mote{animation-direction:alternate;animation-duration:5.8s;bottom:6%}
+.d2-glint{position:absolute;pointer-events:none;z-index:4;inset:0;border-radius:6%;overflow:hidden;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;padding:5%}
+.d2-glint::before{content:"";position:absolute;inset:-40% -75%;background:conic-gradient(transparent 11%,#fff8ca 13%,transparent 15% 61%,#fff 63%,transparent 64%);animation:d2-orbit 6.3s linear infinite}
+.epic .d2-glint::before,.rare .d2-glint::before{opacity:.38;animation-duration:9.5s}
+.mythical .d2-glint::before{animation-duration:4.6s}
+.d2-stats{
+    position:absolute;z-index:5;inset:15% 7% auto;background:linear-gradient(155deg,var(--depth),#080710ef);border:1px solid var(--shine);
+    padding:5%;color:white;font:600 5.3cqw/1.2 'Segoe UI',sans-serif;opacity:0;transition:opacity .18s;text-align:center;pointer-events:none
+}
+.d2-stats div{display:flex;align-items:center;gap:3%;text-align:left;justify-content:space-between;padding-block:2%;border-bottom:1px solid #ffffff12}
+.d2-stats b{color:var(--shine)}
+.d2-card:is(:hover,:focus-visible) .d2-stats{opacity:1}
+.d2-card.quiet *,.d2-card.quiet *::before,.d2-card.quiet *::after,.d2.quiet .d2-card *::after{animation:none!important;transition:none!important}
+@keyframes d2-rise{
+    from{opacity:0;transform:translateY(0)}
+    16%,76%{opacity:1}
+    to{opacity:0;transform:translate(6cqw,-158cqw)}
+}
 @keyframes d2-orbit{to{transform:rotate(360deg)}}
-@keyframes d2-sweep{0%,68%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-@keyframes d2-holo{from{transform:translateX(-22%)}to{transform:translateX(22%)}}
-@media(prefers-reduced-motion:reduce){.d2-card *, .d2-card *::before{animation:none!important;transition:none!important}.d2-mote{display:none}}
+@keyframes d2-sweep{0%,63%{transform:translateX(-130%)}95%,100%{transform:translateX(130%)}}
+@keyframes d2-holo{from{transform:translateX(-18%)}to{transform:translateX(22%)}}
+@keyframes d2-pulse{from{transform:scale(.98) rotate(-2deg)}to{transform:scale(1.08) rotate(3deg)}}
+@keyframes d2-breathe{from{transform:scale(.97);opacity:.28}to{transform:scale(1.025);opacity:.68}}
+@keyframes d2-charge{0%,36%,67%,100%{opacity:.37;transform:scaleX(.98)}42%,54%{opacity:.95;transform:scaleX(1.045)}}
+@media(prefers-reduced-motion:reduce){
+    .d2-card *,.d2-card *::before,.d2-card *::after{animation:none!important;transition:none!important}
+    .d2-mote{display:none}
+}
