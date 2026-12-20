@@ -1,10 +1,8 @@
-import { num } from "../scoring.js";
-
 let engine;
 
 export default {
     async load() { engine = await import("./draft.js?v=9"); },
-    id: "draft", key: "dr", name: "Anime Draft", tag: "TEAM BUILDER", kanji: "選", min: 2, max: 8, color: "#fbf6ee", sub: "Six roles. One dream team.", blurb: "Draft or bid for random characters and fill six roles. Build: the roles clash one by one. Auction: role scores + rarity.",
+    id: "draft", key: "dr", name: "Anime Draft 2", tag: "TEAM BUILDER", kanji: "選", min: 2, max: 8, color: "#fbf6ee", sub: "Six roles. One dream team.", blurb: "Draft or bid for random characters and fill six roles. Build: the roles clash one by one. Auction: role scores + rarity.",
     art: ["images/character36.jpg", "images/anime/jjk/jk19.jpg", "images/anime/aot/aot1.jpg"],
     effect: "gw", settingsBox: "draftBox", length: "medium",
     music: "hb",
@@ -24,10 +22,9 @@ export default {
     reset: () => engine.draftReset(),
     prefs: p => engine.draftPrefs(p),
     savePrefs: d => engine.draftPrefsOf(d),
-    hostTick: d => engine.draftDuties(d),
     result(d, x) {
-        const s = d.draft; if (!s || s.phase !== "over" || (!engine && !x?.draftStandings)) return null;
-        const st = x?.draftStandings ? x.draftStandings(s) : engine.standings(s, engine.draftDb()); if (!st || !st.length) return null;
+        const s = d.draft; if (!s || s.phase !== "over") return null;
+        const st = x?.draftStandings ? x.draftStandings(s) : s.final; if (!st || !st.length) return null;
         const rows = [], teams = s.type === "build" ? [] : null;
         st.forEach(t => {
             if (teams) teams.push({ id: t.key, name: t.key === "L" ? "Left side" : "Right side", slots: t.players.slice(), place: t.place, score: t.total });

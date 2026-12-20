@@ -25,8 +25,7 @@
      IQ, Combat Skill, Captain, Vice Captain, Healer and Support are NOT scaled: they are skill
      and character qualities, not raw power. The breakdown on the results screen shows the
      multiplier, so nothing is hidden.
-   - Popularity never feeds a rating or a rarity. Rarity (RANKS: power + story importance per series) is a
-     separate, visible bonus that never changes a role score.
+   - The frozen rubric in ratings.json uses fame for rarity only. See REPORT.md.
 
    ROW FORMAT
    Standard series:  [aniListId, "Name", STR, SPD, IQ, DUR, CMB, SPC, R5, R6, CAP, VC, TANK, DUEL, HEAL, SUP]
@@ -39,7 +38,7 @@
    short answers ("Yami", "L") against this roster, and a new name can make one ambiguous.
    ===================================================================== */
 
-export const DRAFT_VERSION = 1;
+export const DRAFT_VERSION = 2;
 
 /* ---------- role sets ---------- */
 const STD = ["Strength", "Speed", "IQ", "Durability"];
@@ -75,11 +74,7 @@ export const ROLE_ICONS = {
     "Divine Protection / Authority": "👑", "Ignition Ability": "🔥", "Adolla Power": "🌑", "Mana Control": "💠", "Magic Mastery": "📖", "Vital Instrument": "🧰", "Fighting Technique": "👊", Endurance: "🧱"
 };
 
-/* ---------- rarity ----------
-   Rarity is decided PER SERIES by how strong and how important a character is in their own story
-   (RANKS below), not by popularity: a series' strongest figures and central protagonists / villains
-   are Mythical, its top tier Legendary, then Epic, Rare, and everyone else Common.
-   bonus: added to the role score of a character of that rarity (balancing value, easy to tune). */
+/* Auction bonus values are unchanged. */
 export const RARITIES = [
     { key: "mythical",  name: "Mythical",  stars: 5, bonus: 8, color: "#ff2a3d" },
     { key: "legendary", name: "Legendary", stars: 4, bonus: 6, color: "#f0c869" },
@@ -87,117 +82,6 @@ export const RARITIES = [
     { key: "rare",      name: "Rare",      stars: 2, bonus: 2, color: "#3ea6ff" },
     { key: "common",    name: "Common",    stars: 1, bonus: 0, color: "#a7a3a0" }
 ];
-/* names exactly as in CHARS; anyone not listed is Common */
-export const RANKS = {
-    onepiece: {
-        mythical: "Monkey D. Luffy|Gol D. Roger|Edward Newgate",
-        legendary: "Shanks|Kaido|Marshall D. Teach|Dracule Mihawk|Silvers Rayleigh|Monkey D. Garp|Roronoa Zoro|Charlotte Linlin|Sakazuki",
-        epic: "Trafalgar Law|Sanji|Charlotte Katakuri|Donquixote Doflamingo|Kuzan|Borsalino|Marco|Boa Hancock|Sabo|Eustass Kid|Isshou|Sengoku|Kouzuki Oden|King",
-        rare: "Portgas D. Ace|Yamato|Bartholomew Kuma|Crocodile|Jinbe|Rob Lucci|Enel|Nico Robin|Smoker|Franky|Brook|Aramaki|Queen|Jack|Koby|Magellan|Shiryuu|Vegapunk|Charlotte Cracker"
-    },
-    naruto: {
-        mythical: "Naruto Uzumaki|Sasuke Uchiha|Madara Uchiha",
-        legendary: "Hashirama Senju|Itachi Uchiha|Obito Uchiha|Minato Namikaze|Pain|Kurama|Kaguya Otsutsuki",
-        epic: "Kakashi Hatake|Jiraiya|Tobirama Senju|Might Guy|Shisui Uchiha|Gaara|Tsunade|Orochimaru|Killer Bee|A (Fourth Raikage)|Onoki",
-        rare: "Kabuto Yakushi|Hiruzen Sarutobi|Rock Lee|Sakura Haruno|Kisame Hoshigaki|Shikamaru Nara|Deidara|Sasori|Neji Hyuga|Konan|Kakuzu|Mei Terumi|Danzo Shimura|Kimimaro Kaguya"
-    },
-    dragonball: {
-        mythical: "Goku|Beerus|Whis",
-        legendary: "Vegeta|Jiren|Broly|Frieza|Gohan|Cell|Zeno",
-        epic: "Majin Buu|Goku Black|Zamasu|Hit|Piccolo|Android 17|Trunks|Granolah|Vados|Champa|Toppo",
-        rare: "Caulifla|Android 18|Krillin|Bardock|Master Roshi|Goten|Tien Shinhan|Bulma|Kale|Dyspo|Android 16"
-    },
-    jjk: {
-        mythical: "Ryomen Sukuna|Satoru Gojo",
-        legendary: "Yuta Okkotsu|Kenjaku|Toji Fushiguro|Yuji Itadori|Yuki Tsukumo|Mahoraga",
-        epic: "Maki Zenin|Suguru Geto|Mahito|Megumi Fushiguro|Kinji Hakari|Hajime Kashimo|Aoi Todo|Rika Orimoto|Hiromi Higuruma",
-        rare: "Choso|Kento Nanami|Jogo|Uraume|Hanami|Naoya Zenin|Mei Mei|Ryu Ishigori|Fumihiko Takaba|Yorozu|Takako Uro|Dagon|Miguel"
-    },
-    demonslayer: {
-        mythical: "Yoriichi Tsugikuni|Muzan Kibutsuji",
-        legendary: "Kokushibo|Tanjiro Kamado|Gyomei Himejima|Akaza|Doma",
-        epic: "Kyojuro Rengoku|Giyu Tomioka|Sanemi Shinazugawa|Muichiro Tokito|Tengen Uzui|Nezuko Kamado|Gyutaro|Hantengu",
-        rare: "Mitsuri Kanroji|Obanai Iguro|Shinobu Kocho|Zenitsu Agatsuma|Inosuke Hashibira|Kanao Tsuyuri|Daki|Tamayo|Nakime|Kaigaku|Kagaya Ubuyashiki"
-    },
-    bleach: {
-        mythical: "Yhwach|Sosuke Aizen|Ichigo Kurosaki",
-        legendary: "Genryusai Yamamoto|Ichibe Hyosube|Kisuke Urahara|Kenpachi Zaraki|Retsu Unohana",
-        epic: "Shunsui Kyoraku|Byakuya Kuchiki|Jugram Haschwalth|Ulquiorra Cifer|Yoruichi Shihoin|Toshiro Hitsugaya|Isshin Kurosaki|Gerard Valkyrie|Lille Barro|Senjumaru Shutara",
-        rare: "Coyote Starrk|Mayuri Kurotsuchi|Grimmjow Jaegerjaquez|Gin Ichimaru|Tier Harribel|Rukia Kuchiki|Uryu Ishida|Shinji Hirako|Renji Abarai|Baraggan Louisenbairn|Askin Nakk Le Vaar|Gremmy Thoumeaux|Oetsu Nimaiya|Tenjiro Kirinji|Pernida Parnkgjas"
-    },
-    aot: {
-        mythical: "Eren Yeager|Ymir Fritz",
-        legendary: "Levi Ackerman|Zeke Yeager|Mikasa Ackerman|Erwin Smith",
-        epic: "Armin Arlert|Reiner Braun|Annie Leonhart|Bertholdt Hoover|Kenny Ackerman|Lara Tybur",
-        rare: "Hange Zoe|Pieck Finger|Grisha Yeager|Porco Galliard|Historia Reiss|Jean Kirstein|Ymir|Frieda Reiss|Uri Reiss|Miche Zacharias"
-    },
-    mha: {
-        mythical: "Izuku Midoriya|All Might|All For One",
-        legendary: "Tomura Shigaraki|Endeavor|Katsuki Bakugo|Shoto Todoroki|Star and Stripe",
-        epic: "Hawks|Dabi|Mirio Togata|Kai Chisaki|Shota Aizawa|Gigantomachia|Edgeshot|Lady Nagant",
-        rare: "Stain|Mirko|Himiko Toga|Eijiro Kirishima|Gran Torino|Tamaki Amajiki|Twice|Fumikage Tokoyami|Momo Yaoyorozu|Eri|Best Jeanist|Sir Nighteye|Re-Destro|Nezu"
-    },
-    hxh: {
-        mythical: "Meruem|Isaac Netero",
-        legendary: "Gon Freecss|Killua Zoldyck|Hisoka Morow|Chrollo Lucilfer|Neferpitou",
-        epic: "Kurapika|Ging Freecss|Zeno Zoldyck|Silva Zoldyck|Alluka Zoldyck|Illumi Zoldyck|Menthuthuyoupi|Shaiapouf",
-        rare: "Biscuit Krueger|Feitan Portor|Uvogin|Kite|Pariston Hill|Knuckle Bine|Morel Mackernasey|Knov|Razor|Franklin Bordeaux|Nobunaga Hazama|Phinks Magcub"
-    },
-    deathnote: {
-        mythical: "Light Yagami|L Lawliet",
-        legendary: "Near|Ryuk|Mello",
-        epic: "Misa Amane|Rem|Teru Mikami|Watari",
-        rare: "Naomi Misora|Soichiro Yagami|Kiyomi Takada|Halle Lidner|Stephen Gevanni|Kyosuke Higuchi|Anthony Rester"
-    },
-    chainsaw: {
-        mythical: "Pochita|Makima",
-        legendary: "Denji|Reze|Kishibe|Darkness Devil|Quanxi",
-        epic: "Power|Aki Hayakawa|Curse Devil|Samurai Sword|Gun Devil|Santa Claus|Yoru|Famine Devil",
-        rare: "Angel Devil|Himeno|Future Devil|Fox Devil|Violence Fiend|Nayuta|Hirofumi Yoshida|Falling Devil|Asa Mitaka"
-    },
-    blackclover: {
-        mythical: "Asta|Julius Novachrono",
-        legendary: "Yuno|Yami Sukehiro|Licht|Liebe|Lucifero",
-        epic: "Mereoleona Vermillion|Dante Zogratis|Vanica Zogratis|Zenon Zogratis|Nacht Faust|Noelle Silva|Zagred|Megicula",
-        rare: "Fuegoleon Vermillion|Nozel Silva|Charlotte Roselei|William Vangeance|Dorothy Unsworth|Luck Voltia|Vanessa Enoteca|Jack the Ripper|Secre Swallowtail|Lemiel Silvamillion Clover"
-    },
-    jojo: {
-        mythical: "Dio Brando|Jotaro Kujo|Giorno Giovanna",
-        legendary: "Enrico Pucci|Johnny Joestar|Funny Valentine|Diavolo|Kars|Joseph Joestar",
-        epic: "Josuke Higashikata|Yoshikage Kira|Jonathan Joestar|Gyro Zeppeli|Jolyne Cujoh|Bruno Bucciarati|Weather Report|Esidisi|Vanilla Ice",
-        rare: "Wamuu|Lisa Lisa|Diego Brando|Jean Pierre Polnareff|Noriaki Kakyoin|Rohan Kishibe|Caesar Zeppeli|Mohammed Avdol|Risotto Nero|Ringo Roadagain|Rudol von Stroheim|Narciso Annasui|Pannacotta Fugo|Wekapipo"
-    },
-    rezero: {
-        mythical: "Satella|Reinhard van Astrea",
-        legendary: "Subaru Natsuki|Echidna|Regulus Corneas|Emilia|Pandora|Reid Astrea",
-        epic: "Roswaal L Mathers|Puck|Priscilla Barielle|Beatrice|Wilhelm van Astrea|Sekhmet|Theresia van Astrea",
-        rare: "Rem|Julius Juukulius|Petelgeuse Romanee-Conti|Shaula|Capella Emerada Lugnica|Garfiel Tinsel|Aldebaran|Lye Batenkaitos|Minerva|Daphne|Sirius Romanee-Conti"
-    },
-    fireforce: {
-        mythical: "Shinra Kusakabe|Benimaru Shinmon",
-        legendary: "Sho Kusakabe|Haumea|Leonard Burns|Joker|Dragon",
-        epic: "Arthur Boyle|Charon|Iris|Konro Sagamiya|Nataku Son",
-        rare: "Yuichiro Kurono|Inca Kasugatani|Maki Oze|Akitaru Obi|Princess Hibana|Takehisa Hinawa|Dr. Giovanni|Kayoko Huang|Viktor Licht"
-    },
-    frieren: {
-        mythical: "Serie|Frieren",
-        legendary: "Himmel|Flamme|Macht|South Hero",
-        epic: "Fern|Stark|Eisen|Aura|Denken|Ubel",
-        rare: "Heiter|Methode|Sense|Wirbel|Genau|Qual|Revolte"
-    },
-    gachiakuta: {
-        mythical: "Rudo",
-        legendary: "Enjin|Zodyl Typhon|Jabber Wonger",
-        epic: "Zanka Nijiku|Riyo Reaper|Semiu Grier|Bundus Begalkeit",
-        rare: "Fu Orostor|Tamsy Caines|Amo Empool|Regto|Cthoni Andor|Kyouka Nijiku"
-    },
-    windbreaker: {
-        mythical: "Hajime Umemiya",
-        legendary: "Haruka Sakura|Chika Takiishi|Jo Togame",
-        epic: "Hayato Suo|Toma Hiragi|Yamato Endo|Choji Tomiyama",
-        rare: "Ren Kaji|Kyotaro Sugishita|Tasuku Tsubakino|Mitsuki Kiryu"
-    }
-};
 
 /* ---------- series power tiers (Mixed roles only) ----------
    p = physical scale (Strength, Speed, Durability, Tank, Duelist), s = Special Ability scale.

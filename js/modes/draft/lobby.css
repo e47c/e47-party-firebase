@@ -1,0 +1,22 @@
+/* ---------- lobby panel ---------- */
+.dr-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.dr-teams > .anime-hint { grid-column: 1 / -1; margin: 0; }
+.drt-col { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(10,7,7,.6); }
+.drt-col > b { font: 700 13px/1 var(--f-ui); letter-spacing: .14em; color: var(--muted); }
+.drt-L { border-color: rgba(230,191,124,.6); box-shadow: inset 3px 0 0 var(--gold); }
+.drt-R { border-color: rgba(240,200,105,.6); box-shadow: inset 3px 0 0 var(--gold-bright); }
+.drt-chip { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 10px 4px 4px; border: 1px solid rgba(255,255,255,.12); border-radius: 99px; background: rgba(255,255,255,.05); color: var(--paper); font: 700 14px/1 var(--f-ui); cursor: pointer; text-align: left; transition: transform .15s; }
+.drt-chip:hover:not(:disabled) { background: rgba(255,255,255,.1); transform: translateX(2px); }
+.drt-chip:disabled { cursor: default; }
+.drt-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drt-empty { min-height: 34px; display: grid; place-items: center; border: 1px dashed rgba(255,255,255,.18); border-radius: 99px; color: rgba(251,246,238,.4); font: 600 12px/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; }
+.dr-roles { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.dr-rolename { font: 700 18px/1 var(--f-head); letter-spacing: .06em; color: var(--gold-bright); text-transform: uppercase; }
+.dr-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 4px 14px 4px 4px; border: 1px solid var(--line-2); border-radius: 99px; background: rgba(10,7,7,.7); color: var(--paper); font: 700 14px/1 var(--f-ui); letter-spacing: .06em; cursor: pointer; }
+.dr-switch .dr-knob { position: relative; width: 44px; height: 26px; border-radius: 99px; background: rgba(255,255,255,.14);  }
+.dr-switch .dr-knob::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.5); transition: transform .22s var(--e-pop); }
+.dr-switch.on .dr-knob { background: var(--gold); }
+.dr-switch.on .dr-knob::after { transform: translateX(18px); }
+.dr-switch:disabled { opacity: .7; cursor: default; }
+.dr-roleprev { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.dr-roleprev span { padding: 5px 10px; border-radius: 6px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); font: 600 13px/1 var(--f-ui); color: var(--paper); }

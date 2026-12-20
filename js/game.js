@@ -4042,6 +4042,7 @@ function resetMatchState() {
     closeResults(); vxKey = "";
 }
 function matchIntro(d) {
+    if (d.gameType === "draft") return; // Draft sequences its own opening flip.
     if (!d.matchId || introSeen === d.matchId) return;
     const fresh = Math.abs(Date.now() - Number(d.matchId)) < 15000;
     introSeen = d.matchId;
@@ -4596,6 +4597,7 @@ function secretPower(text) {
 async function initApp() {
     modeContext = {
         db, ref, update, get, onValue, runTransaction, room: () => room, me: () => Number(myPlayer),
+        draftToken: () => user.getIdToken(),
         uid: () => user?.uid || "", data: () => currentRoomData, amHost, hostSlot, activeSlots, dealSlots,
         pName, pPub, avatarEl, sfx, toast, showOnly, uiConfirm, lobbySet, lobbyRefresh, motionOK,
         backToLobby: skip => window.backToLobby(skip), draftDb: MODES.draft.loadCharacters,

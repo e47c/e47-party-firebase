@@ -14,15 +14,14 @@ const rarity = id => db[id].r, ctx = (present) => ({ present: present || (() => 
 let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const S = (k, ...rest) => Object.assign({}, ...rest, { k });
 
-/* ---- rarity: per series, by power and story importance (RANKS), not popularity ---- */
-const by = RARITIES.map((R, i) => all.filter(c => c.r === i));
-console.log("rarity counts:", RARITIES.map((R, i) => R.name + " " + by[i].length).join(", "), "of", N);
-const named = n => all.find(c => c.n === n);
-t(["Satoru Gojo", "Ryomen Sukuna", "Monkey D. Luffy", "Goku", "Light Yagami", "Yoriichi Tsugikuni"].every(n => named(n).r === 0), "series heavyweights are Mythical (Gojo, Sukuna, Luffy, Goku, Light, Yoriichi)");
-t(named("Levi Ackerman").r === 1 && named("Ymir Fritz").r === 0, "rarity ignores popularity: Levi (most-favourited AoT) Legendary, Ymir Fritz (few fans, the source of all Titans) Mythical");
-t(named("Buggy").r === 4 && named("Yamcha").r === 4, "minor fighters are Common (Buggy, Yamcha)");
-t(Object.keys(CHARS).every(k => all.some(c => c.s === k && c.r === 0)), "every series has its own Mythical");
-t(Object.keys(CHARS).every(k => { const cs = all.filter(c => c.s === k); return cs.filter(c => c.r === 0).length <= Math.ceil(cs.length * .12); }), "Mythical stays scarce in every series (12% at most)");
+/* Draft 2 uses a published, frozen edition of the rubric. */
+const ratings = JSON.parse(fs.readFileSync(new URL("../js/modes/draft/ratings.json", import.meta.url)));
+t(all.every(c => RARITIES[c.r].key === ratings[c.id].tier), "every card matches the report");
+t(RARITIES.map(r => r.bonus).join() === "8,6,4,2,0", "legacy auction bonuses");
+for (const series of Object.keys(CHARS)) {
+    const counts = RARITIES.map((_, i) => all.filter(c => c.s === series && c.r === i).length);
+    t(counts[0] <= 2 && counts.every((n, i) => !i || n >= counts[i-1]), "pyramid " + series);
+}
 const fresh = buildDb(null, null);
 t(all.every(c => fresh[c.id].r === c.r), "rarity does not depend on the popularity file");
 
