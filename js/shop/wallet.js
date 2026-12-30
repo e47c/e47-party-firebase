@@ -22,10 +22,10 @@ export function projectWallet(w, state, now) {
     return w;
 }
 
-export async function connectWallet({ db, uid, ref, get, onValue, runTransaction, serverTimestamp }, changed) {
-    const path = ref(db, "wallets/" + uid);
+export async function connectWallet({ db, uid, walletUid = uid, ref, get, onValue, runTransaction, serverTimestamp }, changed) {
+    const path = ref(db, "wallets/" + walletUid);
     let state = (await get(path)).val();
-    if (!state) {
+    if (!state && walletUid === uid) {
         const tx = await runTransaction(path, v => v ? undefined : newWallet(), { applyLocally: false });
         state = tx.snapshot.val();
     }

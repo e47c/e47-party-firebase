@@ -534,6 +534,7 @@
 <div class="set-row toggle"><label for="setMusicOn">Background music</label><input id="setMusicOn" type="checkbox" role="switch"></div>
 <div class="set-row toggle"><label for="setFx">Reduced effects <small>fewer particles, calmer animations</small></label><input id="setFx" type="checkbox" role="switch"></div>
 <p class="sheet-note">Each mode has its own soundtrack, generated live in your browser. Nothing extra to download.</p>
+<button class="btn ghost wide" id="transferPass" onclick="location.assign('./transfer/')">Transfer or switch profile</button>
 </div>
 </div>
 
@@ -601,10 +602,12 @@
 </div>
 <div id="toast" role="status"></div>
 <script type="importmap">{"imports":{"./js/fx.js":"./js/fx.js?v=2","./js/profile.js?v=20":"./js/profile.js?v=22","./js/audio.js?v=4":"./js/audio.js?v=14",
+    "./js/pages-storage.js":"./js/pages-storage.js?v=2",
+    "./js/shop/wallet.js":"./js/shop/wallet.js?v=2",
     "./js/shop/credits.js":"./js/shop/credits.js?v=2",
     "./js/shop/shoppage.js":"./js/shop/shoppage.js?v=2",
     "./js/wardrobe.js?v=18":"./js/wardrobe.js?v=19"}}</script>
-<script type="module" src="js/game.js?v=77"></script>
+<script type="module" src="js/game.js?v=78"></script>
 <script>
 /* Inject logos into series tiles (lobby + rematch poll). Missing files keep the text name. */
 (function(){

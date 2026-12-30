@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self'; img-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; base-uri 'none'; form-action 'none'">
+<title>Approve transfer · Anime Arcade Party 2</title>
+<link rel="icon" href="../images/aa-mark.svg"><link rel="stylesheet" href="./transfer.css">
+</head><body><main>
+<header><img width="52" height="52" src="../images/aa-mark.svg" alt="">Anime Arcade Party 2</header>
+<h1>Approve transfer</h1>
+<p id="intro">This lets the linked GitHub Pages player spend credits and use purchases from this wallet. Your original profile stays here.</p>
+<section id="profiles" aria-label="Original profile"></section>
+<p id="status" role="status" aria-live="polite">Checking the original account…</p>
+<p id="pair" hidden>Approve only if you started this transfer at <strong>e47c.github.io/e47-party-firebase/transfer/</strong> and both windows show the same number. <b id="number"></b></p>
+<button id="approve" hidden>Approve and transfer</button>
+<button class="secondary" id="cancel">Cancel</button>
+<button class="secondary" id="revoke" hidden>Disconnect linked Pages wallet</button>
+<a id="start" class="back" href="https://e47c.github.io/e47-party-firebase/transfer/" rel="noopener" hidden>Start on GitHub Pages</a>
+</main><script type="module" src="./approve.js"></script></body></html>

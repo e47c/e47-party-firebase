@@ -6,7 +6,7 @@ A new wallet starts with 100 credits. Browser storage keeps a local activity log
 
 ## Rules
 
-- Only the owner can read or transact on `wallets/$uid`. Deletion is denied. All initial ownership flags must be false. Each subsequent transaction needs a changed receipt.
+- Only the owner can create a wallet. Existing wallets can also be used by the single [approved migration account](../docs/github-pages.md#player-continuity) when both walletLinks and walletSources agree. Deletion is denied. All initial ownership flags must be false. Each subsequent transaction needs a changed receipt.
 - A purchase changes exactly one false ownership flag to true and deducts the price in the protected `storeConfig/items` table. Equipping checks slot and ownership, leaves the balance unchanged and cannot grant inventory. Seats also check ownership when a cosmetic changes.
 - Daily rewards use UTC days, server time and the existing seven-day schedule. Match milestones add 10, 20 and 40 credits at 2, 4 and 8 credited matches per UTC day.
 - For game rewards, both accounts must independently confirm their seats outside the host's room. Each account has one active reward seat, renewed on connection. A seat confirmation expires after 12 hours. The claimant must appear in a recent room result with the other player and a newer match start than their last paid game.
