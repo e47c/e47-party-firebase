@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<link rel="icon" href="seal.svg">
+<title>Anime UNO • Arcade Party</title>
+<link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="table.css"><link rel="stylesheet" href="cinema.css">
+</head><body>
+<div id="felt"></div><div id="cinders"></div>
+<header><div class="brand"><i>札</i>ANIME <b>UNO</b></div>
+<div id="round">ARENA CLASH</div><div class="links"><a href="cards.html">Cards</a><a href="gallery.html">Cinematics</a><button id="prefs">Settings</button><button id="exit" hidden>Leave</button></div></header>
+<main id="entry">
+<section><small>ARCADE PARTY　 /　 ARENA CLASH</small><h1>Anime <em>UNO</em></h1>
+<div id="showcase"></div>
+<div class="pair"><input id="user" maxlength="18" value="Player" aria-label="Player name"><select id="capacity" aria-label="Seat count"></select></div>
+<div class="pair"><button id="practice" class="primary">Practice with bots</button><button id="host">Host a table</button></div>
+<form id="join" class="pair"><input id="room" aria-label="Room code" maxlength="6" placeholder="ROOM CODE" required><button>Join table</button></form>
+</section>
+<section class="choices"><h2>Forge the deck</h2>
+<div class="pair"><select id="mode" aria-label="Deck"><option value="classic">Classic · 4 series</option><option value="chaos">Chaos · 4–8 series</option></select><select id="reuse" aria-label="Anime specials"><option value="once">Single-use specials</option><option value="reuse">Reusable specials</option></select></div>
+<div id="series"></div><p>Choose in color order. Match series, attribute or action. Empty your hand first to win.</p>
+</section></main>
+<section id="lobby" hidden>
+<small>PRIVATE TABLE　 /　 ROOM CODE</small><h1 id="code"></h1>
+<div id="roster"></div><p id="prep"></p><button class="primary" id="deal">Deal cards</button>
+</section>
+<main id="table" hidden>
+<div id="arena"><div id="seal"></div><div id="ring"></div></div>
+<div id="seats"></div>
+<div id="center"><button id="draw" aria-label="Draw a card"></button><div id="discard"></div></div>
+<div id="indicator"><small>ACTIVE ANIME</small><strong></strong><div></div></div>
+<div id="message"><small>LAST MOVE</small><span></span></div>
+<div id="turn" role="status"></div>
+<div id="controls"><button id="pass" class="primary" hidden>Pass</button><button id="away" hidden>Skip away player</button></div>
+<div id="peek" hidden></div>
+<div id="hand"></div>
+<div id="me"></div>
+<div id="tools"><button id="sort">Sort • series</button><button id="react">React</button></div>
+<footer>DRAG OR CLICK　 ·　 RIGHT-CLICK / ALT TO INSPECT　 ·　 D TO DRAW　 ·　 R TO REACT</footer>
+</main>
+<div id="fly"></div><div id="inspect" hidden></div>
+<div id="notice" role="alert"></div>
+<dialog id="pick"><h2></h2><section></section><button class="cancel">Cancel</button></dialog>
+<dialog id="settings"><h2>Table settings</h2>
+<label>Master volume<input type="range" id="master" min="0" max="100"></label>
+<label>Music volume<input type="range" id="music" min="0" max="100"></label>
+<label>Mute audio<input type="checkbox" id="mute"></label>
+<label>Reduced effects<input type="checkbox" id="reduce"></label>
+<button class="cancel">Done</button></dialog>
+<dialog id="wheel"><h2>Quick reaction</h2><section></section><button class="cancel">Cancel</button></dialog>
+<dialog id="result"></dialog>
+<script type="module" src="table.js"></script></body></html>

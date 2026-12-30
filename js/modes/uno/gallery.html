@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<link rel="icon" href="seal.svg">
+<title>Cinematic review • Anime UNO</title>
+<link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="cinema.css">
+<style>
+body{background:radial-gradient(ellipse at top right,#591a26,transparent 66%),#11090e;padding:2.7vh 4vw;min-height:100vh}
+header,footer,.controls,nav{display:flex;align-items:center;gap:1vw}
+header{border-bottom:1px solid #ddad6545;padding:1vh 0 2vh}
+h1{font:italic 4.4vh/1 var(--headline);text-transform:uppercase;margin:0 auto 0 0}h1 b{color:#ffce79;font-weight:400}
+button,select,a{background:#23121b;color:#ffe4b0;font:650 clamp(14px,1.7vh,23px) var(--small);padding:1.1vh 1.15vw;border:1px solid #714837;text-decoration:none;border-radius:4px}
+#variant{max-width:19vw}
+button:hover,a:hover{background:#572127;color:white}
+main{display:grid;grid-template-columns:17vw 1fr;gap:2vw;margin:3vh auto}
+nav{flex-direction:column;gap:.8vh}
+nav button{width:100%;display:flex;align-items:center;gap:1vw;text-align:left;height:7.36vh;border-left:4px solid var(--tone)}
+nav button[aria-pressed=true]{background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 34%,#160c12),#210e17);border-color:var(--tone);color:white}
+nav button svg{width:3vh;color:var(--tone)}
+nav span{margin-left:auto;color:#dbc6b6;font-size:.8em}
+#stage{position:relative;width:min(100%,111vh);aspect-ratio:16/9;overflow:hidden;margin:auto;border:1px solid #c88651;background:center/cover url(felt.svg)}
+#stage .film{position:absolute}
+.controls,footer{margin-top:1.25vh;justify-content:center;color:#ffe2b8;font:600 clamp(14px,1.72vh,26px) var(--small)}
+#replay{background:#f1bd69;color:#230e14}
+input{accent-color:#ffbf51}
+#progress{display:block;width:min(100%,111vh);margin:1.3vh auto}
+output{font:normal 1.78vh Consolas,monospace;color:#ffe6b0}
+footer{justify-content:space-between;border-top:1px solid #ae78487a;padding-top:1.4vh}
+#summary{color:#fff1e1}
+</style></head><body>
+<header><h1>Anime UNO <b> / Cinematics</b></h1><select aria-label="Series"></select><select id="variant" aria-label="Played card"></select><a href="cards.html">Cards</a><a href="./">Table</a></header>
+<main><nav aria-label="Review effects"></nav><section>
+<div id="stage"></div><input type="range" min="0" id="progress" aria-label="Playhead" step="1">
+<div class="controls"><button id="replay">↻ Replay</button><button id="toggle">Play</button>
+<button id="prev" aria-label="Previous frame">−1 frame</button><button id="next">+1 frame</button>
+<label><input id="slow" type="checkbox"> ¼ speed</label>
+<label><input id="silent" type="checkbox"> Mute</label>
+<output></output></div></section></main>
+<footer><span id="summary"></span><span>Space to play or pause　 ·　 ← → to step</span></footer>
+<script type="module" src="gallery.js"></script></body></html>

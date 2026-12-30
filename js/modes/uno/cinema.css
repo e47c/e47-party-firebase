@@ -1,0 +1,26 @@
+.film{position:fixed;inset:0;z-index:100;background:#09050b;contain:strict;overflow:hidden;cursor:pointer;user-select:none;container-type:inline-size;opacity:1}
+.film>*{position:absolute;pointer-events:none}
+.film .wash,.film .screen,.film .flash,.film canvas,.film .grain{inset:0;width:100%;height:100%}
+.wash{background:radial-gradient(ellipse at 50% 45%,var(--light),#140817 74%,#06040a)}
+.film .screen{overflow:hidden;clip-path:polygon(0 28%,100% 3%,100% 65%,0 93%);background:#0e0810}
+.film .screen .portrait{inset:0;opacity:.63;clip-path:none}
+.film .screen .portrait img{object-position:center 30%!important}
+.film .screen:after{position:absolute;content:"";inset:0;background:linear-gradient(100deg,#0d051475,var(--light),#0d0514);opacity:.44}
+.film .grain{background:radial-gradient(#09040a99 .11cqw,transparent .15cqw) 0 0/.48cqw .48cqw;opacity:.57}
+.film .hero{width:20.2%;left:39.9%;top:47%;translate:0 -50%;box-shadow:0 1cqw 1.8cqw #08021188;border-radius:6%/4%}
+.film .arc-card,.film .arc-back{filter:none}
+.film,.film .hero,.film .screen,.film .brush,.film .stamp,.film .grain{will-change:transform,opacity}
+.film .partner{width:14%;left:43%}
+.brush{position:absolute;top:59%;left:10%;width:80%;height:28%;display:grid;place-items:center;transform:rotate(-5deg)}
+.brush svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.brush b{font:italic 9cqw/1 var(--headline);color:#fff6de;letter-spacing:.006em;text-transform:uppercase;position:relative;-webkit-text-stroke:.16cqw #1a0710;text-shadow:.28cqw .35cqw #1a0710,.44cqw .54cqw var(--light),-.23cqw -.12cqw #ff273f}
+.stamp{left:11%;top:15%;font:900 16cqw/1 "Yu Mincho",serif;color:var(--light);padding:.6cqw;border:double 1cqw;transform:rotate(-12deg);text-shadow:.3cqw .2cqw #150618;box-shadow:0 0 0 .4cqw #150710;background:#0a041277;clip-path:polygon(0 0,95% 1%,100% 13%,98% 96%,91% 100%,1% 98%)}
+.film .caption,.film .credit{color:#fff5df;background:#0e0711e8;text-transform:uppercase;font:800 1.22cqw/1.2 var(--small);padding:.6cqw 1.8cqw;letter-spacing:.12em;transform:skew(-9deg);text-align:center}
+.film .caption{bottom:7.3%;left:50%;translate:-50% 0;white-space:nowrap;border-bottom:.25cqw solid var(--light)}
+.film .credit{top:8%;right:6%;border-left:.6cqw solid var(--light)}
+.film .hint{bottom:2.5%;right:3%;font:700 max(11px,.87cqw) var(--small);color:#fff9e9;letter-spacing:.1em}
+.film .flash{background:#fff6d5;opacity:0}
+.film.lite{background:#0c050fcc}
+.film.lite .hero{width:14%;left:43%}
+.film.lite .brush{top:60%}
+.film.lite .brush b{font-size:6cqw}
