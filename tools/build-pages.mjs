@@ -8,6 +8,9 @@ const repo = fileURLToPath(new URL('../', import.meta.url));
 const site = process.argv[2];
 assert(site, 'Specify a new directory for the Pages output.');
 await mkdir(site);
+for (const file of ['index.html','account.js','common.js','receive.js','transfer.css']) {
+    await cp(join(repo,'transfer',file),join(site,'transfer',file));
+}
 for (const name of ['index.html','audio','css','data','images','js','packs.json']) {
     await cp(join(repo,name),join(site,name),{recursive:true});
 }
@@ -58,6 +61,9 @@ await cp(join(repo,'tools/pages-storage.js'),join(root,'pages-storage.js'));
 // The splash screen runs before the modules load.
 const home = join(site,'index.html');
 const html = await readFile(home,'utf8');
-const splash = html.replace(/localStorage\.(getItem|setItem)\("/g,'localStorage.$1("e47-party:');
-assert(splash!==html && !/localStorage\.\w+\((?!"e47-party:)/.test(splash));
+// Use the same selected profile as the game, even in the pre-module splash.
+const scoped = html.replace(/localStorage\.(getItem|setItem)\("/g,'localStorage.$1("e47-party:');
+assert(scoped!==html && !/localStorage\.\w+\((?!"e47-party:)/.test(scoped));
+const splash = scoped.replace(/"e47-party:(gw_profile_v1|gw_name)"/g,
+    '(localStorage.getItem("e47-party:activePass") || "e47-party:") + "$1"');
 await writeFile(home,splash);

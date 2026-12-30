@@ -141,4 +141,54 @@ for (let n=1; n<=8; n++) {
     await put(v);
 }
 await request(owner,"DELETE",path);
+// Pairing needs independent, reciprocal consent. Reading or naming a UID gives no rights.
+const source=await auth(), target=await auth(), stranger=await auth();
+const donor="wallets/"+source.localId, dest="wallets/"+target.localId;
+const grant="walletLinks/"+source.localId, claim="walletSources/"+target.localId;
+await request(source,"PUT",donor,open);
+await request(target,"PUT",dest,open);
+await request(stranger,"PUT","wallets/"+stranger.localId,open);
+await request(null,"PUT",grant,target.localId,false);
+await request(source,"PUT",grant,source.localId,false);
+await request(source,"PUT",grant,"../fake",false);
+await request(target,"PUT",grant,target.localId,false);
+await request(target,"PUT",claim,source.localId,false);
+await request(source,"PUT",grant,target.localId);
+await request(source,"PUT",grant,stranger.localId,false);
+await request(source,"PUT",claim,source.localId,false);
+await request(target,"GET",donor,undefined,false);
+await request(stranger,"GET",grant,undefined,false);
+await request(stranger,"PUT","walletSources/"+stranger.localId,source.localId,false);
+await request(target,"PUT",claim,source.localId);
+await request(target,"PUT",claim,source.localId);
+await request(stranger,"GET",claim,undefined,false);
+await request(stranger,"GET",donor,undefined,false);
+await request(target,"DELETE",donor,undefined,false);
+await request(target,"PATCH",donor,{credits:999},false);
+await request(target,"PUT",donor+"/owned/sf_fxflame",true,false);
+await request(target,"PUT",donor,first);
+await request(source,"PUT",donor,first,false);
+await request(target,"PUT",donor,eq);
+await request(source,"PUT",donor,both);
+assert.deepEqual(await request(target,"GET",donor),both);
+assert.deepEqual(await request(source,"GET",donor),both);
+assert.deepEqual(await request(target,"GET",dest),open);
+await request(target,"PUT",donor,daily);
+const pairedResult=resultToDb({v:1,mode:"feud",key:"feud:"+stamp,startedAt:stamp,endedAt:Date.now(),
+    players:[{uid:target.localId,slot:1},{uid:b.localId,slot:2}],placements:[{slot:1,place:1},{slot:2,place:2}]});
+await request(owner,"PUT",room,{createdAt:stamp,host:1,status:"waiting",gameType:"feud",
+    player1:{uid:target.localId,name:"Linked"},player2:{uid:b.localId,name:"Guest"},lastResult:pairedResult});
+await request(target,"PATCH",room+"/player1",{sf:"fxbronze",bg:"fxbronze"});
+await request(target,"PATCH",room+"/player1",{sf:"fxflame"},false);
+await request(target,"PUT","rewardSeats/"+target.localId,proofA);
+await request(b,"PUT","rewardSeats/"+b.localId,proofB);
+await request(target,"PUT",donor,tx);
+await request(target,"PUT",dest,{...tx,credits:160,day:0,streak:0,owned:open.owned,sf:""},false);
+await request(target,"PUT",donor,{...tx,receipt:"replay",games:2,credits:160},false);
+await request(source,"DELETE",grant);
+await request(target,"GET",donor,undefined,false);
+await request(target,"PUT",donor,both,false);
+assert.equal((await request(source,"GET",donor)).credits,90);
+assert.deepEqual(await request(target,"GET",dest),open);
+await request(owner,"DELETE",room);
 console.log(checks+" wallet emulator checks passed");

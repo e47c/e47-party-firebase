@@ -19,6 +19,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
 import { audio } from "./audio.js?v=14";
+import { walletFor } from "../transfer/account.js";
 import { ambient, titleCard, shake, ring, burstText, countUp, flyClone, motionOK, setReduced, isReduced } from "./fx.js";
 import { profile, avatarEl, seatCard, passCard, styleName, styleTitle, initGallery, setProfileHooks, renderProfileCard } from "./profile.js?v=22";
 import * as WARD from "./wardrobe.js?v=18";
@@ -103,8 +104,11 @@ try {
         "Firebase UID:",
         user.uid
     );
-    await CREDITS.bank.connect({ db, uid: user.uid, ref, get, onValue, runTransaction, serverTimestamp })
-        .catch(e => console.error("Credits unavailable", e));
+    const walletUid = walletFor(user.uid);
+    if (walletUid) {
+        await CREDITS.bank.connect({ db, uid: user.uid, walletUid, ref, get, onValue, runTransaction, serverTimestamp })
+            .catch(e => console.error("Credits unavailable", e));
+    }
 
 }
 
@@ -3339,6 +3343,7 @@ window.openPause = function () {
     openOverlay("pause");
 };
 window.openSettings = function () {
+    $("transferPass").style.display = room ? "none" : "";
     const s = audio.settings;
     $("setMaster").value = Math.round(s.master * 100); $("setMusic").value = Math.round(s.music * 100); $("setSfx").value = Math.round(s.sfx * 100);
     $("setMute").checked = !!s.mute; $("setMusicOn").checked = !!s.musicOn; $("setFx").checked = isReduced();
@@ -4594,6 +4599,11 @@ function secretPower(text) {
     burstText(text, innerWidth / 2, innerHeight * .42, "#7df3ff"); shake(document.querySelector(".screen:not(.hidden)"), 14, 520);
 }
 async function initApp() {
+    // Keep a disconnected wallet from overwriting the imported appearance.
+    if (user && walletFor(user.uid) !== user.uid && !CREDITS.bank.ready()) {
+        location.replace("./transfer/");
+        return;
+    }
     modeContext = {
         db, ref, update, get, onValue, runTransaction, room: () => room, me: () => Number(myPlayer),
         uid: () => user?.uid || "", data: () => currentRoomData, amHost, hostSlot, activeSlots, dealSlots,
